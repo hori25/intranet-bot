@@ -1,0 +1,2068 @@
+/**************************************************************************
+ * Project				: TLC
+ * File Name			: amitmsm027m.js
+ * Description			: SIMBA Coaching Planner Ver.2
+ * Author				: 김광원
+ * Date Created			: 2019. 12. 20.
+ * -------------------------------------------------------------------------
+ *		변경No			변경일자			변경자			Description
+ * -------------------------------------------------------------------------
+ *		Ver 1.0			2019.12. 20.		김광원			Initialized
+ *		Ver 1.1			2021.05.10.		    김병석			NL_통합프로젝트
+ *     Ver 1.2			2024.01.18.		    김상한			Sales Platform Innovation
+ **************************************************************************/
+
+/**
+* 해당화면을 관리하는 화면 객체
+* 화면명과 동일하게 객체이름을 정의 한다.
+*/
+var AMITMSM027M = {
+
+	SimbaCoachPlan : {
+		fcChangeHandler : null
+		, calendarChangeHandler : null
+		, divObjvGenTplt : null				// 객관식 일반 탬플릿 엘리먼트
+		, divObjvPlrlSlctTplt : null		// 객관식 복수 선택 템플릿 엘리먼트
+		, divObjvOxTplt : null				// 객관식 OX 템플릿 엘리먼트
+		, divEsquTplt : null				// 주관식템플릿 엘리먼트
+	},
+
+    /**
+	 * 화면 내에서 전역으로 사용될 사용자 변수를 정의 한다.
+	 */
+	UserVal : {
+		transParam : null
+		,  eduDatmList : null
+		, day1List : null
+		, day2List : null
+		, day3List : null
+		, day4List : null
+		, day5List : null
+		, wklCkList : null
+		, todayTrngTims : ""
+		, searchFcNo: ""
+		, eduOrdr : ""
+		, qstnId : ""						// 설문ID
+		, fcEduCtAsrtDtptCd : ""			// FC교육내용분류상세코드
+		, fcEduSchdDtptCt : ""				// FCFC교육일정상세내용
+		, memoChkList : null
+	}
+
+	, MemoData: null
+};
+
+
+/**
+ * 콘텐츠 관리
+ * @memberOf AMITMSM027M.DlyActv
+ */
+AMITMSM027M.SimbaCoachPlan.retrieveListSimbaCtntsMgmt = function(e) {
+	var param = {
+			puseYn : 'Y'
+		};
+	var option = {
+		trId : "AMITMSM027M05R"
+		, jsonData : param
+		, successFunc : AMITMSM027M.SimbaCoachPlan.retrieveListSimbaCtntsMgmtCallback
+	};
+	tlc.Ajax.send(option);
+
+}
+
+
+/**
+ * 콘텐츠 관리 Callback
+ */
+AMITMSM027M.SimbaCoachPlan.retrieveListSimbaCtntsMgmtCallback = function(data) {
+
+	AMITMSM027M.UserVal.hotListAn = data.hotList.length;
+	AMITMSM027M.UserVal.hotList = data.hotList;
+	AMITMSM027M.UserVal.newListAn = data.newList.length;
+	AMITMSM027M.UserVal.newList = data.newList;
+
+	AMITMSM027M.SimbaCoachPlan.drawCtntsMgmt("contentElementHot", data.hotList);
+	AMITMSM027M.SimbaCoachPlan.drawCtntsMgmt("contentElementNew", data.newList);
+
+	AMITMSM027M.SimbaCoachPlan.initSwiper();
+
+	// 팝업 열기
+	var popObj = data.popObj;
+	if (tlc.Utils.isNotEmpty(popObj.ntcIdEncr) && tlc.Utils.isNotEmpty(popObj.evntStrtYmd) && tlc.Utils.isNotEmpty(popObj.evntEndYmd)) {
+		var todayDate = parseInt(tlc.Utils.getDate(""));
+		var evntStrtYmd = parseInt(popObj.evntStrtYmd);
+		var evntEndYmd = parseInt(popObj.evntEndYmd);
+
+		if ((evntStrtYmd <= todayDate) && (todayDate <= evntEndYmd)) {
+			var cookieName = tlc.Biz.getLoginInfo().fcPrafNo + "_" + popObj.ntcIdEncr;
+			AMITMSM027M.UserVal.cookieName = cookieName;
+			if (AMITMSM027M.SimbaCoachPlan.getCookie(cookieName) != "Y") {
+				AMITMSM027M.SimbaCoachPlan.openCtntsMgmt(popObj.ntcIdEncr, "Y");
+			}
+		}
+	}
+}
+
+
+/**
+ * 콘텐츠 set
+ * @memberOf AMITMSM027M.SimbaCoachPlan
+ */
+AMITMSM027M.SimbaCoachPlan.drawCtntsMgmt = function(objId, dataList) {
+	var imgHtml = '<div class="swiper-slide"><div class="img"></div><div class="cont"></div></div>';
+
+//	var descripHtml = '';
+	if(dataList.length > 0){
+		var imgHtml = '';
+		for (var i = 0; i < dataList.length; i++) {
+//			var styleStr = '';
+//			if (i > 0) {
+//				styleStr = 'display:none;';
+//			}
+			imgHtml += '<div class="swiper-slide">';
+			imgHtml += '<div class="img"><img src="/comFileDownThum?atchFileIdEncr='+dataList[i].thmnlAtchFileIdEncr+'&atchFileSriaNoEncr='+dataList[i].thmnlAtchFileSrlNoEncr+'" onclick="AMITMSM027M.SimbaCoachPlan.openCtntsMgmt(\''+dataList[i].ntcIdEncr+'\')"></div>';
+			imgHtml += '<div class="cont"><p class="txt" data-idx="'+i+'">'+dataList[i].ntcTitlNm+'</p></div></div>';
+//			imgHtml += '<div class="cont"><p class="txt" data-idx="'+i+'">'+dataList[i].ntcTitlNm+'</p><p data-idx="'+i+'">'+tlc.Utils.getComma(dataList[i].rcnmCc)+'</p></div></div>';
+//			imgHtml += '<img src="/comFileDownThum?atchFileIdEncr='+dataList[i].thmnlAtchFileIdEncr+'&atchFileSriaNoEncr='+dataList[i].thmnlAtchFileSrlNoEncr+'" class="recommend-content__img pointer" data-idx="'+i+'" style="'+styleStr+'" onclick="AMITMSM027M.SimbaCoachPlan.openCtntsMgmt(\''+dataList[i].ntcIdEncr+'\')" />';
+//			descripHtml += '<p class="content-element__description" data-idx="'+i+'" style="'+styleStr+'">'+dataList[i].ntcTitlNm+'</p>';
+//			descripHtml += '<mark class="content-element__favorite" data-idx="'+i+'" style="'+styleStr+'">♥ '+tlc.Utils.getComma(dataList[i].rcnmCc)+'</mark>';
+		}
+		$("#"+objId).find(".swiper-wrapper").empty();
+	}
+	$("#"+objId).find(".swiper-wrapper").append(imgHtml);
+}
+
+
+/**
+ * 심바 컨테츠 관리 동영상 팝업
+ * @memberOf AMITMSM027M.SimbaCoachPlan
+ */
+AMITMSM027M.SimbaCoachPlan.openCtntsMgmt = function(ntcIdEncr, popCloseFlg) {
+
+	if (!ntcIdEncr) {
+		return;
+	}
+
+	// 게시물 데이터
+	var param = {
+		bbAsrtCd : '026'
+		, fcPrafNo : tlc.Biz.getLoginInfo().fcPrafNo
+		, ntcIdEncr : ntcIdEncr
+		, mainYn : "Y"
+		, popCloseFlg : popCloseFlg
+	};
+
+	param.ofdocNotiIdEnc = ntcIdEncr;
+
+	// Popup 설정
+	var options = {
+		screenId : 'amitmsm029p'
+		, width : 700
+		, height : 855
+		, param : param
+		, title: "상세 화면"
+		, Event : {
+			result : function(data) {
+				if (popCloseFlg == "Y") {
+					AMITMSM027M.SimbaCoachPlan.setCookie(AMITMSM027M.UserVal.cookieName, "Y", 7);
+				}
+			}
+		}
+	};
+	// Popup 호출
+	tlc.ui.Popup.open(options);
+}
+
+
+/**
+ * 이벤트 설정
+ * @memberOf AMITMSM027M.DlyActv
+ */
+AMITMSM027M.SimbaCoachPlan.retrieveListSimbaWkyTrng = function(e) {
+
+	var sbsnFcNo = "";
+
+	var eduOrdr = AMITMSM027M.UserVal.eduOrdr;
+
+	if(eduOrdr == "null") {
+		eduOrdr = "";
+	}
+
+	sbsnFcNo = tlc.Biz.getLoginInfo().fcPrafNo;
+
+	if(AMITMSM027M.UserVal.searchFcNo != "") {
+		sbsnFcNo = AMITMSM027M.UserVal.searchFcNo;
+	}
+
+	var param = {
+			eduOrdr : eduOrdr,
+			//sbsnFcNo : $("#sbsnFcNo").val()
+			sbsnFcNo : sbsnFcNo
+		};
+	var option = {
+		trId : "AMITMSM027M01R"
+		, jsonData : param
+		, successFunc : AMITMSM027M.SimbaCoachPlan.retrieveListSimbaWkyTrngCallback
+	};
+
+	tlc.Ajax.send(option);
+}
+
+AMITMSM027M.SimbaCoachPlan.retrieveListSimbaWkyTrngCallback = function(data) {
+
+	// FC가 아니고 조회 하지 않은 경우
+	if (AMITMSM027M.UserVal.todayTrngTims == "" || data.eduOrdr != null ) {
+		AMITMSM027M.UserVal.todayTrngTims = data.eduOrdr;
+	}
+
+	// 학습주제
+//	$("#coachingPlannerTitle").html((tlc.Utils.isEmpty(data.mainTitl)) ? "" : data.mainTitl);
+//	$("#studyTheme").val(AMITMSM027M.UserVal.todayTrngTims).prop("selected", true);
+
+	$("#studyTheme li").removeClass('on'); // 클레스
+	$("#studyTheme li").eq(AMITMSM027M.UserVal.todayTrngTims-1).addClass('on');
+	$('#btnStudyTheme').text($("#studyTheme .on").text());
+	$('#amitmsm001m00Month').text("Week"+$("#studyTheme .on").val());
+
+	// 명언
+	$("#dailyTaskDescription").html(tlc.Utils.nvl(data.weekSayCt) + "<br/><br/>" + tlc.Utils.nvl(data.weekSayTitl));
+
+	if (data.eduOrdr != null) {
+		AMITMSM027M.UserVal.eduDatmList = data.eduDatmList;
+		AMITMSM027M.UserVal.day1List = data.dySubject1List;
+		AMITMSM027M.UserVal.day2List = data.dySubject2List;
+		AMITMSM027M.UserVal.day3List = data.dySubject3List;
+		AMITMSM027M.UserVal.day4List = data.dySubject4List;
+		AMITMSM027M.UserVal.day5List = data.dySubject5List;
+		AMITMSM027M.UserVal.wklCkList = data.weekCheckList;
+
+		if(!AMITMSM001M00.Menu.getDate()) {
+			AMITMSM027M.UserVal.eduOrdr = parseInt(data.eduOrdr);
+			AMITMSM001M00.Menu.setDate(parseInt(data.eduOrdr), 'simba');
+		}
+
+		AMITMSM027M.SimbaCoachPlan.drawCoachPlan(data.dySubject1List, tlc.Constants.get("TrngDetlTimsTyp.WK_1"));
+		AMITMSM027M.SimbaCoachPlan.drawCoachPlan(data.dySubject2List, tlc.Constants.get("TrngDetlTimsTyp.WK_2"));
+		AMITMSM027M.SimbaCoachPlan.drawCoachPlan(data.dySubject3List, tlc.Constants.get("TrngDetlTimsTyp.WK_3"));
+		AMITMSM027M.SimbaCoachPlan.drawCoachPlan(data.dySubject4List, tlc.Constants.get("TrngDetlTimsTyp.WK_4"));
+		AMITMSM027M.SimbaCoachPlan.drawCoachPlan(data.dySubject5List, tlc.Constants.get("TrngDetlTimsTyp.WK_5"));
+	}
+
+	// 주간 Check List
+	AMITMSM027M.SimbaCoachPlan.drawCheckData(data.weekCheckList);
+
+	$('#contents [name=ulWeeklyCheckList] li').off("click").on("click", function(e){
+		e.preventDefault();
+		const weekCheckData = $(this).find('input').data('weekCheck').split(',');
+		AMITMSM027M.SimbaCoachPlan.trngWkCnfirm(weekCheckData[0],weekCheckData[1],weekCheckData[2],weekCheckData[3],weekCheckData[4],weekCheckData[5],weekCheckData[6]);
+	});
+
+	$('#divLayer_divFcCoachingMemo').find("[name=ulPopuWeeklyCheckList]").find("li").off("click").on("click", function(e){
+		e.preventDefault();
+		const weekCheckData = $(this).find('input').data('weekCheck').split(',');
+		AMITMSM027M.SimbaCoachPlan.trngWkCnfirm(weekCheckData[0],weekCheckData[1],weekCheckData[2],weekCheckData[3],weekCheckData[4],weekCheckData[5],weekCheckData[6], $('#divLayer_divFcCoachingMemo'));
+});
+	
+	// 추천도서 및 영화
+	AMITMSM027M.SimbaCoachPlan.drawCheckCont(data.recomBookList, "추천도서 및 영화");
+
+	// 코칭률 그래프
+	AMITMSM027M.SimbaCoachPlan.retrieveCoachRate();
+
+	tlc.UI.setIframeHeight();
+}
+
+
+/**
+ * 학습주제 조회
+ * @memberOf AMITMSM027M.SimbaCoachPlan
+ */
+AMITMSM027M.SimbaCoachPlan.studyTheme = function(){
+	var param = {
+	};
+
+	var option = {
+		trId : "AMITMSM027M09R"
+		, jsonData : param
+		, successFunc : AMITMSM027M.SimbaCoachPlan.studyThemeCallBack
+	};
+
+	tlc.Ajax.send(option);
+}
+
+/**
+ * 학습주제 조회 Call Back
+ * @memberOf AMITMSM027M.SimbaCoachPlan
+ */
+AMITMSM027M.SimbaCoachPlan.studyThemeCallBack = function(data){
+	// 학습주제 셋팅
+	var result = data.simbaActvPncoList;
+	AMITMSM001M00.UserVal.simbaActvPncoList = data.simbaActvPncoList;
+	var trngTimsArray = new Array();
+	for(var i = 0; i < data.simbaActvPncoListAn; i++){
+//		trngTimsArray.push("<option value=\""+result[i].eduOrdr+"\">Week"+result[i].eduOrdr+" "+result[i].fcEduSchdDtptCt+(result[i].eduOrdr==26?'(마지막 학습 주차)':'')+"</option>");
+		trngTimsArray.push("<li value=\""+result[i].eduOrdr+"\"><a href=\'javascript:;'>Week"+result[i].eduOrdr+" "+result[i].fcEduSchdDtptCt+(result[i].eduOrdr==26?'(마지막 학습 주차)':'')+"</a></li>");
+	}
+	$("#studyTheme").append(trngTimsArray);
+
+	//학습주제 클릭 이벤트
+	$("#studyTheme a").on('click', function () {
+		$("#studyTheme").find('li').removeClass('on');
+		$(this).closest('li').addClass('on');
+		$('#btnStudyTheme').text($(this).text());
+		AMITMSM027M.SimbaCoachPlan.studyThemeChangeHandler();
+    });
+}
+
+
+/**
+ * 학습주제 변경 handler
+ * @memberOf AMITMSM027M.SimbaCoachPlan
+ */
+AMITMSM027M.SimbaCoachPlan.studyThemeChangeHandler = function(){
+
+	//주차 셋팅
+	AMITMSM001M00.Menu.setDate(parseInt($("#studyTheme .on").val()), 'simba');
+}
+
+
+/**
+ * 일별 Task set
+ * @memberOf AMITMSM027M.SimbaCoachPlan
+ */
+AMITMSM027M.SimbaCoachPlan.drawCoachPlan = function(coachPlanList, day) {
+
+	var today 	= tlc.Utils.getDate("");
+//	var toYear 	= today.substring(0,4)
+//	var toMonth	= today.substring(4,6);
+//	var memoFcStr = "";
+//	var memoSmStr = "";
+	var innerHtml = [];
+//	var oldinnerHtml = [];
+//	var fcMemoBox = '' ;
+//	var smMemoBox = '';
+	var uniqueArr = [];
+
+//	$dailyTaskItemObj.find("#daily"+day).html(dailyTaskContentAreaHtml.join(''));
+	/** day 1~5 회차로 넘어옴.*/
+	var $dailyTaskItemObj = $("#dailyTaskList");
+	$dailyTaskItemObj.find("#daily"+day).html("");
+
+	if (coachPlanList != null && coachPlanList.length > 0) {
+		//교육시작일이 오늘일 때 표시
+		var activeClassText = "";
+		if (today == coachPlanList[0].eduStrtYmd) {
+			$dailyTaskItemObj.find("li").eq(day-1).addClass("today");
+		} else {
+			$dailyTaskItemObj.find("li").eq(day-1).removeClass("today");
+		}
+		var mm = coachPlanList[0].eduStrtYmd.substring(4,6);
+		var dd = coachPlanList[0].eduStrtYmd.substring(6,8);
+		mmdd = (mm + "/" + dd);
+
+		$dailyTaskItemObj.find('[name=dailyText'+day+']').text(mmdd);
+
+		var eduOrdr = coachPlanList[0].eduOrdr;
+		var eduDtptOrdr = coachPlanList[0].eduDtptOrdr;
+		var eduStrtYmd = coachPlanList[0].eduStrtYmd;
+		var ableYmd = coachPlanList[0].ableYmd;
+		var eduCfmEndYmd = coachPlanList[0].eduCfmEndYmd;
+
+		//과거 배분받은 FC들 SRLNO 가 맞지않는 경우가 있기에 default "Y"로 변경
+		var eduTgtrCfmYn = "Y";
+		var eduMngrCfmYn = "Y";
+		var sbjosTtipName = "";
+		var dailyTaskContentAreaHtml = [];
+		var srlNo = "";
+		var rfrnDatmLinkUrlAddr = "";
+		var bbAsrtCd = "";
+		var ntcIdEncr = "";
+		var fcEduSchdDtptCt = "";
+		var eduDatmPageCn = "";
+
+		for (var i = 0; i < coachPlanList.length; i++) {
+			sbjosTtipName = day+""+i;
+			srlNo = "";
+			rfrnDatmLinkUrlAddr = "";
+			bbAsrtCd = "";
+			ntcIdEncr = "";
+			fcEduSchdDtptCt = "";
+			eduDatmPageCn = "";
+			srlNo = coachPlanList[i].sriaNo;
+			rfrnDatmLinkUrlAddr = coachPlanList[i].rfrnDatmLinkUrlAddr;
+//			rfrnDatmNm = coachPlanList[i].rfrnDatmNm;
+			bbAsrtCd = coachPlanList[i].bbAsrtCd;
+			ntcIdEncr = coachPlanList[i].ntcIdEncr;
+			fcEduSchdDtptCt = coachPlanList[i].fcEduSchdDtptCt;
+			eduDatmPageCn = coachPlanList[i].eduDatmPageCn;
+			
+			if (uniqueArr.indexOf(coachPlanList[i].fcEduSchdDtptCt) < 0 ) {
+				uniqueArr.push(coachPlanList[i].fcEduSchdDtptCt);
+				//eduTgtrCfmTrgtYn 교육대상자확인대상여부
+				if (tlc.Utils.isNotEmpty(coachPlanList[i].fcPrafNo) && coachPlanList[i].eduTgtrCfmTrgtYn == "Y" && (eduTgtrCfmYn == "Y" || eduTgtrCfmYn == "")) {
+					if (coachPlanList[i].eduTgtrCfmYn == "Y") {	//교육대상자확인여부
+						eduTgtrCfmYn = "Y";
+					} else {
+						eduTgtrCfmYn = "N";
+					}
+				}
+				//eduMngrCfmTrgtYn 교육관리자확인대상여부
+				if (tlc.Utils.isNotEmpty(coachPlanList[i].fcPrafNo) && coachPlanList[i].eduMngrCfmTrgtYn == "Y" && (eduMngrCfmYn == "Y" || eduMngrCfmYn == "")) {
+					if (coachPlanList[i].eduMngrCfmYn == "Y") {	//교육관리자확인여부
+						eduMngrCfmYn = "Y";
+					} else {
+						eduMngrCfmYn = "N";
+					}
+				}
+
+				var dataStr = "data-trngtims="+eduOrdr+" data-trngdetltims="+eduDtptOrdr+" data-trngstdate="+eduStrtYmd+" data-abledate="+ableYmd+" data-trngcnfirmenddate="+eduCfmEndYmd+" data-sriaNo="+srlNo;
+				var htmlStr = '';
+				var contentClass = '';
+				if (coachPlanList[i].fcEduCtAsrtDtptCd == tlc.Constants.get("FcEduCtAsrtDtptCd.ACT_TASK")) {			// 활동
+					contentClass = 'run';
+				} else if (coachPlanList[i].fcEduCtAsrtDtptCd == tlc.Constants.get("FcEduCtAsrtDtptCd.MPIC_TASK")) {	// 동영상
+					contentClass = 'sns';
+				} else if (coachPlanList[i].fcEduCtAsrtDtptCd == tlc.Constants.get("FcEduCtAsrtDtptCd.QSTN_TASK")) {	// 설문
+					contentClass = 'qstn';
+				} else if (coachPlanList[i].fcEduCtAsrtDtptCd == tlc.Constants.get("FcEduCtAsrtDtptCd.QUIZ_TASK")) {	// 퀴즈
+					contentClass = 'quiz';
+				}
+
+				// 예외처리
+				// 메모 TASK 일경우
+				if(tlc.Constants.get("FcEduCtAsrtCd.DLY_MEMO_TITL") == coachPlanList[i].fcEduCtAsrtCd){
+					continue;
+				}
+
+				// 설문, 퀴즈 일 경우
+				if(tlc.Constants.get("FcEduCtAsrtDtptCd.QSTN_TASK") == coachPlanList[i].fcEduCtAsrtDtptCd || tlc.Constants.get("FcEduCtAsrtDtptCd.QUIZ_TASK") == coachPlanList[i].fcEduCtAsrtDtptCd){
+
+					// 설문 ID가 없을 경우
+					if(tlc.Utils.isEmpty(coachPlanList[i].qstnId)){
+						continue;
+					}
+				}
+
+				// 설문, 퀴즈 일 경우
+				if(tlc.Constants.get("FcEduCtAsrtDtptCd.QSTN_TASK") == coachPlanList[i].fcEduCtAsrtDtptCd || tlc.Constants.get("FcEduCtAsrtDtptCd.QUIZ_TASK") == coachPlanList[i].fcEduCtAsrtDtptCd){
+					htmlStr += "<p class="+contentClass+">";
+					htmlStr += 		' <span '+dataStr+' onmouseenter="AMITMSM027M.SimbaCoachPlan.sbjosTtipshow(\''+sbjosTtipName+'\')" onmouseleave="AMITMSM027M.SimbaCoachPlan.sbjosTtiphide(\''+sbjosTtipName+'\')" onclick="AMITMSM027M.SimbaCoachPlan.openQstnQuizLayer(\''+coachPlanList[i].qstnId+'\', \''+coachPlanList[i].fcEduCtAsrtDtptCd+'\', \''+coachPlanList[i].fcEduSchdDtptCt+'\')" >'+fcEduSchdDtptCt + '</span>';
+					htmlStr += '</p>';
+
+				} else if (coachPlanList[i].rfrnDatmLinkYn == "Y") {
+					htmlStr += "<p class="+contentClass+">";
+//					htmlStr += 		fcEduSchdDtptCt;
+//					htmlStr += 		' <a href="javascript:void(0);" class="txtLink" '+dataStr+' onclick="AMITMSM027M.SimbaCoachPlan.openPopTrngInfo(\''+rfrnDatmLinkUrlAddr+'\', this)" >'+rfrnDatmNm+'</a>';
+					htmlStr += 		' <span '+dataStr+' onmouseenter="AMITMSM027M.SimbaCoachPlan.sbjosTtipshow(\''+sbjosTtipName+'\')" onmouseleave="AMITMSM027M.SimbaCoachPlan.sbjosTtiphide(\''+sbjosTtipName+'\')" onclick="AMITMSM027M.SimbaCoachPlan.openPopTrngInfo(\''+rfrnDatmLinkUrlAddr+'\', \''+eduDatmPageCn+'\', this)" >'+fcEduSchdDtptCt + '</span>';
+					htmlStr += '</p>';
+
+				} else {
+					//KC게시판 연동기능 추가
+					if(tlc.Utils.isNotEmpty(bbAsrtCd)) {
+						htmlStr += "<p class="+contentClass+">";
+//						htmlStr += 		'<a href="javascript:void(0);" class="txtLink" '+dataStr+' onclick="AMITMSM027M.SimbaCoachPlan.openPopKc(this, \''+bbAsrtCd+'\',\''+ntcIdEncr+'\')" >'+fcEduSchdDtptCt+'</a>';
+						htmlStr += 		'<span '+dataStr+' onmouseenter="AMITMSM027M.SimbaCoachPlan.sbjosTtipshow(\''+sbjosTtipName+'\')" onmouseleave="AMITMSM027M.SimbaCoachPlan.sbjosTtiphide(\''+sbjosTtipName+'\')" onclick="AMITMSM027M.SimbaCoachPlan.openPopKc(this, \''+bbAsrtCd+'\',\''+ntcIdEncr+'\')" >'+fcEduSchdDtptCt+'</span>';
+						htmlStr += '</p>';
+						htmlStr += '';
+						htmlStr += '';
+					} else {
+						htmlStr += "<p class="+contentClass+">"+fcEduSchdDtptCt+"</p>";
+					}
+				}
+				htmlStr += "<div id='sbjosTtip"+sbjosTtipName+"' class='layerBox'><p>"+fcEduSchdDtptCt+"</p></div>";
+
+				dailyTaskContentAreaHtml.push( htmlStr );
+			}
+		}
+		$dailyTaskItemObj.find("#daily"+day).html(dailyTaskContentAreaHtml.join(''));
+
+		// Task 아이콘 활성화
+		var dailyTaskImgSrc = "";
+		if (eduTgtrCfmYn == "Y" && eduMngrCfmYn == "Y") {	//교육대상자확인여부 && 교육관리자확인여부
+//			dailyTaskImgSrc = "<i class='flag col03'>관리자</i>";
+			if (today == coachPlanList[0].eduStrtYmd) {	//교육시작일
+				dailyTaskImgSrc = "ic_dailysign_b_case_1.png"; // flag col02 전체
+			} else {
+				dailyTaskImgSrc = "ic_dailysign_w_case_1.png"; // 전체 flag col03
+			}
+
+		} else if (eduTgtrCfmYn == "Y") {	//교육대상자확인여부
+			if (today == coachPlanList[0].eduStrtYmd) {
+				dailyTaskImgSrc = "ic_dailysign_b_case_2.png"; // flag col02 대상자
+			} else {
+				dailyTaskImgSrc = "ic_dailysign_w_case_2.png"; // 대상자 flag col03
+			}
+		} else if (eduMngrCfmYn == "Y") {	//교육관리자확인여부
+			if (today == coachPlanList[0].eduStrtYmd) {
+				dailyTaskImgSrc = "ic_dailysign_b_case_3.png"; // flag col02 관리자
+			} else {
+				dailyTaskImgSrc = "ic_dailysign_w_case_3.png"; // 관리자 flag col03
+			}
+		} else {
+			if (today == coachPlanList[0].eduStrtYmd) {
+				dailyTaskImgSrc = "ic_dailysign_b_case_4.png"; // flag col02 비대상
+			} else {
+				dailyTaskImgSrc = "ic_dailysign_w_case_4.png"; // 비대상 flag col03
+			}
+		}
+
+		$dailyTaskItemObj.find('[name=dailyText'+day+']').append('<img src="../../../../../resources/images/shinhanu/'+dailyTaskImgSrc+'" class="dailyTaskImg" alt="">');
+
+		// Memo 아이콘 활성화
+		var fcSrcStr = ""; // 비활성
+		var coachSrcStr = ""; // 비활성
+		var fcSrcStrOn = ""; // 선택
+		var coachSrcStrOn = ""; // 비활성
+
+		$("#memo"+day).removeClass("on");
+		$("#coaching"+day).removeClass("on");
+		$("#memo"+day).addClass("undone");
+		$("#coaching"+day).addClass("undone");
+
+		for (var i=0; i < coachPlanList.length ; i++) {
+			if (coachPlanList[i].fcEduSchdMemoAsrtCd == "04"  ) {
+				if (!tlc.Utils.isEmpty(coachPlanList[i].memoCt)) {
+					fcSrcStr = "undone";
+					fcSrcStrOn = "on";
+				}
+			} else if (coachPlanList[i].fcEduSchdMemoAsrtCd == "01") {
+				if (!tlc.Utils.isEmpty(coachPlanList[i].memoCt)) {
+					coachSrcStr = "undone";
+					coachSrcStrOn = "on";
+				}
+			}
+		}
+		$("#memo"+day).removeClass(fcSrcStr);
+		$("#memo"+day).addClass(fcSrcStrOn);
+		$("#coaching"+day).removeClass(coachSrcStr);
+		$("#coaching"+day).addClass(coachSrcStrOn);
+	}
+
+}
+
+/**
+ * 영업행사 툴팁 show
+ * @memberOf AMATMSM002M.ItomWrkdyInq
+ */
+AMITMSM027M.SimbaCoachPlan.sbjosTtipshow = function(id){
+	$("#sbjosTtip"+id).attr('class', 'layerBox on');
+}
+
+/**
+ * 영업행사 툴팁 hide
+ * @memberOf AMATMSM002M.ItomWrkdyInq
+ */
+AMITMSM027M.SimbaCoachPlan.sbjosTtiphide = function(id){
+	$("#sbjosTtip"+id).attr('class', 'layerBox');
+}
+
+/**
+ * 주간 체크 리스트
+ * @memberOf AMITMSM027M.SimbaCoachPlan
+ */
+AMITMSM027M.SimbaCoachPlan.drawCheckData = function(weekCheckData, $id) {
+	var innerHtml = [];
+	var uniqueArr = [];
+
+	var chkId = 'chkCchn0';
+	if(!tlc.Utils.isEmpty($id)){
+		chkId = 'chkPopuCchn0';
+	}
+
+	for (var i = 0; i < weekCheckData.length; i++) {
+
+		if (uniqueArr.indexOf(weekCheckData[i].fcEduSchdDtptCt) < 0 ) {
+			uniqueArr.push(weekCheckData[i].fcEduSchdDtptCt);
+
+			if (weekCheckData[i].eduMngrCfmYn == "Y") {
+				// 체크한 상태 수정 불가능
+				innerHtml.push( "<li><div class='checkboxWrap'><span class='checkStyle on'><input type='checkbox' id='"+chkId +i+"' class='inputCheckbox' checked='checked' disabled ></span><label for='"+chkId +i+"'>"+weekCheckData[i].fcEduSchdDtptCt+"</label></div></li>");
+			} else {
+				// 체크 가능한 상태
+				innerHtml.push( "<li><div class='checkboxWrap'><span class='checkStyle'><input type='checkbox' id='"+chkId +i+"' class='inputCheckbox' data-week-check='"+[i]+','+weekCheckData[i].eduOrdr+','+ weekCheckData[i].eduDtptOrdr +','+ weekCheckData[i].sriaNo +','+ weekCheckData[i].eduStrtYmd + ',' + weekCheckData[i].ableWeek  + ','+weekCheckData[i].eduCfmEndYmd+"'></span><label for='"+chkId +i+"'>"+weekCheckData[i].fcEduSchdDtptCt+"</label></div></li>");
+			}
+		}
+	}
+
+	$("[name=ulWeeklyCheckList]").html(innerHtml.join(''));
+	$("[name=ulPopuWeeklyCheckList]").html(innerHtml.join(''));
+}
+
+
+/**
+ * 추천 도서 및 영화
+ * @memberOf AMITMSM027M.SimbaCoachPlan
+ */
+AMITMSM027M.SimbaCoachPlan.drawCheckCont = function(weekCheckCont, title) {
+
+	var uniqueArr = [];
+	if (weekCheckCont.length != 0) {
+		for (var i = 0; i < weekCheckCont.length; i++) {
+			if (uniqueArr.indexOf(weekCheckCont[i].fcEduSchdDtptCt) < 0 ) {
+
+				uniqueArr.push(weekCheckCont[i].fcEduSchdDtptCt);
+				if (weekCheckCont.length == 0) {
+					$("#recommendContentSubject").html('');
+				} else {
+					$("#recommendContentSubject").html('‘'+weekCheckCont[i].fcEduSchdDtptCt+'’');
+					$("#recommendContentDescription").html(weekCheckCont[i].rmk);
+					if (weekCheckCont[i].rfrnDatmLinkUrlAddr) {
+						$("#recommendContentImgArea").html('<img src="/previewSimbaTrngDta?path='+weekCheckCont[i].rfrnDatmLinkUrlAddr+'" alt="" class="img">');
+					}
+				}
+
+			}
+		}
+	}
+}
+
+
+/**
+ * FC 교육 확인(from FC)
+ * @memberOf AMITMSM027M.SimbaCoachPlan
+ */
+AMITMSM027M.SimbaCoachPlan.trngCnfirm = function(eduOrdr, eduDtptOrdr, strtYmd, ableYmd, authCode, trngEndDate, srlNo, clickType , memotype) {
+	//TODO 권한 체크
+	var auth = tlc.Biz.getLoginInfo().sfaScpsCd;
+	var eduMngrCfmTrgtYn = "N";
+	var eduTgtrCfmTrgtYn ="N";
+	var sbsnFcNo = "";
+
+	if (tlc.Utils.isEmpty(AMITMSM027M.UserVal.searchFcNo)) {
+		sbsnFcNo = tlc.Biz.getFcNo();
+	} else {
+		sbsnFcNo = AMITMSM027M.UserVal.searchFcNo;
+	}
+
+	if (auth != tlc.Constants.get("SfaScpsCd.STAFF")) { //TODO 롤 정리되면
+		//1. 오늘 날짜
+		var toDay = tlc.Utils.getDate("");
+
+		if (strtYmd > toDay) {
+			if (clickType == "memoSave") {
+				tlc.UI.alert("CST00734");
+			}
+			return false;
+		}
+
+		if (ableYmd > strtYmd) {
+			//5주차 교육 중에는 1~4주차 내용도 입력 가능하도록
+			if (!(AMITMSM027M.UserVal.todayTrngTims == 5 && eduOrdr < 5)) {
+				if (clickType == "memoSave") {
+					tlc.UI.alert("CST00137");
+				}
+				return false;
+			}
+		}
+
+		if (!tlc.Utils.isEmpty(trngEndDate) && (trngEndDate < tlc.Utils.getDate("")) ){ //교육종료일자(D-2영업일)
+			if (clickType == "memoSave") {
+				tlc.UI.alert("CST00137");
+			}
+			return false;
+		}
+	}
+
+	var isSimbaAuth = false;
+
+	//교육대상자 체크
+	if(authCode == "TGTPN") {
+		//본인만 체크 가능
+		if(sbsnFcNo == tlc.Biz.getFcNo()) {
+			isSimbaAuth = true;
+		}
+	} else if(authCode == "MNGR") {
+		//본인이 아닐 경우에만 체크 가능. 다른 FC를 조회 가능하다는 것은 이미 관리자 기능을 가지고 있다고 봄.
+		if(sbsnFcNo != tlc.Biz.getFcNo()) {
+			isSimbaAuth = true;
+		}
+	}
+
+	if (!isSimbaAuth) {
+		return false;
+
+	} else {
+		if (sbsnFcNo == tlc.Biz.getFcNo()) { //본인이면
+			eduTgtrCfmTrgtYn = "Y";
+		} else {
+			eduMngrCfmTrgtYn = "Y";
+		}
+	}
+
+	if (tlc.Biz.isAitomIncPlanCchnMngrRole()) {	//AiTOM 관리자이면
+		if (memotype == "fc") {
+			eduTgtrCfmTrgtYn = "Y";
+			eduMngrCfmTrgtYn = "N";
+		} else {
+			eduTgtrCfmTrgtYn = "N";
+			eduMngrCfmTrgtYn = "Y";
+		}
+	}
+
+	var param = {
+		eduOrdr : eduOrdr,
+		eduDtptOrdr : eduDtptOrdr,
+		eduTgtrCfmTrgtYn : eduTgtrCfmTrgtYn,
+		eduMngrCfmTrgtYn : eduMngrCfmTrgtYn,
+		fcPrafNo : sbsnFcNo
+	};
+
+	//Task 하나만 수행해도 모두 완료 처리로 변경
+	/*
+	if (srlNo != "" && srlNo != null && srlNo !="null") {
+		param['sriaNo'] = srlNo
+	}
+	*/
+
+	var option = {
+		trId : "AMITMSM027M03C"
+		, jsonData : param
+		, successFunc : AMITMSM027M.SimbaCoachPlanmodifySimbaCnfirmFlgCallback
+	};
+
+	tlc.Ajax.send(option);
+}
+
+
+/**
+ * 주간 CheckList 확인
+ * @memberOf AMITMSM027M.SimbaCoachPlan
+ */
+AMITMSM027M.SimbaCoachPlan.trngWkCnfirm = function(idx, eduOrdr, eduDtptOrdr, sriaNo, strtYmd, ableWeek, trngEndDate, $id) {
+
+	//TODO 권한 체크
+	var auth = tlc.Biz.getLoginInfo().sfaScpsCd;
+	var eduMngrCfmTrgtYn = "";
+	var eduTgtrCfmTrgtYn ="";
+	var sbsnFcNo = "";
+
+	if (tlc.Utils.isEmpty(AMITMSM027M.UserVal.searchFcNo)) {
+		sbsnFcNo = tlc.Biz.getFcNo();
+	} else {
+		sbsnFcNo = AMITMSM027M.UserVal.searchFcNo;
+	}
+
+	if (auth != tlc.Constants.get("SfaScpsCd.STAFF")) {
+		//1. 오늘 날짜
+		var toDay = tlc.Utils.getDate("");
+
+		if (strtYmd > toDay){
+			if(tlc.Utils.isEmpty($id)){
+				$('#chkCchn0'+idx).prop('checked', false);
+			}else{
+				$id.find('#chkCchn0'+idx).prop('checked', false);
+			}
+			// CST00734 : 교육이 시작되지 않았습니다.
+			tlc.UI.alert("CST00734");
+			return false;
+		}
+		if (ableWeek > strtYmd) {
+			//5주차 교육 중에는 1~4주차 내용도 입력 가능하도록
+			if (!(AMITMSM027M.UserVal.todayTrngTims == 5 && eduOrdr < 5)) {
+				if(tlc.Utils.isEmpty($id)){
+					$('#chkCchn0'+idx).prop('checked', false);
+				}else{
+					$id.find('#chkCchn0'+idx).prop('checked', false);
+				}
+				// CST00137 : 입력 가능 기간이 아닙니다.
+				tlc.UI.alert("CST00137");
+				return false;
+			}
+		}
+	}
+
+	var isSimbaAuth = false;
+
+	//다른 FC 조회일 경우에만 주간CheckList 가능. 다른 FC를 조회 가능하다는 것은 이미 관리자 기능을 가지고 있다고 봄.
+	if (sbsnFcNo != tlc.Biz.getFcNo()) {
+		isSimbaAuth = true;
+	}
+
+	if (!isSimbaAuth) {
+		return false;
+	} else {
+		eduMngrCfmTrgtYn = "Y";
+	}
+
+	eduMngrCfmTrgtYn = "Y";
+
+	var param = {
+		eduOrdr : eduOrdr,
+		eduTgtrCfmTrgtYn : eduTgtrCfmTrgtYn,
+		eduMngrCfmTrgtYn : eduMngrCfmTrgtYn,
+		eduOrdr : eduOrdr,
+		eduDtptOrdr : eduDtptOrdr,
+		sriaNo : sriaNo,
+		fcPrafNo : sbsnFcNo
+	};
+
+	var option = {
+		trId : "AMITMSM027M03C"
+		, jsonData : param
+		, successFunc : AMITMSM027M.SimbaCoachPlanmodifySimbaCnfirmFlgCallback
+	};
+
+	tlc.Ajax.send(option);
+}
+
+
+AMITMSM027M.SimbaCoachPlanmodifySimbaCnfirmFlgCallback = function() {
+	AMITMSM027M.SimbaCoachPlan.retrieveListSimbaWkyTrng();
+};
+
+
+/**
+ * 교육자료 팝업
+ * @memberOf AMATMSM002M.MainBiz
+ */
+AMITMSM027M.SimbaCoachPlan.openPopTrngInfo = function(rfrnDatmLinkUrlAddr, eduDatmPageCn, obj){
+	// task 클릭시 task 업데이트
+	AMITMSM027M.SimbaCoachPlan.trngCnfirm($(obj).data("trngtims"), $(obj).data("trngdetltims"), $(obj).data("trngstdate"), $(obj).data("abledate"), "TGTPN", $(obj).data("trngcnfirmenddate"), $(obj).data("sriaNo"));
+
+	var refDtaLinkUrlAddrIdx = rfrnDatmLinkUrlAddr.indexOf("/review_");
+	var options = {
+		screenId : 'AMITMSM016P'
+		, width: 1100
+		, height: 900
+		, title : ""
+		, param : {
+			rfrnDatmLinkUrlAddr : rfrnDatmLinkUrlAddr,
+			refDtaLinkUrlAddrIdx : refDtaLinkUrlAddrIdx,
+			eduDatmPageCn : eduDatmPageCn,
+			eduDatmList : AMITMSM027M.UserVal.eduDatmList
+		}
+	};
+	tlc.ui.Popup.open(options); // 일정등록 Popup 호출
+}
+
+
+/**
+ * KC 게시판 전체 연동
+ * @memberOf AMITMSM027M.SimbaCoachPlan
+ */
+AMITMSM027M.SimbaCoachPlan.openPopKc = function(obj, bbAsrtCd, ntcIdEncr) {
+	if (!ntcIdEncr) {
+		return;
+	}
+
+	// task 클릭시 task 업데이트
+	AMITMSM027M.SimbaCoachPlan.trngCnfirm($(obj).data("trngtims"), $(obj).data("trngdetltims"), $(obj).data("trngstdate"), $(obj).data("abledate"), "TGTPN", $(obj).data("trngcnfirmenddate"), $(obj).data("sriaNo"));
+
+	// 게시물 데이터
+	var param = {
+		bbAsrtCd : bbAsrtCd
+		, ntcIdEncr : ntcIdEncr
+		, mainYn : "Y"
+	};
+
+	// 회사 공문일 경우
+	if(bbAsrtCd === tlc.Constants.get("BbAsrtCd.CO_OFDOC")) {
+
+		param.ofdocNotiIdEnc = ntcIdEncr;
+	}
+
+	// Popup 설정
+	var options = {
+		screenId : tlc.Biz.getNotiDetlScrId(param.bbAsrtCd)
+		, width : 1194
+		, height : 850
+		, param : param
+		, title: "상세 화면"
+	};
+	// Popup 호출
+	tlc.ui.Popup.open(options);
+}
+
+
+/**
+ * 조회 FC가 변경 되었을 경우
+ * @memberOf AMITMSM027M.SimbaCoachPlan
+ */
+AMITMSM027M.SimbaCoachPlan.fcChangeHandler	= function(data) {
+
+    AMITMSM027M.UserVal.searchFcNo = data.prafNo;
+    AMITMSM027M.UserVal.eduOrdr = "";
+    AMITMSM001M00.Menu.setDate(AMITMSM027M.UserVal.eduOrdr, 'simba');
+    AMITMSM027M.SimbaCoachPlan.retrieveListSimbaWkyTrng();
+}
+
+
+/**
+ * 주차 정보 변경 시
+ * @memberOf AMITMSM027M.SimbaCoachPlan
+ */
+AMITMSM027M.SimbaCoachPlan.calendarChangeHandler = function(data) {
+
+	if(AMITMSM027M.UserVal.eduOrdr != data) {
+		AMITMSM027M.UserVal.eduOrdr = data;
+		AMITMSM027M.SimbaCoachPlan.retrieveListSimbaWkyTrng();
+	}
+}
+
+
+/**
+ * 학습과제 조회 팝업을 오픈한다.
+ * @memberOf AMITMSM001M00.SimbaCoachPlan
+ */
+AMITMSM027M.SimbaCoachPlan.btnAmitmsm027mTaskSearchClickHandler	= function(e) {
+
+	var data = {};
+	var sbsnFcNo = "";
+
+	if (tlc.Utils.isEmpty(AMITMSM027M.UserVal.searchFcNo)) {
+		sbsnFcNo = tlc.Biz.getFcNo();
+	} else {
+		sbsnFcNo = AMITMSM027M.UserVal.searchFcNo;
+	}
+
+	var actvOptions = {
+		screenId : 'amitmsm028p'
+		, width: 1552
+		, height: 700
+		, title : "학습과제 검색"
+		, param: {"serchTaskText" : $("#learningTast").val(), "sbsnFcNo": sbsnFcNo}
+		, Event : {
+			result : function(data) {
+				var intTrngTims = data.eduOrdr == null ? 0 : parseInt(data.eduOrdr);
+				AMITMSM001M00.Menu.setDate(intTrngTims, AMITMSM001M00.UserVal.calendarType);
+//				$("#btnAmitmsm001m00Calendar").val(intTrngTims);
+			}
+		}
+	};
+	// Popup 호출
+	tlc.ui.Popup.open(actvOptions);
+}
+
+
+/**
+ * 메모 layer 오픈
+ * @memberOf AMITMSM027M.SimbaCoachPlan
+ */
+AMITMSM027M.SimbaCoachPlan.openMemoLayer = function(e) {
+
+	var day = $(this).data("day");
+	var memotype = $(this).data("memotype");
+
+	var stdList;
+	switch(day) {
+		case 1 : stdList = AMITMSM027M.UserVal.day1List;
+			break;
+		case 2 : stdList = AMITMSM027M.UserVal.day2List;
+			break;
+		case 3: stdList = AMITMSM027M.UserVal.day3List;
+			break;
+		case 4: stdList = AMITMSM027M.UserVal.day4List;
+			break;
+		case 5: stdList = AMITMSM027M.UserVal.day5List;
+			break;
+		case 6: stdList = AMITMSM027M.UserVal.wklCkList;
+	}
+
+	// FC task 목록
+	var taskContentHtml = "";
+	var fcMemoContent = "";
+	var coachingMemoContent = "";
+	var uniqueArr = [];
+	var uniqueMemoArr = [];
+	var fcEduMemoTitlCt = "";
+	var fcCchnMemoTitlCt = "";
+
+	for (var i = 0; i < stdList.length; i++) {
+		if(stdList[i].fcEduCtAsrtCd != tlc.Constants.get("FcEduCtAsrtCd.DLY_MEMO_TITL")){
+			if (uniqueArr.indexOf(stdList[i].fcEduSchdDtptCt) < 0 ) {
+				uniqueArr.push(stdList[i].fcEduSchdDtptCt);
+
+				var contentClass = '';
+				if (stdList[i].fcEduCtAsrtDtptCd == tlc.Constants.get("FcEduCtAsrtDtptCd.ACT_TASK")) {			// 활동
+					contentClass = 'run';
+				} else if (stdList[i].fcEduCtAsrtDtptCd == tlc.Constants.get("FcEduCtAsrtDtptCd.MPIC_TASK")) {	// 동영상
+					contentClass = 'sns';
+				} else if (stdList[i].fcEduCtAsrtDtptCd == tlc.Constants.get("FcEduCtAsrtDtptCd.QSTN_TASK")) {	// 설문
+					contentClass = 'qstn';
+				} else if (stdList[i].fcEduCtAsrtDtptCd == tlc.Constants.get("FcEduCtAsrtDtptCd.QUIZ_TASK")) {	// 퀴즈
+					contentClass = 'quiz';
+				}
+				taskContentHtml += '<p class="'+contentClass+'">'+stdList[i].fcEduSchdDtptCt+'</p>';
+			}
+		}
+		if (uniqueMemoArr.indexOf(stdList[i].memoCt) < 0 ) {
+			uniqueMemoArr.push(stdList[i].memoCt);
+
+			if (stdList[i].fcEduSchdMemoAsrtCd == tlc.Constants.get("FcEduCtAsrtDtptCd.QSTN_TASK") ) {			// 설문
+				fcMemoContent = stdList[i].memoCt;
+			} else if (stdList[i].fcEduSchdMemoAsrtCd == tlc.Constants.get("FcEduCtAsrtDtptCd.EDU_TASK") ) {	// 학습
+				coachingMemoContent = stdList[i].memoCt;
+			}
+		}
+		if(stdList[i].fcEduCtAsrtCd == tlc.Constants.get("FcEduCtAsrtCd.DLY_MEMO_TITL") && (stdList[i].fcEduMemoTitlCt != null || stdList[i].fcCchnMemoTitlCt != null)){
+			fcEduMemoTitlCt = stdList[i].fcEduMemoTitlCt;
+			fcCchnMemoTitlCt = stdList[i].fcCchnMemoTitlCt;
+		}
+	}
+
+	$("#layerDailyTaskcontentArea").html(taskContentHtml);
+
+	// 메모 set
+	$("#fcMemoContent").val(fcMemoContent);
+	$("#txtCoachingMemoContent").val(coachingMemoContent);
+
+	// FC교육메모제목내용 set
+	if(fcEduMemoTitlCt != ""){
+		$("#fcEduMemoTitlCt").text(fcEduMemoTitlCt);
+	}else{
+		$("#fcEduMemoTitlCt").text("오늘 학습 및 활동을 통해 새롭게 알게된 내용이나 원하는 코칭 포인트를 메모해보세요.");
+	}
+	// FC코칭메모제목내용 set
+	if(fcCchnMemoTitlCt != ""){
+		$("#fcCchnMemoTitlCt").text(fcCchnMemoTitlCt);
+	}else{
+		$("#fcCchnMemoTitlCt").text("코칭 체크리스트와 오늘의 FC메모를 기반으로 코칭해 주세요.");
+	}
+
+	if (memotype == "coaching") {
+		// Coaching 메모 클릭시 일별 task coaching 아이콘 활성화 (TRNG_MNGR_CNFIRM_FLG 모두 업데이트)
+		AMITMSM027M.SimbaCoachPlan.trngCnfirm(stdList[0].eduOrdr, stdList[0].eduDtptOrdr, stdList[0].eduStrtYmd, stdList[0].ableYmd, "MNGR", stdList[0].eduCfmEndYmd);
+	} else {
+		AMITMSM027M.SimbaCoachPlan.trngCnfirm(stdList[0].eduOrdr, stdList[0].eduDtptOrdr, stdList[0].eduStrtYmd, stdList[0].ableYmd, "TGTPN", stdList[0].eduCfmEndYmd);
+	}
+
+
+	sbsnFcNo = tlc.Biz.getFcNo();
+	trgtFcPrafNo = AMITMSM027M.UserVal.searchFcNo;
+	sfaScpsCd = tlc.Biz.getLoginInfo().sfaScpsCd;
+
+
+	//AiTOM 관리자 권한은 메모 및 코칭 둘다 입력 가능하도록 변경 [2022.06.30 , LBR]
+	if(tlc.Biz.isAitomIncPlanCchnMngrRole()){
+
+		if (stdList[0].eduStrtYmd > tlc.Utils.getDate("")) {
+			$("#btnFcMemoSave").hide();
+			$("#fcMemoContent").attr("readOnly",true);
+
+			$("#btnCoachingMemoSave").hide();
+			$("#txtCoachingMemoContent").attr("readOnly",true);
+		} else {
+			//메모
+			$("#btnFcMemoSave").show();
+			$("#fcMemoContent").attr("readOnly",false);
+
+			//코칭
+			$("#btnCoachingMemoSave").show();
+			$("#txtCoachingMemoContent").attr("readOnly",false);
+		}
+
+	} else {
+
+		//교육가능일(영업일-2일 ~ 오늘)이 아닐 경우 메모 입력도 불가
+		if(stdList[0].eduStrtYmd > tlc.Utils.getDate("") || stdList[0].eduStrtYmd < stdList[0].ableYmd) {
+			$("#btnFcMemoSave").hide();
+			$("#fcMemoContent").attr("readOnly",true);
+			$("#btnCoachingMemoSave").hide();
+			$("#txtCoachingMemoContent").attr("readOnly",true);
+		} else {
+			// FC 메모 인 경우 FC 가 아니면 다 hidden 처리. (본인 교육 조회면 FC본인으로 판단)
+			if (trgtFcPrafNo === tlc.Biz.getFcNo()) {
+				$("#btnFcMemoSave").show();
+				$("#fcMemoContent").attr("readOnly",false);
+				$("#btnCoachingMemoSave").hide();
+				$("#txtCoachingMemoContent").attr("readOnly",true);
+			} else if (trgtFcPrafNo != tlc.Biz.getFcNo()) {
+				//다른FC조회면 관리자로 판단
+				$("#btnFcMemoSave").hide();
+				$("#fcMemoContent").attr("readOnly",true);
+				$("#btnCoachingMemoSave").show();
+				$("#txtCoachingMemoContent").attr("readOnly",false);
+			}
+		}
+	}
+
+	AMITMSM027M.MemoData = {
+			"eduOrdr": stdList[0].eduOrdr
+			, "eduDtptOrdr": stdList[0].eduDtptOrdr
+			, "eduStrtYmd": stdList[0].eduStrtYmd
+			, "ableYmd": stdList[0].ableYmd
+			, "eduCfmEndYmd": stdList[0].eduCfmEndYmd
+	};
+
+	//Fc/코칭 메모 팝업
+	var options ={
+			layerId : 'divFcCoachingMemo',
+			width: 1500,
+			height: 820,
+			title: "학습/코칭 메모",
+			Event : {
+				open : AMITMSM027M.SimbaCoachPlan.memoPopuEvent	//팝업 스크립트 설정
+			  , close : function(){ 
+				  setTimeout(function(){
+					  tlc.UI.setIframeHeight();	
+					}, 100);
+				 }
+			}
+		};
+	// Popup 호출
+	tlc.ui.Popup.layerOpen(options);
+}
+
+
+AMITMSM027M.SimbaCoachPlan.memoPopuEvent = function() {
+
+	var $layerPopup = $('#divLayer_divFcCoachingMemo');
+
+	AMITMSM027M.SimbaCoachPlan.drawCheckData(AMITMSM027M.UserVal.wklCkList, $layerPopup);
+
+}
+
+
+/**
+ * 메모 저장
+ * @memberOf AMITMSM027M.SimbaCoachPlan
+ */
+AMITMSM027M.SimbaCoachPlan.recordSimbaDlyMemo = function(e) {
+	var memoType = $(this).data("memotype");
+	
+	var param = {
+		eduOrdr : AMITMSM027M.MemoData.eduOrdr,
+		eduDtptOrdr : AMITMSM027M.MemoData.eduDtptOrdr,
+		eduStrtYmd : AMITMSM027M.MemoData.eduStrtYmd,
+		ableYmd : AMITMSM027M.MemoData.ableYmd,
+		eduCfmEndYmd : AMITMSM027M.MemoData.eduCfmEndYmd,
+
+		fcPrafNo : tlc.Biz.getLoginInfo().fcPrafNo,
+		trgtFcPrafNo : AMITMSM027M.UserVal.searchFcNo,
+	};
+
+	// 이모티콘 입력 불가 체크 - SR20250909-0020 GROW코칭플래너 기능 개선 요청
+	var regEmojiStr = /[\uD83C-\uDBFF\uDC00-\uDFFF\u2764\uFE0F]/g;
+	
+	if (memoType == "fc") {
+		
+		// 학습메모
+		if (regEmojiStr.test($("#fcMemoContent").val().trim())) {
+			tlc.UI.alert("CST00766", "이모티콘", function() {	// CST00766 : {0}(을)를 입력할 수 없습니다.
+				$("#fcMemoContent").focus();
+			});	
+			return;
+		}
+		
+		param["memoCt"] = $.trim($("#fcMemoContent").val());
+		param["fcEduSchdMemoAsrtCd"] = "04";
+
+		if(tlc.Biz.isAitomIncPlanCchnMngrRole()){
+			AMITMSM027M.SimbaCoachPlan.trngCnfirm(AMITMSM027M.MemoData.eduOrdr, AMITMSM027M.MemoData.eduDtptOrdr, AMITMSM027M.MemoData.eduStrtYmd, AMITMSM027M.MemoData.ableYmd, "MNGR", AMITMSM027M.MemoData.eduCfmEndYmd,"","","fc");
+		} else {
+			AMITMSM027M.SimbaCoachPlan.trngCnfirm(AMITMSM027M.MemoData.eduOrdr, AMITMSM027M.MemoData.eduDtptOrdr, AMITMSM027M.MemoData.eduStrtYmd, AMITMSM027M.MemoData.ableYmd, "TGTPN", AMITMSM027M.MemoData.eduCfmEndYmd,"","","fc");
+		}
+
+	} else if (memoType == "coaching") {
+		
+		// 코칭메모
+		if (regEmojiStr.test($("#txtCoachingMemoContent").val().trim())) {
+			tlc.UI.alert("CST00766", "이모티콘", function() {	// CST00766 : {0}(을)를 입력할 수 없습니다.
+				$("#txtCoachingMemoContent").focus();
+			});	
+			return;
+		}
+		
+		param["memoCt"] = $.trim($("#txtCoachingMemoContent").val());
+		param["fcEduSchdMemoAsrtCd"] = "01";
+
+		AMITMSM027M.SimbaCoachPlan.trngCnfirm(AMITMSM027M.MemoData.eduOrdr, AMITMSM027M.MemoData.eduDtptOrdr, AMITMSM027M.MemoData.eduStrtYmd, AMITMSM027M.MemoData.ableYmd, "MNGR", AMITMSM027M.MemoData.eduCfmEndYmd,"","","coaching");
+	}
+
+	var option = {
+		trId : "AMITMSM027M10C"
+		, jsonData : param
+		, successFunc : AMITMSM027M.SimbaCoachPlan.recordSimbaDlyMemoCallback
+	};
+	tlc.Ajax.send(option);
+}
+
+
+/**
+ * 메모 저장후 callback
+ * @memberOf AMITMSM027M.SimbaCoachPlan
+ */
+AMITMSM027M.SimbaCoachPlan.recordSimbaDlyMemoCallback = function(data) {
+
+	AMITMSM027M.SimbaCoachPlan.retrieveListSimbaWkyTrng();
+}
+
+
+/**
+ * 코칭률 조회
+ * @memberOf AMITMSM027M.SimbaCoachPlan
+ */
+AMITMSM027M.SimbaCoachPlan.retrieveCoachRate = function() {
+	if(AMITMSM027M.UserVal.searchFcNo == "" ) {
+		sbsnFcNo = "";
+	} else {
+		if(AMITMSM027M.UserVal.searchFcNo != "") {
+			sbsnFcNo = AMITMSM027M.UserVal.searchFcNo;
+		} else {
+			sbsnFcNo = tlc.Biz.getLoginInfo().fcPrafNo;
+		}
+	}
+
+	var option = {
+		trId : "AMITMSM027M04C"
+		, jsonData : {"sbsnFcNo": sbsnFcNo}
+		, successFunc : AMITMSM027M.SimbaCoachPlan.retrieveCoachRateCallback
+	};
+	tlc.Ajax.send(option);
+};
+
+AMITMSM027M.SimbaCoachPlan.retrieveCoachRateCallback = function(data) {
+	var coachRateList = data.coachRateList;
+	var arrValues = [];
+
+	if (!!coachRateList) {
+		for (var i = 0; i < coachRateList.length; i++ ) {
+			var substrDate = "";
+			try {
+				substrDate = coachRateList[i].eduStrtYmd.substring(4,6) + "월";
+			}catch(e) {
+				tlc.Debug.log("AMITMSM027M.SimbaCoachPlan.retrieveCoachRateCallback 수행 중 오류가 발생하였습니다.\n사유:["+e.message+"]", true);
+			}
+			arrValues.push( {value:coachRateList[i].eduTgtrCfmRate, tooltext:coachRateList[i].eduStrtYmd, label:substrDate} );
+		}
+
+	}
+    var arrCategory = [{label : ''}];
+//    var arrDataset = [{ data : arrValues }];
+
+
+
+	AMITMSM027M.SimbaCoachPlan.setCoachRateGraph(arrCategory, arrValues);
+//	AMITMSM027M.SimbaCoachPlan.setCoachRateGraph(arrCategory, [{ 	label    :    "02월"  ,    tooltext    :    "202402"  ,    value    :  10    },{ 	label    :    "03월"  ,    tooltext    :    "202403"  ,    value    :  20    },{ 	label    :    "04월"  ,    tooltext    :    "202404"  ,    value    :  30    }]);
+};
+
+
+/**
+ * 코칭률 그래프를 그려준다.
+ * @memberOf AMITMSM027M.SimbaCoachPlan
+ * @param {object} 조회 결과
+ */
+AMITMSM027M.SimbaCoachPlan.setCoachRateGraph = function(arrCategory, arrDataset) {
+
+	var template = {
+		chart : {
+			bgColor : '#ffffff'
+			, showBorder : '0'
+			, showCanvasBorder : '0'
+			, showTooltip : '1'
+			, showValues : '1'
+			, showXAxisLine : '0'
+			, showYAxisValues:'0'
+			, showlegend : '0'
+			, usePlotGradientColor : '0'
+			, paletteColors : '#a68dfc,#5ed6dd,#ff8f8f'
+			, plotBorderAlpha : '0'
+			, plotHoverEffect: '0'
+			, numberSuffix : '%'
+			, color: "#101010"
+			, divLineColor : '#6e6d73'
+			, divLineDashed : '1'
+			, baseFont : 'Pretendard'
+			, baseFontColor : '#101010'
+			, baseFontSize : '14'
+			, baseFontBold : '1'
+			, labelFontColor : '#6e6d73'
+			, labelFontSize : '14'
+			, labelFontBold : '0'
+			, divLineAlpah : '100'
+			, showAlternateHGridColor : '0'
+			, maxColWidth : '20'
+			, yAxisMinValue : '0'
+			, yAxisMaxValue : '100'
+			, trendValueFontSize : '14'
+			, crossLineAlpha : '0'
+		}
+//			, categories : [{ category : arrCategory }]
+		, data : arrDataset
+        , trendlines: [
+            {
+                "line": [
+                    {
+                    	"color": "#b8bbc4",
+                        "startvalue": "65",
+                        "valueOnRight": "1",
+						"displayvalue": "Target<br>65%",
+                    }
+                ]
+			}
+        ]
+	};
+
+	var chartOption = {
+		id           : 'chart-container'
+		, swfUrl     : 'column2d'
+		, dataSource : template
+		, width      : '276'
+		, height     : '242'
+		, renderer   : 'javascript'
+		, dataFormat : 'json'
+		, debugMode  : '0'
+	}
+
+	if (!!FusionCharts("chart-container")) {
+		$("#chartContainer").updateFusionCharts(chartOption);
+	} else {
+		$('#chartContainer').insertFusionCharts(chartOption);
+	};
+
+};
+
+
+/**
+ * 쿠키 set
+ */
+AMITMSM027M.SimbaCoachPlan.setCookie = function(name, value, expiredays) {
+
+	var todayDate = tlc.Utils.getDate();
+	todayDate.setDate (todayDate.getDate() + expiredays);
+	document.cookie = name + "=" + escape(value) + "; path=/; expires=" + todayDate.toGMTString() + ";";
+}
+
+
+/**
+ * 쿠키 get
+ */
+AMITMSM027M.SimbaCoachPlan.getCookie = function (name){
+
+	var nameOfCookie = name + "=";
+	var x = 0;
+	while (x <= document.cookie.length){
+		var y = (x + nameOfCookie.length);
+		if (document.cookie.substring(x, y) == nameOfCookie){
+		if ((endOfCookie = document.cookie.indexOf(";", y)) == -1){
+		endOfCookie = document.cookie.length;
+		}
+		return unescape (document.cookie.substring(y, endOfCookie));
+		}
+		x = document.cookie.indexOf (" ", x) + 1;
+		if (x == 0) break;
+	}
+	return "";
+}
+
+/**
+ * 설문 퀴즈 layer 오픈
+ * @memberOf AMITMSM027M.SimbaCoachPlan
+ */
+AMITMSM027M.SimbaCoachPlan.openQstnQuizLayer = function(qstnId, fcEduCtAsrtDtptCd, fcEduSchdDtptCt) {
+
+	var reqData = {
+			qstnId : qstnId // 설문 ID
+	}
+
+	var option = {
+		trId : "AMITMSM027M06R"
+		, jsonData : reqData
+		, successFunc : function(data){
+			
+
+			// 설문 ID 전역변수 저장
+			AMITMSM027M.UserVal.qstnId = qstnId;
+
+			// FC교육내용분류상세코드 전역변수 저장
+			AMITMSM027M.UserVal.fcEduCtAsrtDtptCd = fcEduCtAsrtDtptCd;
+
+			// FC교육일정상세내용 전역변수 저장
+			AMITMSM027M.UserVal.fcEduSchdDtptCt = fcEduSchdDtptCt;
+
+			// 설문퀴즈 타이틀
+			$("#divQstnQuizTrrt").find("h3").text(data.qstnTitlNm);
+
+			// 설문 인사말
+//			$("#divQstnQuizTrrt").find("header > pre").text(data.qstnStrtNotiCt);
+
+			// 설문항목 초기화
+			$("#divQstnQuizList").empty();
+
+			// 퀴즈 점수 문구 초기화
+			$("#divQuizScor").hide();
+
+			// 레이어 팝업 오픈
+			var options ={
+					layerId : 'divQstnQuizTrrt',
+					width: 1000,
+					height: 820,
+					title: "Q&A",
+					Event : {
+						open : function(){
+							var $layerPopup = $('#divQstnQuizTrrt');
+
+							// 설문 항목
+							$.each(data.qstnImhdList, function(i,e){
+
+								// 객관식
+								if(this.qstnImhdAsrtCd == tlc.Constants.get("QstnImhdAsrtCd.OBJV")){
+									AMITMSM027M.SimbaCoachPlan.setObjvQstnQuizImhd(this);
+
+								// 주관식
+								}else if(this.qstnImhdAsrtCd == tlc.Constants.get("QstnImhdAsrtCd.ESQU")){
+									AMITMSM027M.SimbaCoachPlan.setEsquQstnQuizImhd(this, fcEduCtAsrtDtptCd);
+								}
+							});
+
+							// 퀴즈 점수 문구 초기화
+							$("#divQuizScor").hide();
+
+							// 퀴즈 점수내용
+							if(tlc.Constants.get("FcEduCtAsrtDtptCd.QUIZ_TASK") == fcEduCtAsrtDtptCd){
+								var qstnEndNotiCt = tlc.Utils.isNotEmpty(data.qstnEndNotiCt) ? data.qstnEndNotiCt : "";
+								$("#divQuizScor").find("li").text("");
+//								$("#divQuizScor").find("li:eq(1)").text(qstnEndNotiCt);
+								$("#divQuizScor").find("li").text(qstnEndNotiCt);
+							}
+
+							// 버튼 초기화
+							$("#btnCranCfm").removeClass("none");
+							$("#btnCfm").addClass("none");
+
+							// 설문 퀴즈 답변 조회
+							AMITMSM027M.SimbaCoachPlan.retrieveQstnQuizAnsw();
+						}
+					}
+				};
+			tlc.ui.Popup.layerOpen(options);
+		}
+	};
+
+	tlc.Ajax.send(option);
+}
+
+/**
+ * 객관식 설문 퀴즈 항목 설정
+ * @memberOf AMITMSM027M.SimbaCoachPlan
+ */
+AMITMSM027M.SimbaCoachPlan.setObjvQstnQuizImhd	= function(data) {
+	var $tmpObjvTplt = null;
+	var id = $("#divQstnQuizList > div").length;
+	var qstnImhdCranCt = "";
+	var qstnImhdCranCc = 0;
+
+	// 복수 선택 여부 에 따라 구분
+	if(data.plrlSlctYn == tlc.Constants.get("YesNoTyp.YES")){
+
+		// 객관식 복수 선택 질문 템플릿 복사
+		$tmpObjvTplt = AMITMSM027M.UserVal.divObjvPlrlSlctTplt.clone();
+
+		// 질문 추가 내용
+		var qstnTypeStr = ' <em class="fCol01">(다중선택 가능)</em>';
+
+		// 질문
+		$tmpObjvTplt.find(".questionTit").html(data.qstnImhdCt + qstnTypeStr);
+
+		// 답변 엘리먼트 복사 후 삭제
+		var $tmpObjvGenAnswTplt = $tmpObjvTplt.find("li").clone();
+		$tmpObjvTplt.find("li").remove();
+
+		//답변 생성
+		$.each(data.qstnImhdExmplList, function(i){
+
+			var $tmpAnsw = $tmpObjvGenAnswTplt.clone();
+
+			$tmpAnsw.find("#chkObjvPlrlSlctAnsw").attr("name", "chkObjvPlrlSlctAnsw" + id);
+			$tmpAnsw.find("#chkObjvPlrlSlctAnsw").attr("id", "chkObjvPlrlSlctAnsw" + id + i);
+			$tmpAnsw.find("label").text(this.qstnImhdExmplNm);
+			$tmpAnsw.find("label").attr("for", "chkObjvPlrlSlctAnsw" + id + i);
+
+			$tmpObjvTplt.find("ul").append($tmpAnsw);
+
+			// 정답 내용 추출
+			if(tlc.Utils.isNotEmpty(this.qstnImhdCranCt)){
+
+				if(qstnImhdCranCc == 0){
+					qstnImhdCranCt += this.qstnImhdCranCt;
+				}else{
+					qstnImhdCranCt += ", " + this.qstnImhdCranCt;
+				}
+
+				qstnImhdCranCc++;
+			}
+		});
+
+	// OX
+	}else if(data.qstnImhdSnglSlctYn == tlc.Constants.get("YesNoTyp.YES")){
+
+		// 객관식 일반 질문 템플릿 복사
+		$tmpObjvTplt = AMITMSM027M.UserVal.divObjvOxTplt.clone();
+
+		// 질문 추가 내용
+		var qstnTypeStr = "";
+		if(data.qstnImhdSnglSlctYn == tlc.Constants.get("YesNoTyp.YES")){
+			qstnTypeStr = ' <em class="fCol01">(OX)</em>';
+		}
+
+		// 질문
+		$tmpObjvTplt.find(".questionTit").html(data.qstnImhdCt + qstnTypeStr);
+
+		// 답변 엘리먼트 복사 후 삭제
+		var $tmpObjvGenAnswTplt = $tmpObjvTplt.find("[name='rdoOxAnsw']").clone();
+		$tmpObjvTplt.find("[name='rdoOxAnsw']").remove();
+
+		//답변 생성
+		$.each(data.qstnImhdExmplList, function(i){
+
+			var $tmpAnsw = $tmpObjvGenAnswTplt.clone();
+
+			// 0은 O, 1은 X
+			if(i == 0){
+				$tmpAnsw.find("#rdoObjvOxAnsw").val("O");
+			}else{
+				$tmpAnsw.find("#rdoObjvOxAnsw").val("X");
+			}
+
+			$tmpAnsw.find("#rdoObjvOxAnsw").attr("name", "rdoObjvOxAnsw" + id);
+			$tmpAnsw.find("#rdoObjvOxAnsw").attr("id", "rdoObjvOxAnsw" + id + i);
+			$tmpAnsw.find("label").attr("for", "rdoObjvOxAnsw" + id + i);
+
+			$tmpObjvTplt.find("[name=chkTabWrapAnsw]").append($tmpAnsw);
+
+			// 정답 내용 추출
+			if(tlc.Utils.isNotEmpty(this.qstnImhdCranCt)){
+
+				if(qstnImhdCranCc == 0){
+					qstnImhdCranCt += this.qstnImhdCranCt;
+				}else{
+					qstnImhdCranCt += ", " + this.qstnImhdCranCt;
+				}
+
+				qstnImhdCranCc++;
+			}
+		});
+
+	// 일반
+	}else{
+
+		// 객관식 일반 질문 템플릿 복사
+		$tmpObjvTplt = AMITMSM027M.UserVal.divObjvGenTplt.clone();
+
+		// 질문
+		$tmpObjvTplt.find(".questionTit").html(data.qstnImhdCt);
+
+		// 답변 엘리먼트 복사 후 삭제
+		var $tmpObjvGenAnswTplt = $tmpObjvTplt.find("li").clone();
+		$tmpObjvTplt.find("li").remove();
+
+		//답변 생성
+		$.each(data.qstnImhdExmplList, function(i){
+
+			var $tmpAnsw = $tmpObjvGenAnswTplt.clone();
+
+			$tmpAnsw.find("#rdoObjvGenAnsw").attr("name", "rdoObjvGenAnsw" + id);
+			$tmpAnsw.find("#rdoObjvGenAnsw").attr("id", "rdoObjvGenAnsw" + id + i);
+			$tmpAnsw.find("label").text(this.qstnImhdExmplNm);
+			$tmpAnsw.find("label").attr("for", "rdoObjvGenAnsw" + id + i);
+
+			$tmpObjvTplt.find("ul").append($tmpAnsw);
+
+			// 정답 내용 추출
+			if(tlc.Utils.isNotEmpty(this.qstnImhdCranCt)){
+
+				if(qstnImhdCranCc == 0){
+					qstnImhdCranCt += this.qstnImhdCranCt;
+				}else{
+					qstnImhdCranCt += ", " + this.qstnImhdCranCt;
+				}
+
+				qstnImhdCranCc++;
+			}
+		});
+	}
+
+	// 연계햑습
+	if(tlc.Utils.isNotEmpty(data.qstnImhdHlpsCt)){
+		$tmpObjvTplt.find(".blTxt").text(data.qstnImhdHlpsCt);
+	}
+	// 정답이 있을경우
+	if(qstnImhdCranCc > 0){
+		$tmpObjvTplt.find(".answer").text(qstnImhdCranCt);
+	}
+
+	// 정렬순서에 따른 append
+	if($("#divQstnQuizTrrt").find("#divQstnQuizList > div").length == 0
+	|| $("#divQstnQuizTrrt").find("#divQstnQuizList > div").length < data.sortSeq
+	){
+		$("#divQstnQuizTrrt").find("#divQstnQuizList").append($tmpObjvTplt);
+	}else{
+		$("#divQstnQuizTrrt").find("#divQstnQuizList > div:eq(" + (data.sortSeq - 1) + ")").before($tmpObjvTplt);
+	}
+
+	// 데이터 셋팅
+	$tmpObjvTplt.data(data);
+
+	// UI 초기화
+	tlc.UI.init($("#divQstnQuizTrrt").find("#divQstnQuizList"));
+
+	// 질문번호 재 설정
+	$("#divQstnQuizTrrt").find("#divQstnQuizList > div").each(function(i){
+		var qustSq = (i + 1);
+		if(qustSq < 10){
+			qustSq = '0' + qustSq;
+		}
+		$(this).find(".questionNum").html('질문 <span>' + qustSq + '</span>');
+	});
+}
+
+/**
+ * 주관식 설문 퀴즈 항목 설정
+ * @memberOf AMITMSM027M.SimbaCoachPlan
+ */
+AMITMSM027M.SimbaCoachPlan.setEsquQstnQuizImhd	= function(data, fcEduCtAsrtDtptCd) {
+	
+
+	var $tmpObjvTplt = null;
+	var id = $("#divQstnQuizList > div").length;
+
+	// 주관식 일반 질문 템플릿 복사
+	$tmpObjvTplt = AMITMSM027M.UserVal.divEsquTplt.clone();
+
+	// 질문
+	$tmpObjvTplt.find(".questionTit").html(data.qstnImhdCt);
+
+	// 연계햑습
+	if(tlc.Utils.isNotEmpty(data.qstnImhdHlpsCt)){
+		$tmpObjvTplt.find(".blTxt").text(data.qstnImhdHlpsCt);
+	}
+
+	// 정답이 있을경우
+	if(tlc.Utils.isNotEmpty(data.qstnImhdExmplList[0].qstnImhdCranCt)){
+		$tmpObjvTplt.find(".answer").text(data.qstnImhdExmplList[0].qstnImhdCranCt);
+	}
+
+	// 퀴즈일 경우 placeholder 답변을 입력해주세요
+	if(tlc.Constants.get("FcEduCtAsrtDtptCd.QUIZ_TASK") == fcEduCtAsrtDtptCd){
+		$tmpObjvTplt.find("#txtQstnImhdCranCt").attr("placeholder", "답변을 입력해주세요.")
+	}
+
+	// 정렬순서에 따른 append
+	if($("#divQstnQuizTrrt").find("#divQstnQuizList > div").length == 0
+	|| $("#divQstnQuizTrrt").find("#divQstnQuizList > div").length < data.sortSeq
+	){
+		$("#divQstnQuizTrrt").find("#divQstnQuizList").append($tmpObjvTplt);
+	}else{
+		$("#divQstnQuizTrrt").find("#divQstnQuizList > div:eq(" + (data.sortSeq - 1) + ")").before($tmpObjvTplt);
+	}
+
+	// 데이터 셋팅
+	$tmpObjvTplt.data(data);
+
+	// UI 초기화
+	tlc.UI.init($("#divQstnQuizTrrt").find("#divQstnQuizList"));
+
+	// 질문번호 재 설정
+	$("#divQstnQuizTrrt").find("#divQstnQuizList > div").each(function(i){
+		var qustSq = (i + 1);
+		if(qustSq < 10){
+			qustSq = '0' + qustSq;
+		}
+		$(this).find(".questionNum").html('질문 <span>' + qustSq + '</span>');
+	});
+}
+
+/**
+ * 설문 정답 확인 처리
+ * @memberOf AMITMSM027M.SimbaCoachPlan
+ */
+AMITMSM027M.SimbaCoachPlan.processQstnCranCfm = function() {
+
+	var result = true;
+	var param = {};
+
+	param.qstnId = AMITMSM027M.UserVal.qstnId;
+	param.qstnAnswDtptList = [];
+
+	$("#divQstnQuizList > div").each(function(){
+
+		var $liQstn = $(this);
+		var qstnNo = $liQstn.find(".questionNum").text();
+		var qsitData = $liQstn.data();
+
+		// 객관식
+		if(qsitData.qstnImhdAsrtCd == tlc.Constants.get("QstnImhdAsrtCd.OBJV")){
+
+			// 복수선택 체크박스 || 일반 선택 라디오박스 || OX 선택 라디오박스
+			if(!($liQstn.find("[name^=chkObjvPlrlSlctAnsw]").is(":checked")
+			|| $liQstn.find("[name^=rdoObjvGenAnsw]").is(":checked")
+			|| $liQstn.find("[name^=rdoObjvOxAnsw]").is(":checked")
+			)){
+				tlc.UI.alert("COSMI0011", "[질문"+qstnNo+"]");
+				result = false;
+				return false;
+			}
+
+			// 선택 데이터 셋팅
+			$liQstn.find("input").each(function(i){
+
+				if($(this).is(":checked")){
+					var svyAnsDetl = {};
+					svyAnsDetl.qstnImhdNo = qsitData.qstnImhdNo;
+					svyAnsDetl.qstnExmplNo = tlc.Utils.lPad((i + 1)+"", 2, "0");
+					param.qstnAnswDtptList.push(svyAnsDetl);
+				}
+			});
+
+		// 주관식
+		}else if(qsitData.qstnImhdAsrtCd == tlc.Constants.get("QstnImhdAsrtCd.ESQU")){
+
+			// 답변 내용
+			if(tlc.Utils.isEmpty($liQstn.find("[id^=txtQstnImhdCranCt]").val())){
+				tlc.UI.alert("CST00480", "[질문"+qstnNo+"]");
+				result = false;
+				return false;
+			}
+
+			var svyAnsDetl = {};
+			svyAnsDetl.qstnImhdNo = qsitData.qstnImhdNo;
+			svyAnsDetl.qstnAnswCt = $liQstn.find("[id^=txtQstnImhdCranCt]").val();
+			param.qstnAnswDtptList.push(svyAnsDetl);
+		}
+	});
+
+	if(result){
+
+		tlc.UI.confirm("CST00500", function(isCnfirm) {
+			if(!isCnfirm){
+				return;
+			}
+			var option = {
+				trId : "AMITMSM027M07C"
+				, jsonData : param
+				, successFunc : function(data){
+					tlc.UI.alert("CST00481", function() {
+
+						// 설문 퀴즈 답변 조회
+						AMITMSM027M.SimbaCoachPlan.retrieveQstnQuizAnsw();
+					});
+				}
+			};
+			tlc.Ajax.send(option);
+		});
+	}
+}
+
+/**
+ * 설문 퀴즈 답변 조회
+ * @memberOf AMITMSM027M.SimbaCoachPlan
+ */
+AMITMSM027M.SimbaCoachPlan.retrieveQstnQuizAnsw = function() {
+
+	var fcPrafNo = "";
+
+	if (tlc.Utils.isEmpty(AMITMSM027M.UserVal.searchFcNo)) {
+		fcPrafNo = tlc.Biz.getFcNo();
+	} else {
+		fcPrafNo = AMITMSM027M.UserVal.searchFcNo;
+	}
+
+	var option = {
+		trId : "AMITMSM027M08R"
+		, jsonData : {
+				qstnId : AMITMSM027M.UserVal.qstnId
+				, fcPrafNo : fcPrafNo
+		}
+		, pageData : {
+			pageNum : 1
+		}
+		, successFunc : function(data){
+
+
+			// 본인 답변 결과가 있을 경우
+			if(data.selfQstnRsltListAn > 0){
+				// 버튼 변경
+				$("#btnCranCfm").addClass("none");
+				$("#btnCfm").removeClass("none");					
+				
+				var allQustCc = $("#divQstnQuizList > div").length;
+				var allCranCc = 0;
+
+				// 전체 질문 목록 중
+				$("#divQstnQuizList > div").each(function(qstnQuizListIdx){
+
+					var $liQstn = $(this);
+					var qsitData = $liQstn.data();
+
+					
+
+					// 본인이 선택 한 답변 체크
+					$.each(data.selfQstnRsltList, function(i){
+
+						// 질문 번호 비교
+						if(qsitData.qstnImhdNo == this.qstnImhdNo){
+
+							// 객관식
+							if(qsitData.qstnImhdAsrtCd == tlc.Constants.get("QstnImhdAsrtCd.OBJV")){
+								$liQstn.find("input:radio, input:checkBox").eq(Number(this.qstnExmplNo)-1).trigger("click"); // 체크 표시
+
+							// 주관식
+							}else if(qsitData.qstnImhdAsrtCd == tlc.Constants.get("QstnImhdAsrtCd.ESQU")){
+								$liQstn.find("input:text").val(this.qstnAnswCt);
+
+							}
+						}
+					});
+
+					// 설문일 경우
+					if(tlc.Constants.get("FcEduCtAsrtDtptCd.QSTN_TASK") == AMITMSM027M.UserVal.fcEduCtAsrtDtptCd){
+
+						// 객관식
+						if(qsitData.qstnImhdAsrtCd == tlc.Constants.get("QstnImhdAsrtCd.OBJV")){
+
+							// 퍼센트 표시
+							$.each(data.qstnAnswRsltList, function(i){
+
+								if(qstnQuizListIdx == i){
+
+									$.each(this.list, function(j){
+
+										var percent = (Math.round(this.answExmplAn / data.qstnAnpeAn * 10000) / 100);
+										if(isNaN(percent)){
+											percent = 0;
+										}
+										
+
+										// 가로 그래프
+										var grphCt = '';
+										grphCt += '	<span class="barWrap">';
+										grphCt += '		<span class="value" style="width:'+percent+'%;"><em>'+percent+'% ('+this.answExmplAn+'명)</em></span>';
+										grphCt += '	</span>';
+
+										$liQstn.find("li:eq("+j+")").append(grphCt);
+//										$liQstn.find("li:eq("+(j*2)+")").after(grphCt);
+									});
+								}
+							});
+						}
+
+					// 퀴즈 일 경우 답안 비교
+					} else if(tlc.Constants.get("FcEduCtAsrtDtptCd.QUIZ_TASK") == AMITMSM027M.UserVal.fcEduCtAsrtDtptCd){
+
+						var inptCt = "";
+						var cranCt = $liQstn.find(".answer").text().replace("(정답) : ", "");
+
+						// 객관식
+						if(qsitData.qstnImhdAsrtCd == tlc.Constants.get("QstnImhdAsrtCd.OBJV")){
+
+							// OX일경우
+							if(qsitData.qstnImhdSnglSlctYn == tlc.Constants.get("YesNoTyp.YES")){
+								inptCt = $liQstn.find("input:checked").val();
+							}else{
+								inptCt = $liQstn.find("input:checked").closest("div").find("label").text();
+							}
+
+						// 주관식
+						}else if(qsitData.qstnImhdAsrtCd == tlc.Constants.get("QstnImhdAsrtCd.ESQU")){
+							inptCt = $liQstn.find("input:text").val();
+						}
+
+						if(inptCt == cranCt){
+							allCranCc++;
+						}
+					}
+
+					// 연계 학습, 정답 노출
+					if($liQstn.find(".answer").text().length > 0 ){
+						$liQstn.addClass("addAnswer");
+						$liQstn.find(".answer").removeClass("none");
+					}
+
+					if($liQstn.find(".blTxt").text().length > 0){
+						$liQstn.addClass("addTxt");
+						$liQstn.find(".blTxt").removeClass("none");
+					}
+
+					// readOnly
+					$liQstn.find("input:radio, input:checkBox, input:text").prop("readonly", true);
+				});
+
+				// 퀴즈 일 경우 점수표시
+				if(tlc.Constants.get("FcEduCtAsrtDtptCd.QUIZ_TASK") == AMITMSM027M.UserVal.fcEduCtAsrtDtptCd){
+
+					var cranScor = Math.round(allCranCc / allQustCc * 100); // 점수
+
+					// 퀴즈 점수 문구
+					var quizScorSent = $("#divQuizScor").find("li").text();
+
+					// FC명 문구 변경
+					quizScorSent = quizScorSent.replace("$FC명$", data.fcPrafNm);	// FC명
+
+					// 퀴즈 점수 문구 변경
+					quizScorSent = quizScorSent.replace("$점수$", cranScor);	// 점수
+
+					if(!tlc.Utils.isEmpty(quizScorSent)){
+						$("#divQuizScor").find("li").text(quizScorSent);
+//						$("#divQstnQuizTrrt").find(".btnArea.charBox").removeClass("chartNo");
+//						$("#divQstnQuizTrrt").find(".btnArea.charBox").css("margin-bottom", "0");
+						$("#divQuizScor").show();
+					}
+				}
+
+			}
+
+			// 본인아니면 확인버튼만.
+			if(tlc.Biz.getLoginInfo().fcPrafNo != AMITMSM027M.UserVal.searchFcNo){
+				// 버튼 변경
+				$("#btnCranCfm").addClass("none");
+				$("#btnCfm").removeClass("none");					
+			}
+
+			
+			tlc.UI.setIframeHeight();
+		}
+	};
+
+	tlc.Ajax.send(option);
+}
+
+/**
+ * 화면 스와이프 초기화
+ * */
+AMITMSM027M.SimbaCoachPlan.initSwiper = function(){
+	//콘텐츠 NEW 슬라이드
+    let ctnsNew = new Swiper('.swiper-container.new', {
+		slidesPerView: 1,
+		nextButton : '#contentElementNew .btnRight',
+		prevButton : '#contentElementNew .btnLeft',
+		spaceBetween: 16,
+	});
+    //콘텐츠 HOT 슬라이드
+    AMITMSM027M.UserVal.ctnsHot = new Swiper('.swiper-container.hot', {
+		slidesPerView: 1,
+		nextButton : '#contentElementHot .btnRight',
+		prevButton : '#contentElementHot .btnLeft',
+		spaceBetween: 16,
+	});
+}
+
+/**
+ * 화면 초기화 객체
+ * 화면 로드 후 최초로 실행 된다.
+ * @memberOf AMITMSM027M
+ */
+AMITMSM027M.init = function(){
+
+	AMITMSM001M00.Menu.showCalendar();
+	AMITMSM001M00.Menu.activeTab("Simba");
+
+	AMITMSM001M00.Menu.fcChangeHandler = AMITMSM027M.SimbaCoachPlan.fcChangeHandler;
+	AMITMSM001M00.Menu.calendarChangeHandler = AMITMSM027M.SimbaCoachPlan.calendarChangeHandler;
+	
+	// 화면ID - SR20250909-0020 GROW코칭플래너 기능 개선 요청
+	AMITMSM001M00.UserVal.scrnInfo = "AMITMSM027M";
+
+	var transParam = tlc.ui.Popup.getParam(true);
+	// AMATMSM006M simba 교육관리에서 미리보기 호출 시 AMITMSM027M.UserVal.searchFcNo 를 set 하지 않고, 주차만 set 함.
+	if (transParam != null) {
+		AMITMSM027M.UserVal.eduOrdr = parseInt(transParam.eduOrdr);
+		AMITMSM001M00.Menu.setDate(parseInt(transParam.eduOrdr), 'simba');
+	} else if (tlc.Utils.isEmpty(AMITMSM001M00.UserVal.currentFcInfo)) {
+		AMITMSM027M.UserVal.searchFcNo = tlc.Biz.getLoginInfo().fcPrafNo;
+	} else {
+		AMITMSM027M.UserVal.searchFcNo = AMITMSM001M00.UserVal.currentFcInfo.prafNo;
+	}
+
+	// 학습주제 조회 엔터 이벤트
+	$("#learningTast").enter(function() {
+		AMITMSM027M.SimbaCoachPlan.btnAmitmsm027mTaskSearchClickHandler();
+	});
+
+    // 학습주제 조회 click 시
+    $("#btnAmitmsm027mTaskSearch").on("click", AMITMSM027M.SimbaCoachPlan.btnAmitmsm027mTaskSearchClickHandler);
+
+    // 메모 click 시 layer 오픈
+    $("[name=btnFcCoachingMemo]").on("click", AMITMSM027M.SimbaCoachPlan.openMemoLayer);
+
+    // 메모 저장 버튼 click시
+    $("#btnFcMemoSave").on("click", AMITMSM027M.SimbaCoachPlan.recordSimbaDlyMemo);
+
+    // 코칭 저장 버튼 click시
+    $("#btnCoachingMemoSave").on("click", AMITMSM027M.SimbaCoachPlan.recordSimbaDlyMemo);
+
+    // 신한L캠퍼스 버튼
+    $("#btnLearning").on("click", function(){tlc.Biz.openLearning()});
+
+    // 나의 즐겨찾기 버튼
+    $("#btnMyfavor").on("click", function() {
+    	tlc.UI.goTabPage($(this).data("href"), $(this).data("param"), true);
+    });
+
+    //도움말 툴팁
+	$("#btnHlps").blur(function() {
+		$("#layBox").hide()
+	});
+
+	// 클릭 시 도움말 띄워짐
+	$("#btnHlps").on("click", function() {
+		$("#layBox").show();
+	});
+
+    //학습주제 목록 조회
+    AMITMSM027M.SimbaCoachPlan.studyTheme();
+
+   // 검색창 기본 활성화(직도입자 조회 가능). ESL 이상일 경우 검색창 자동 오픈
+    AMITMSM001M00.Menu.showSearchFc();
+    if(tlc.Biz.isESL()) {
+		$("#btnAmitmsm001m00FcSearch").trigger("click");
+	} else {
+		AMITMSM027M.SimbaCoachPlan.retrieveListSimbaWkyTrng();
+	}
+
+    // 콘텐츠 관리 리스트
+    AMITMSM027M.SimbaCoachPlan.retrieveListSimbaCtntsMgmt();
+
+    //학습주제 목록 변경
+//    $("#studyTheme").on("change", AMITMSM027M.SimbaCoachPlan.studyThemeChangeHandler);
+
+    //추천 도서 및 영화
+    $(".recommendBox .btnRecommend").on("click", function(){
+		if(!$(this).closest(".recommendArea").hasClass("on")){
+			$(this).closest(".recommendArea").addClass("on");
+			$(this).text("닫기");
+		}else{
+			$(this).closest(".recommendArea").removeClass("on");
+			$(this).text("더보기");
+		}
+	});
+
+    /************************
+	 * 심바 설문 퀴즈 관련
+	 ************************/
+	// 객관식 일반 템플릿
+    AMITMSM027M.UserVal.divObjvGenTplt = $("#divObjvGenTplt").clone();
+    $("#divObjvGenTplt").remove();
+
+	// 객관식 복수선택 템플릿
+    AMITMSM027M.UserVal.divObjvPlrlSlctTplt = $("#divObjvPlrlSlctTplt").clone();
+    $("#divObjvPlrlSlctTplt").remove();
+
+    // 객관식 OX 템플릿
+    AMITMSM027M.UserVal.divObjvOxTplt = $("#divObjvOxTplt").clone();
+    $("#divObjvOxTplt").remove();
+
+	// 주관식 템플릿
+    AMITMSM027M.UserVal.divEsquTplt = $("#divEsquTplt").clone();
+    $("#divEsquTplt").remove();
+
+    // 설문 정답 확인
+    $("#btnCranCfm").on('click',function () {
+    	AMITMSM027M.SimbaCoachPlan.processQstnCranCfm();
+    });
+
+    // 설문 확인
+    $("#btnCfm").on('click',function () {
+    	// 닫기
+    	tlc.ui.Popup.layerClose({layerId : "divQstnQuizTrrt"});
+    });
+    
+    // 컨텐츠 인기 탭 클릭
+    $("#ctnsCcrn").on('click',function () {
+    	// 초기화
+    	setTimeout(function(){
+    		AMITMSM027M.UserVal.ctnsHot.update();
+    	})
+    });
+
+}
+
+tlc("AMITMSM027M", AMITMSM027M.init);

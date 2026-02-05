@@ -1,0 +1,2723 @@
+/**************************************************************************
+ * Project				: TLC
+ * File Name			: tlc.table.js
+ * Description			: TLC Table Javascript Library
+ * Author				: 박장용
+ * Date Created			: 2017.07.14
+ * -------------------------------------------------------------------------
+ *		변경No			변경일자			변경자			Description
+ * -------------------------------------------------------------------------
+ *		Ver 1.0			2017.07.14			박장용			Initialized
+ **************************************************************************/
+/**
+ * Table Class
+ * @memberOf tlc
+ */
+tlc.extend("ui.Table",(function() {
+
+	var _public = {
+		NONE : "none"					// 생성 하지 않음
+		, TAG_DEL : "tagDel"			// 영역생성하지 않음.
+		, PAGING_NUMBER : "page"		// 페이징 - 숫자
+		, PAGING_MORE : "more"			// 페이징 - 더보기
+		, CLICK_SINGLE : "single"		// 한 Row 선택 가능
+		, CLICK_MULTI : "multi"			// 여러 Row 선택 가능
+		, PAGE_NUM : 1					// 시작 페이지 번호
+		, DEFAULT_PAGE_COUNT : 10		// 기본 페이지 카운트
+		, DEFAULT_PAGE_NUM_COUNT : 10	// 기본 페이지 카운트
+		, DEFAULT_PAGE_NUM_COUNT_M : 5	// 기본 페이지 카운트(모바일)
+		, DEFAULT_MORE_COUNT : 30		// 기본 더보기 페이지 카운트
+		, CHECK_COLUMN : "check"		// 컬럼에 체크박스 영역
+		, RADIO_COLUMN : "radio"		// 컬럼에 라디오박스 영역
+		, TYPE_TREE : "tree"			// 테이블 Tree 구조
+		, TRUE : true					// true
+		, FALSE : false					// false
+		, ITRF_PAGING_NUMBER : "itrfPage" // 인터페이스 페이징 - 숫자
+		, ITRF_PAGING_SCR : "itrfScr"	// 인터페이스 페이징 - 스크롤
+	},
+	_private = {
+		emptyMessage : tlc.Message.get("CST00484")	// 데이터가 없을 경우 표시될 메시지(조회 결과가 없습니다.)
+	};
+
+	/**
+	 * 포맷 타입에 맞게 변환 후 반환한다.
+	 * @param {string} 데이터
+	 * @param {string} format type
+	 */
+	_private.getFormat = function(value, format) {
+		// 일자
+		if(format === "date") {
+
+			value = tlc.Utils.getFormatting(value, "DATE");
+		// 일시
+		} else if(format === "datetime") {
+
+			value = tlc.Utils.getFormatting(value, "DATETIME");
+		// 년월
+		} else if(format === "datemonth") {
+
+			value = tlc.Utils.getFormatting(value, "DATE").substring(0, 7);
+		// 콤마
+		} else if(format === "amt") {
+
+			value = tlc.Utils.getComma(value);
+		}
+
+		return value;
+	};
+
+	/**
+	 * Html Table 객체.
+	 */
+	_private.tlcTable = {
+
+		$divTable : null,
+		$paging : null,
+		$trTemp : null,
+		idxCount : 0,
+
+		/**
+		 * Table 의 tr 요소를 생성하여 반환한다.
+		 * @param {object} 데이터
+		 */
+		createTr : function(item) {
+
+			var $tr = this.$trTemp.clone();
+			var dataObj, addFieldIdArry, visibles, visiKey, visiVal, isRemoveElet;
+			var thisIdxCount = this.idxCount
+
+			$tr.data("item", tlc.Utils.clone(item));
+			// 캘런더 설정
+			$tr.find(".calendar >input").attr("data-ui-calendar", "");
+			// {idx} --> i로 replace 설정
+			$tr.each(function() {
+
+				$(this).html($(this).html().replace(/{idx}/g, thisIdxCount++));
+			});
+
+			this.idxCount = thisIdxCount;
+
+			// 컬럼 속성 설정
+			$tr.find("[data-column]").each(function() {
+
+				dataObj = tlc.Utils.convertObject($(this).data("column"));
+
+				// 데이터 필드 추가
+				if(!!dataObj.addFieldId) {
+
+					var regExp = /\[([a-zA-Z]+)\]/;
+
+					// 비교 대상이 배열일 경우
+					if(regExp.test(dataObj.addFieldId) && regExp.test(dataObj.addFieldId)) {
+
+						addFieldIdArry = regExp.exec(dataObj.addFieldId)[1].split(",");
+					} else {
+
+						addFieldIdArry = [dataObj.addFieldId];
+					}
+
+					for(var i = 0, len = addFieldIdArry.length; i < len; i++) {
+
+						item[$(this).data("id")] += item[addFieldIdArry[i]];
+					}
+				}
+
+				// 값 비교 후 틀릴 경우 해당 요소 삭제
+				if(!!dataObj.visible) {
+
+					visibles = dataObj.visible.split("=");
+
+					if(visibles.length === 2) {
+
+						visiKey = visibles[0];
+						visiVal = visibles[1];
+
+						var regExp = /\[([a-zA-Zㄱ-ㅎ가-힣,. ]+)\]/;
+
+						// 비교 대상이 배열일 경우
+						if(regExp.test(visiKey) && regExp.test(visiVal)) {
+
+							visiKey = regExp.exec(visiKey)[1].split(",");
+							visiVal = regExp.exec(visiVal)[1].split(",");
+						} else {
+
+							visiKey = [visiKey];
+							visiVal = [visiVal];
+						}
+
+						isRemoveElet = false;
+
+						if(visiKey.length === visiVal.length) {
+
+							for(var j = 0, visiLen = visiKey.length; j < visiLen; j++) {
+
+								// 값이 없을 경우
+								if(visiVal[j] === "isEmpty") {
+
+									visiVal[j] = "";
+								}
+
+								// 값이 없을 경우
+								if(!(visiVal[j] === "" || visiVal[j] === "isNotEmpty")) {
+
+									// 상수에서 값 가져오기
+									visiVal[j] = !!tlc.Constants.get(visiVal[j]) ? tlc.Constants.get(visiVal[j]) : visiVal[j];
+								}
+
+								// 값이 있어야 하는 없을 경우 요소 삭제
+								if(visiVal[j] === "isNotEmpty") {
+
+									if(tlc.Utils.nvl(item[visiKey[j]], "") === "") {
+
+										isRemoveElet = true;
+									}
+								// 해당 값과 동일 하지 않을 경우 요소 삭제
+								} else if(tlc.Utils.nvl(item[visiKey[j]], "") != visiVal[j]) {
+
+									isRemoveElet = true;
+								}
+							}
+						}
+
+						if(isRemoveElet) {
+
+							$(this).remove();
+						}
+					}
+				}
+
+				// 데이터 포맷 설정.
+				if(!!dataObj.format) {
+
+					// 데이터 포멧 설정
+					item[$(this).data("id")] = _private.getFormat(item[$(this).data("id")], dataObj.format);
+
+					// 정렬.
+					if(dataObj.format === "amt") {
+
+						// 오른쪽 정렬
+						$(this).addClass("ar");
+					}
+				}
+
+				// 데이터 접미사
+				if(!!dataObj.suffix) {
+
+					// 입력된 단위 설정
+					if(tlc.Utils.isNotEmpty(item[$(this).data("id")])){
+						item[$(this).data("id")] = item[$(this).data("id")] + dataObj.suffix;
+					}
+				}
+
+				// 불필요 속성 삭제
+				$(this).removeAttr("data-column");
+			});
+
+			// 값 바인딩
+			tlc.UI.bind($tr, item);
+
+			return $tr;
+		},
+
+		/**
+		 * Table 데이터를 갱신한다.
+		 * @param {object} 데이터
+		 * @param {string} 데이터 리스트명
+		 */
+		refresh : function(data, fieldName) {
+
+			// 데이터 복재해서 사용
+			var gridData = tlc.Utils.clone(data);
+
+			if(!!fieldName) {
+
+				gridData = data[fieldName];
+			}
+
+			// 테이블 tr 초기화
+			this.$divTable.find("tbody").empty();
+			var dataLen = gridData.length;
+			var $tr, item, dataObj, visibles, visiKey, visiVal, isRemoveElet;
+			var trList = [];
+
+			// data list
+			for(var i = 0; i < dataLen; i++) {
+
+				// tr list 추가
+				trList.push(this.createTr(gridData[i]));
+			}
+
+			// 데이터가 없을 경우
+			if(dataLen === 0) {
+
+				if(this.$divTable.data("emptyMessage")) {
+
+					var colLen = this.$divTable.find('col').length;
+
+					if(tlc.Utils.isSmartPhone()) {
+						// 스마트폰일때
+						this.$divTable.find("tbody").append('<tr class="trMsg"><td colspan="' + (colLen != 0 ? colLen : 100)  + '">' + this.$divTable.data("emptyMessage") + '</td></tr>');
+					}else{
+
+						this.$divTable.find("tbody").append('<tr class="trMsg"><td colspan="' + (colLen != 0 ? colLen : 100)  + '">' + this.$divTable.data("emptyMessage") + '</td></tr>');
+					}
+				}
+			} else {
+
+				if(!!this.$paging || !!this.$divTable.data("minRowCount")) {
+
+					var minRowCount = 0;
+					if(!!this.$paging) {
+
+						minRowCount = Number(this.$paging.data("pageCount"));
+					}
+
+					// 최소 Row 개수
+					if(!!this.$divTable.data("minRowCount")) {
+
+						minRowCount = Number(this.$divTable.data("minRowCount"));
+					}
+
+					// 빈 값 설정
+					for(var i = dataLen; i < minRowCount; i++) {
+
+						$tr = this.$trTemp.clone();
+
+						$tr.find("td").empty();
+
+						trList.push($tr);
+					}
+				}
+
+				// tr list 추가
+				this.$divTable.find("tbody").append(trList);
+			}
+
+			if(!!this.$paging) {
+				 // 페이징 설정
+				tlc.ui.Paging.setPaging(this.$paging, data, this);
+			}
+
+			// init
+			tlc.UI.init(this.$divTable);
+		},
+
+
+		/**
+		 * 데이터의 총행수를 반환한다.
+		 * @return {object}
+		 */
+		getRowAllCnt : function() {
+
+			return this.$divTable.find("tbody tr").length;
+		},
+
+		/**
+		 * 해당 Row에 맞는 데이터를 반환한다.
+		 * @param {number} row index
+		 * @return {object}
+		 */
+		getRowData : function(rowIdx) {
+
+			if(this.$divTable.find("tbody tr").eq(rowIdx).isExt()) {
+
+				return this.$divTable.find("tbody tr").eq(rowIdx).data("item");
+			}
+
+			return {};
+		},
+
+		/**
+		 * 테이블 전체 데이터(Row) 를 반환한다.
+		 * @return {object}
+		 */
+		getRowAllData : function() {
+
+			var allDataArry = [];
+
+			this.$divTable.find("tbody tr").not(".trMsg").each(function() {
+
+				allDataArry.push($(this).data("item"));
+			});
+			return allDataArry;
+		},
+
+		/**
+		 * 해당 Row에 맞는 스크롤 위치로 이동한다.
+		 * @param {number} row index
+		 */
+		moveScrollTop : function(rowIdx) {
+
+		},
+
+		/**
+		 * 테이블 단일 데이터를 해당 Row Index에 추가한다.
+		 * @param {object} 데이터
+		 */
+		addRow : function(data) {
+
+			this.$divTable.find("tbody").find(".trMsg").remove();
+			this.$divTable.find("tbody").append(this.createTr(data));
+
+			tlc.UI.init(this.$divTable.find("tbody"));
+		},
+
+		/**
+		 * 테이블 Row 데이터를 추가한다.
+		 * @param {object} 데이터
+		 * @param {string} 데이터 리스트명
+		 */
+		addRows : function(data, dataListNm) {
+
+			this.$divTable.find("tbody").find(".trMsg").remove();
+
+			var gridData = data;
+			var trList = [];
+
+			if(!!dataListNm) {
+
+				gridData = data[dataListNm];
+			}
+
+			// data list
+			for(var i = 0, len = gridData.length; i < len; i++) {
+
+				// tr list 추가
+				trList.push(this.createTr(gridData[i]));
+			}
+
+			// 데이터 추가.
+			this.$divTable.find("tbody").append(trList);
+
+			tlc.UI.init(this.$divTable.find("tbody"));
+		}
+	};
+
+	/**
+	 * RealGrid 객체.
+	 * @memberOf tlc.ui.Table.RealGrid
+	 */
+	_private.realGridTable = {
+
+		gridView : null,	// ReadGrid 객체
+		$paging : null,		// Paging 객체
+		divId : null,		// ReadGrid 부모 ID
+		rowGroup : null,	// 소개 그룹
+		addButton : null,	// 버튼 이미지 배열
+
+		/**
+		 * Grid 생성을 한다.
+		 * @memberOf tlc.ui.Table.RealGrid
+		 * @param {object} Grid 객체
+		 * @param {object} 테이블 객체
+		 * @param {object} 페이징 객체
+		 * @return {object}
+		 */
+		create : function(gridView, tableObj, paingObj) {
+
+			tableObj.gridView = gridView;
+			tableObj.$paging = paingObj;
+
+			return tableObj;
+		},
+
+		/**
+		 * RealGrid 객체를 반환한다.
+		 * @return {object}
+		 */
+		getTable : function() {
+
+			return this.gridView;
+		},
+
+		/**
+		 * Tree 구조 Grid 데이터를 갱신한다.
+		 * @param {object} 데이터
+		 * @param {string} 데이터 리스트명
+		 * @param {string} tree 부모/자식 연결 필드명
+		 */
+		treeRefresh : function(data, dataListNm, fieldNm) {
+
+			var gridData = data;
+
+			if(!!dataListNm) {
+
+				gridData = data[dataListNm];
+			}
+
+			// data field 추가
+			this.addField(gridData);
+
+			this.gridView.getDataProvider().setRows(gridData, fieldNm, false);
+
+			// 체크박스 ensable
+			if(!!this.checkboxEnsable) {
+
+				this.gridView.setCheckBar({checkableExpression : this.checkboxEnsable});
+				this.gridView.applyCheckables();
+			}
+		},
+
+		/**
+		 * Grid 데이터를 갱신한다.
+		 * @param {object} 데이터 객체 혹은 배열
+		 * @param {string} data가 객체일 경우 해당 list 배열 key
+		 */
+		refresh : function(data, dataListNm) {
+
+			var gridData = data;
+
+			if(!!dataListNm) {
+
+				gridData = data[dataListNm];
+			}
+
+			// 그리드 선택 시 해당 input으로 포커스 이동을 막기 위해 disable 처리
+//			$("input[aria-hidden]").prop("disabled", true);
+
+			if(!!this.addButton) {
+
+				var buttonItem;
+				for(var i = 0, len = gridData.length; i < len; i++) {
+
+					for(var j = 0, buttonLen = this.addButton.length; j < buttonLen; j++) {
+
+						buttonItem = this.addButton[j];
+
+						// 예외 필드의 값이 N이 아닐 경우에만 이미지 표현
+						if(gridData[i][buttonItem.excpDataField] !== "N") {
+
+							gridData[i][buttonItem.dataField] = buttonItem.imageUrl;
+						}
+					}
+
+				}
+			}
+
+			// 선택된 테이블 Row를 클리어
+			this.clearSelected();
+
+			// data field 추가
+			this.addField(gridData);
+
+			// Click 영역 초기화.
+			this.gridView.setDisplayOptions({rowFocusVisible:false})
+
+			// 페이징이 있을 경우
+			if(!!this.$paging) {
+
+				// 더보기 페이징
+				if(this.$paging.data("type") === tlc.ui.Table.PAGING_MORE) {
+
+					var maxRowIdx = this.getRowAllCnt();
+					// 데이터 추가.
+					this.gridView.getDataProvider().addRows(gridData);
+
+					// 포커스 이동 - RealGrid에서 setTimeout 가이드
+					var thisObj = this;
+					setTimeout(function() {
+
+						// 스크롤 데이터 추가전 max row index
+						thisObj.moveScrollTop(maxRowIdx);
+					}, 100);
+				} else {
+
+					// 데이터 갱신.
+
+					this.gridView.getDataProvider().setRows(gridData);
+				}
+
+				 // 페이징 설정
+				tlc.ui.Paging.setPaging(this.$paging, data, this);
+			} else {
+
+				// 데이터 갱신.
+				this.gridView.getDataProvider().setRows(gridData);
+			}
+
+			// 체크박스 ensable
+			if(!!this.checkboxEnsable) {
+
+				this.gridView.setCheckBar({checkableExpression : this.checkboxEnsable});
+				this.gridView.applyCheckables();
+			}
+
+			// 소계 설정.
+			if(!!this.rowGroup) {
+
+				this.gridView.groupBy(this.rowGroup);
+			}
+		},
+
+		/**
+		 * Grid 데이터 전체를 삭제한다.
+		 */
+		clearRows : function() {
+
+			this.gridView.getDataProvider().clearRows();
+
+			// 페이징 카운트 초기화.
+			if(!!this.$paging) {
+
+				// 더보기일 경우
+				if(this.$paging.data("type") === tlc.ui.Table.PAGING_MORE) {
+
+					this.$paging.find(".pagingCnt em").text("0");
+					this.$paging.find(".pagingCnt span").text("0");
+				// 숫자 페이징일 경우
+				} else {
+
+					this.$paging.find(".cnt em").text("0");
+				}
+			}
+		},
+
+		/**
+		 * Grid Row 단일 데이터를 해당 Row Index에 추가한다.
+		 * @param {object} 데이터
+		 * @param {number} row index
+		 */
+		addRow : function(data, rowIdx) {
+
+			// TODO 개발진행 동안만 유지
+			tlc.Debug.log("flash 버젼(ie8)에서 지원하지 않는 이벤트입니다.");
+
+			// data field 추가
+			this.addField(data);
+
+			if($.isNumeric(rowIdx)) {
+
+				// 데이터 추가.
+				this.gridView.getDataProvider().insertRow(rowIdx, data);
+			} else {
+
+				// 데이터 추가.
+				this.gridView.getDataProvider().addRow(data);
+			}
+
+		},
+
+		/**
+		 * Grid Row 데이터를 추가한다.
+		 * @param {object} 데이터
+		 * @param {string} 데이터 리스트명
+		 */
+		addRows : function(data, dataListNm) {
+
+			// TODO 개발진행 동안만 유지
+			tlc.Debug.log("flash 버젼(ie8)에서 지원하지 않는 이벤트입니다.");
+
+			var gridData = data;
+
+			if(!!dataListNm) {
+
+				gridData = data[dataListNm];
+			}
+
+			// data field 추가
+			this.addField(gridData);
+
+			// 데이터 추가.
+			this.gridView.getDataProvider().addRows(gridData);
+		},
+
+		/**
+		 * Grid DataProvider의 Field를 추가한다.
+		 * @param {object} field data
+		 */
+		 addField : function(data) {
+
+			// flash 버젼이 아닐 경우
+			if(!window.RealGrids) {
+				 if(typeof data === "string") {
+
+					 // 데이터 필드 설정
+					 if(this.gridView.getDataProvider().getFieldNames().indexOf(data.toUpperCase()) === -1) {
+
+						 this.gridView.getDataProvider().addField(data);
+					 }
+				 } else {
+
+					 if(tlc.Utils.isArray(data)) {
+
+						 data = data[0];
+					 }
+
+					 for(var key in data) {
+
+						 // 데이터 필드 설정
+						 if(this.gridView.getDataProvider().getFieldNames().indexOf(key.toUpperCase()) === -1) {
+
+							 this.gridView.getDataProvider().addField(key);
+						 }
+					 }
+				 }
+			}
+		},
+
+		/**
+		 * Grid의 이벤트를 설정한다.
+		 * @param {string} event 명
+		 * @param {function} 콜백 함수
+		 */
+		on : function(event, callbackFunc) {
+
+			var _gridView = this.gridView;
+			var $divId = $("#" + this.divId);
+
+			if(event === "click" || event === "buttonclick") {
+
+				// 버튼 클릭 이벤트
+				if(event === "buttonclick") {
+
+					$divId.on(event, function(e) {
+
+						callbackFunc(e.rowData);
+					});
+				} else {
+
+					// 클릭 이벤트일 경우 콜백 함수 설정.
+					$divId.data("callbackFunc", callbackFunc);
+				}
+
+				// 컬럼 클릭 이벤트 존재 여부
+				if(!_gridView.isClickEvent) {
+
+					// 컬럼 클릭 이벤트
+					_gridView.onDataCellClicked = function(grid, column) {
+
+						// Click 이벤트 설정이 되어 있을 경우
+						if(!_gridView.isSingleClick && event === "click") {
+
+							return;
+						}
+
+						// Click 이벤트 설정 여부
+						_gridView.isClickEvent = true;
+
+						// Click 영역 표시
+						if(event === "click") {
+
+							_gridView.setDisplayOptions({rowFocusVisible:true});
+						}
+
+						// row data
+						var data = _gridView.getValues(column.itemIndex);
+
+						// 체크 여부
+						var checked = _gridView.getCheckedRows().indexOf(column.itemIndex) > -1;
+
+						// 클릭한 컬럼 id
+						data._columnId = column.column;
+						data._rowIndex = data.__rowId;
+
+						// renderer
+						var renderer = _gridView.getColumnProperty(_gridView.columnByName(column.column), "renderer");
+
+						// image click event
+						if(!!renderer && renderer.type === "image") {
+
+							// Event 설정
+							var tabEvent = jQuery.Event("buttonclick");
+
+							tabEvent.rowData = data;
+
+							$divId.triggerHandler(tabEvent);
+						// 콜백 함수가 있을 경우
+						} else if(!!$divId.data("callbackFunc")){
+
+							// 설정한 콜백 함수 실행
+							$divId.data("callbackFunc")(data, checked);
+						}
+					};
+				}
+			} else if(event === "doubleclick") {
+
+				// 컬럼 더블클릭 이벤트
+				_gridView.onDataCellDblClicked = function(grid, column) {
+
+					var checked = _gridView.getCheckedRows().indexOf(column.itemIndex) > -1;
+
+					var data = _gridView.getValues(column.itemIndex);
+
+					data._rowIndex = column.itemIndex;
+
+					// TODO 개발진행 동안만 유지
+					tlc.Debug.log("테블릿에선 지원하지 않는 이벤트입니다.");
+
+					callbackFunc(data, checked, column.column);
+				}
+			} else if(event === "checkclick") {
+
+				// 체크박스 클릭 이벤트
+				_gridView.onItemChecked = function(grid, rowIndex, checked) {
+
+					var data;
+
+					// 트리 그리드일 경우
+					if(grid instanceof RealGridJS.TreeView) {
+						if(rowIndex == -1){	// 트리가 닫힌경우 rowIndex는 -1
+							return;
+						}
+//						data = _gridView.getDataProvider().getJsonRow(_gridView.getDataProvider().getDescendants()[rowIndex]);
+//					} else {
+//						data = _gridView.getValues(rowIndex);
+					}
+
+					data = _gridView.getValues(rowIndex);
+
+					data = !!data ? data : {};
+					data._rowIndex = rowIndex;
+
+					callbackFunc(data, checked);
+				}
+
+				// 체크박스 클릭 이벤트
+				_gridView.onItemAllChecked = function(grid, checked) {
+
+					callbackFunc("all", checked);
+				}
+			} else if(event === "change") {
+
+				// 체크박스 클릭 이벤트
+				_gridView.onEditRowChanged = function(grid, rowIndex) {
+
+					// row data
+					var data = _gridView.getValues(rowIndex);
+					var checked = _gridView.getCheckedRows().indexOf(rowIndex) > -1;
+
+					callbackFunc(data, checked);
+				};
+			}
+		},
+
+		/**
+		 * 트리 그리드일 경우 전체 트리를 Open 한다.
+		 */
+		openTreeAll : function() {
+
+			this.gridView.expandAll();
+		},
+
+
+		/**
+		 * 트리 그리드일 경우 해당 Row의 트리를 Open 한다.
+		 * @param {number} row index
+		 */
+		openTree : function(rowIdx) {
+
+			this.gridView.expand(rowIdx);
+		},
+
+		/**
+		 * 트리 그리드일 경우 해당 Row의 트리를 Close 한다.
+		 * @param {number} row index
+		 */
+		closeTree : function(rowIdx) {
+
+			this.gridView.collapse(rowIdx);
+		},
+
+		/**
+		 * 트리 그리드일 경우 입력 받은 데이터를 찾아 반환한다.
+		 * @param {number} row index
+		 */
+		searchData : function(fields, value) {
+
+			var treeDataProvider = this.gridView.getDataProvider();
+
+			var ret = treeDataProvider.searchData({fields:fields, value:value, wrap:true});
+
+			if(!!ret) {
+
+				var rowId = ret.dataRow;
+				var treeParent = treeDataProvider.getAncestors(rowId);
+
+				if(!!treeParent) {
+
+					for(var i = treeParent.length - 1; i >= 0; i--) {
+
+						this.gridView.expand(this.gridView.getItemIndex(treeParent[i]));
+					}
+
+					this.gridView.setCurrnet({itemIndex:this.gridView.getItemIndex(rowoId), fieldIndex:ret.fieldIndex});
+				}
+
+				return true;
+			}
+
+			return false;
+		},
+
+		/**
+		 * 트리 그리드의 해당 Row 에 Tree Open 여부를 반환한다.
+		 * @param {number} row index
+		 */
+		isOpen : function(rowIdx) {
+
+			var treeModel = this.gridView.getModel(rowIdx, true);
+			if(!!treeModel) {
+
+				return treeModel.expanded;
+			}
+
+			return false;
+		},
+
+		/**
+		 * 트리 그리드의 해당 Row 에 하위에 자식 여부를 반환한다.
+		 * @param {number} row index
+		 */
+		isChild : function(rowIdx) {
+
+			var treeModel = this.gridView.getModel(rowIdx, true);
+
+			if(!!treeModel) {
+
+				return treeModel.count > 0;
+			}
+
+			return false;
+		},
+
+		/**
+		 * 선택된 테이블 Row를 클리어 한다.
+		 */
+		clearSelected : function() {
+
+			// 선택된 row가 있을 경우
+			if(this.getSelected()) {
+
+				// Click 영역 표시
+				this.gridView.setDisplayOptions({rowFocusVisible:false});
+				this.gridView.resetCurrent();
+			}
+		},
+
+		/**
+		 * 테이블이 선택 되어진 상태인지를 반환한다.
+		 * @return {boolean}
+		 */
+		getSelected : function() {
+
+			return !!this.gridView.getDisplayOptions().rowFocusVisible;
+		},
+
+		/**
+		 * 선택 된 Row 데이터를 반환한다.
+		 * @return {object}
+		 */
+		getSelectData : function() {
+
+			if(this.getSelected()) {
+
+				return this.gridView.getValues(this.gridView.getCurrent().itemIndex);
+			} else {
+
+				return {};
+			}
+		},
+
+		/**
+		 * 체크된 Row의 데이터들을 배열로 반환한다.
+		 * @return {object}
+		 */
+		getCheckData : function() {
+
+			var selectedDatas = [];
+
+			// Tree 그리드인 경우
+			if(!!this.gridView.getTreeOptions) {
+
+				if(this.gridView.getCheckedRows().length > 0) {
+
+					for(var i = 0, len = this.gridView.getCheckedRows().length; i < len; i++) {
+
+						selectedDatas.push(this.getTreeRowData(this.gridView.getCheckedRows()[i]));
+					}
+
+					return selectedDatas;
+				}
+			} else if(this.gridView.getCheckedItems().length > 0) {
+
+
+				for(var i = 0, len = this.gridView.getCheckedItems().length; i < len; i++) {
+
+					selectedDatas.push(this.getRowData(this.gridView.getCheckedItems()[i]));
+				}
+
+				return selectedDatas;
+			}
+
+			return [];
+		},
+
+		/**
+		 * 컬럼 객체를 반환한다.
+		 * @param {string} 컬럼 id
+		 * @return {object}
+		 */
+		getColumn : function(columnId) {
+
+			return this.gridView.columnByName(columnId);
+		},
+
+		/**
+		 * 컬럼의 합계 값을 반환한다.
+		 * @param {string} 컬럼 id
+		 * @param {string} 합계 종류
+		 * @return {object}
+		 */
+		getSummVal : function(columnId, summaryType) {
+
+			return this.gridView.getSummary(columnId, summaryType);
+		},
+
+		/**
+		 * 해당 Row에 맞는 데이터를 반환한다.
+		 * @param {number} row index
+		 * @return {object}
+		 */
+		getRowData : function(rowIdx) {
+
+			return this.gridView.getValues(rowIdx);
+		},
+
+		/**
+		 * 트리 그리드일 경우 해당 Row에 맞는 데이터를 반환한다.
+		 * @param {number} row index
+		 * @return {object}
+		 */
+		getTreeRowData : function(rowIdx) {
+
+			return this.gridView.getDataProvider().getJsonRow(rowIdx);
+		},
+
+		/**
+		 * 트리 그리드일 경우 해당 Row의 자식 Row들의 index들을 반환한다.
+		 * 인자값인 Row를 입력하지 않을 경우 전체 Row index를 반환한다.
+		 * @param {number} row index
+		 * @return {object}
+		 */
+		getTreeChildIndexs : function(rowIdx) {
+
+			return this.gridView.getDataProvider().getDescendants(rowIdx);
+		},
+
+		/**
+		 * 그리드의 전체 데이터(Row) 를 반환한다.
+		 * @return {object}
+		 */
+		getRowAllData : function() {
+
+			return this.gridView.getDataProvider().getJsonRows();
+		},
+
+		/**
+		 * 데이터의 총행수를 반환한다.
+		 * @return {number}
+		 */
+		getRowAllCnt : function() {
+
+			return this.gridView.getDataProvider().getRowCount();
+		},
+
+		/**
+		 * 추가 및 수정한 Row의 데이터를 반환한다.
+		 * return {
+		 *    C : {}	// 추가된 데이터
+		 *    , U : {}	// 수정된 데이터
+		 *    , D : {}	// 삭제된 데이터
+		 * }
+		 * @return {object}
+		 */
+		getRowAllEditData : function() {
+
+			var stateRows = this.gridView.getDataProvider().getAllStateRows();
+			var returnData = {};
+			var i, len, rows;
+
+			for(state in stateRows) {
+
+				rows = [];
+				for(i = 0, len = stateRows[state].length; i < len; i++) {
+
+					rows.push(this.gridView.getDataProvider().getJsonRow(stateRows[state][i]));
+				}
+
+				if(state === "created") {
+
+					returnData.C = rows;
+				} else if(state === "updated") {
+
+					returnData.U = rows;
+				} else if(state === "deleted") {
+
+					returnData.D = rows;
+				}
+			}
+
+			return returnData;
+		},
+
+		/**
+		 * 해당 컬럼을 삭제한다.
+		 * @param {string} 컬럼 id
+		 */
+		removeColumn : function(columnId) {
+
+			this.gridView.removeColumn(this.getColumn(columnId));
+		},
+
+		/**
+		 * 전체 컬럼을 삭제한다.
+		 */
+		removeAllColumn : function() {
+
+			var columnLen = this.gridView.getColumnNames().length;
+
+			for(var i = 0; i < columnLen; i++) {
+
+				this.gridView.removeColumn(this.gridView.getColumnNames()[0]);
+			}
+		},
+
+		/**
+		 * 선택한 Row를 삭제한다.
+		 * 삭제한 Row의 데이터를 반환한다.
+		 * @return {object}
+		 */
+		removeSelectRow : function() {
+
+			if(this.getSelected()) {
+
+				return this.removeRow(this.gridView.getCurrent().dataRow);
+			}
+		},
+
+		/**
+		 * 해당 Row를 삭제한다.
+		 * 삭제한 Row의 데이터를 반환한다.
+		 * @param {number} row index
+		 * @return {object}
+		 */
+		removeRow : function(rowIdx) {
+
+			var rowData = this.getRowData(rowIdx);
+
+			// row 삭제
+			this.gridView.getDataProvider().removeRow(rowIdx);
+
+			return rowData;
+		},
+
+		/**
+		 * 체크한 Row들을 삭제한다.
+		 */
+		removeCheckedRow : function() {
+
+			// Row 삭제
+			this.gridView.getDataProvider().removeRows(this.gridView.getCheckedRows());
+		},
+
+		/**
+		 * 해당 Row의 특정 Column의 값을 변경한다.
+		 * @param {number} row index
+		 * @param {string} 컬럼 id
+		 * @param {string} 변경될 값
+		 */
+		setColumnVal : function(rowIdx, columnNm, changeValue) {
+
+			this.gridView.getDataProvider().setValue(rowIdx, columnNm, changeValue);
+		},
+
+
+		/**
+		 * 합계 영역의 값을 변경한다.
+		 * @param {string} 컬럼 id
+		 * @param {string} 변경될 값
+		 */
+		setSumVal : function(columnNm, changeValue) {
+			this.gridView.setColumnProperty(columnNm, "footer", {text:changeValue});
+
+			if(changeValue == "Total"){ //퍼블추가
+				this.gridView.setColumnProperty(columnNm, "footer", {styles:{textAlignment:"center"}});
+			}
+		},
+
+		/**
+		 * 합계 영역의 Style을 변경한다.
+		 * @param {string} 컬럼 id
+		 * @param {string} 변경될 값
+		 */
+		setSumStyle : function(columnNm, styleOpt) {
+
+			this.gridView.setColumnProperty(columnNm, "footer", {styles:styleOpt});
+		},
+
+		/**
+		 * 컬럼명을 수정한다.
+		 * @param {string} 컬럼 id
+		 * @param {string} 컬럼 명
+		 */
+		setColumnNm : function(columnId, columnNm) {
+
+			var column = this.getColumn(columnId);
+
+			if(!!column) {
+
+				this.gridView.setColumnProperty(column, "header", {text:columnNm});
+			}
+		},
+
+		/**
+		 * 컬럼 width값을 수정한다.
+		 * @param {string} 컬럼 id
+		 * @param {number} 컬럼 width
+		 */
+		setColumnWidth : function(columnId, columnWidth) {
+
+			var column = this.getColumn(columnId);
+
+			if(!!column) {
+
+				this.gridView.setColumnProperty(column, "width", columnWidth);
+			}
+		},
+
+		/**
+		 * 특정 컬럼의 Style을 입력 받은 Style로 적용한다.
+		 * @param {string} 컬럼 id
+		 * @param {number} 컬럼 width
+		 */
+		setColumnStyle : function(rowIdx, columnId, styleId) {
+
+			this.gridView.setCellStyle(rowIdx, columnId, styleId);
+		},
+
+		/**
+		 * 해당 Row의 Style을 입력 받은 Style로 적용한다.
+		 * @param {number} row index
+		 * @param {string} 스타일 id
+		 */
+		setRowStyle : function(rowIdx, styleId) {
+
+			var fields = [];
+
+			for(var columnIdx in this.gridView.getColumnNames()) {
+
+				fields.push(Number(columnIdx));
+			}
+
+			this.gridView.setCellStyles([rowIdx], fields, styleId);
+		},
+
+		/**
+		 * 그리드의 헤더를 visible 처리한다.
+		 * @param {boolean}
+		 * @param {string} 스타일 id
+		 */
+		setHeaderVisible : function(isVisible) {
+
+			this.gridView.setHeader({visible:isVisible});
+		},
+
+		/**
+		 * 그리드의 헤더 tooltip을 보여준다.
+		 * @param {boolean}
+		 * @param {string} 스타일 id
+		 */
+		setHeaderTooltip : function() {
+
+			this.gridView.setHeader({showTooltip:true});
+		},
+
+		/**
+		 * 해당 컬럼 영역의 tooltip 명칭을 변경한다.
+		 * @param {string} 컬럼 id
+		 * @param {boolean} true : 표시 false : 숨김.
+		 */
+		onShowHeaderTooltop : function(columnId, value) {
+
+			this.gridView.setColumnProperty(columnId, "header", {tooltip:value});
+		},
+
+
+		/**
+		 * 그리드의 체크박스를 visible 처리한다.
+		 * @param {boolean}
+		 * @param {string} 스타일 id
+		 */
+		setCheckVisible : function(isVisible) {
+
+			this.gridView.setCheckBar({visible:isVisible});
+		},
+
+		/**
+		 * 컬럼의 스타일을 동적으로 설정한다.
+		 * @param {boolean}
+		 * @param {string} 스타일 id
+		 */
+		setDynamicStyles : function(columnId, styles) {
+
+			var column = this.getColumn(columnId);
+
+			if(!!column) {
+
+				this.gridView.setColumnProperty(column, "dynamicStyles", styles);
+			}
+		},
+
+		/**
+		 * 수정 중인 상태를 완료 상태로 변경한다.
+		 * @param {string} 컬럼 id
+		 * @param {number} 컬럼 width
+		 */
+		editCommit : function() {
+
+			this.gridView.commit();
+		},
+
+		/**
+		 * 수정을 취소 하고 데이터도 수정 전 상태로 돌린다.
+		 * @param {string} 컬럼 id
+		 * @param {number} 컬럼 width
+		 */
+		editCancel : function() {
+
+			this.gridView.cancel();
+		},
+
+		/**
+		 * 해당 컬럼 영역을 visible 처리한다.
+		 * @param {string} 컬럼 id
+		 * @param {boolean} true : 표시 false : 숨김.
+		 */
+		visibleColumn : function(columnId, isVisble) {
+
+			var column = this.getColumn(columnId);
+
+			if(!!column) {
+
+				this.gridView.setColumnProperty(column, "visible", isVisble);
+			}
+		},
+
+		/**
+		 * 해당 Row에 맞는 스크롤 위치로 이동한다.
+		 * @param {number} row index
+		 */
+		moveScrollTop : function(rowIdx) {
+
+			// flash 버젼이 아닐경우
+			if(!window.RealGrids) {
+				this.gridView.setTopItem(rowIdx);
+			}
+		},
+
+		/**
+		 * 컬럼을 해당 index 앞에 추가한다.
+		 * 예)
+		 * var option = {
+		 * 		name : "colId"		// 컬럼 ID
+		 * 		, text : "헤더명"	// 컬럼 명
+		 * 		, width : 100		// 컬럼 width
+		 * }
+		 * @param {object} 컬럼 생성 객체
+		 * @param {number} 컬럼이 추가 될 index
+		 */
+		addColumn : function(option, columnIdx) {
+
+			// tlc.ui.Table.createRGCol 또는 createRGMergeCol 로 생성 하지 않았을 경우
+			if(!!option.isRGColumn) {
+
+				// 필드 정보를 추가한다.
+				tlc.ui.Table.addColumnFields(this.gridView, option);
+
+			} else {
+
+				// 필드 명 설정
+				option.fieldName = option.name;
+
+				// 컬럼 명 설정
+				if(!!option.text) {
+
+					option.header = {
+							text : option.text
+					};
+				}
+			}
+
+			this.gridView.addColumn(option, null, columnIdx);
+		},
+
+		/**
+		 * 해당 컬럼 index로 열고정 처리를 한다.
+		 * @param {number} column index
+		 */
+		setLockColumn : function(colIdx) {
+
+			this.gridView.setFixedOptions({colCount : colIdx, colBarWidth : 1});
+		},
+
+
+
+		/**
+		 * 해당 Row의 체크박스 체크 여부를 반환한다.
+		 * @param {number} row index
+		 * @return {boolean}
+		 */
+		isChecked : function(rowIdx) {
+
+			return this.gridView.getCheckedItems().indexOf(rowIdx) > -1;
+		},
+
+		/**
+		 * 해당 Row의 체크박스의 체크 및 해제 처리를 한다.
+		 * @param {object} 숫자이 경우 단일 Row 체크, 배열일 경우 멀티 Row 체크
+		 * @param {boolean} true : 체크 false : 체크 해제.
+		 * @param {boolean} Tree일 경우 하위 Row들도 체크 및 체크 해제 여부
+		 */
+		checked : function(rowIdx, isChecked, isChild) {
+
+			// Multi Check
+			if(typeof rowIdx === "object") {
+
+				// 3번째 인자값 false, flash 지원 x
+				this.gridView.checkRows(rowIdx, isChecked);
+			} else {
+
+				this.gridView.checkRow(rowIdx, isChecked);
+			}
+
+			if(!!isChild) {
+
+				this.checkedChild(rowIdx, isChecked);
+			}
+		},
+
+		/**
+		 * 해당 Row의 하위 Row들의 체크박스의 체크 및 해제 처리를 한다.
+		 * @param {object} 숫자이 경우 단일 Row 체크, 배열일 경우 멀티 Row 체크
+		 * @param {boolean} true : 체크 false : 체크 해제.
+		 */
+		checkedChild : function(rowIdx, isChecked) {
+
+			var models = [], childModels, model;
+
+			var childIdxArry = this.gridView.getDataProvider().getChildren(rowIdx);
+
+			if(!!childIdxArry) {
+
+				for(var i = 0, len = childIdxArry.length; i < len; i++) {
+
+					this.checked(childIdxArry[i], isChecked);
+				}
+			}
+		},
+
+		/**
+		 * 전체 Row의 체크박스의 체크 및 해제 처리를 한다.
+		 * @param {boolean} true : 체크 false : 체크 해제.
+		 */
+		checkAll : function(isChecked) {
+
+			this.gridView.checkAll(isChecked);
+		},
+
+		/**
+		 * 헤더의 체크박스 체크 및 해제를 처리한다.
+		 * @param {boolean} true : 체크 false : 체크 해제.
+		 */
+		headerChecked : function(isChecked) {
+
+			this.gridView.setAllCheck(isChecked);
+		},
+
+		/**
+		 * RealGrid 및 페이징 객체를 삭제한다.
+		 */
+		remove : function() {
+
+			tableId = this.divId;
+
+			if(tableId.indexOf("#") === 0) {
+
+				tableId = tableId.substring(1);
+			}
+			// 테이블 영역 객체 설정.
+			$divElet = $("#" + tableId);
+
+			$divElet.empty();
+			if(!!this.$paging) {
+				this.$paging.remove();
+			}
+		},
+
+		/**
+		 * RealGrid 영역을 다시 그려준다.
+		 */
+		resetSize : function() {
+
+			this.gridView.resetSize();
+		},
+
+		/**
+		 * RealGrid 컬럼의 sort 활성/비활성을 제어한다.
+		 */
+		setSorting : function(sortable) {
+
+			// Sort 설정
+			this.gridView.setSortingOptions({enabled:sortable});
+		}
+	};
+
+	/**
+	 * RealGrid의 셀렉트박스 컬럼 설정
+	 * @param {object} 테이블 생성 시 설정 옵션값들
+	 */
+	_private.setSelectCoumns = function(options) {
+
+		// 셀렉트박스 설정이 있을 경우
+		if(!!options.addSelect) {
+			var i, len, selIdx, selItem, dataItem, codeFilter;
+			var selData = {};
+
+			// 셀렉트박스 설정
+			for(i = 0, len = options.addSelect.length; i < len; i++) {
+
+				selItem = options.addSelect[i];
+
+				// filter
+				codeFilter = selItem.codeFilter.split(",");
+
+				// 셀렉트박스 ID
+				selData[selItem.id] = {
+					labels : []
+					, values : []
+					, length : 0
+				};
+
+				// 셀렉트박스 data list
+				if(!!selItem.data) {
+
+					for(var j = 0, dataLen = selItem.data.length; j < dataLen; j++) {
+
+						dataItem = selItem.data[j];
+
+						// filter 제외.
+						if(codeFilter.indexOf(dataItem[selItem.valueKey]) === -1) {
+
+							// 셀렉트박스 Text
+							selData[selItem.id].labels.push(dataItem[selItem.textKey]);
+							// 셀렉트박스 Value
+							selData[selItem.id].values.push(dataItem[selItem.valueKey]);
+						}
+					}
+
+					// 셀렉트박스 data length
+					selData[selItem.id].length = selData[selItem.id].labels.length;
+				}
+			}
+
+			// 컬럼 설정.
+			for(i = 0, len = options.columns.length; i < len; i++) {
+
+				selItem = selData[options.columns[i].selectId];
+
+				// 컬럼의 셀렉트박스 설정
+				if(!!selItem) {
+
+					options.columns[i].values = selItem.values;
+					options.columns[i].labels = selItem.labels;
+					options.columns[i].editor.dropDownCount = selItem.length;
+				}
+			}
+		}
+	};
+
+	/**
+	 * Table 객체(RealGrid)를 생성 및 초기화 작업 후 테이블 객체를 반환 한다.
+	 * @param {object} 테이블 생성 시 설정 옵션값들
+	 * @return {object}
+	 */
+	_private.realGrid = function(options) {
+
+		// Grid 옵션 초기화
+		var gridOption = {
+			divId : ""										// 그리드 객체의 Id
+			, background:"#ffffffff"
+			, columns : []									// 컬럼 설정
+			, fields : []									// 필드 설정
+			, headerHeight : "40"								// 헤더 높이 값
+			, rowHeight : "56"								// row 높이 값
+			, headerFontSize : 20							// header font-size
+			, fontSize : 20									// body font-size
+			, columnMovable : false							// 컬럼 이동 여부
+			, columnResizable : true						// 컬럼 resize 여부
+			, fitStyle : "even"								// 그리드의 너비에 맞춰 컬럼들의 너비를 조정
+			, focusVisible : false							// 셀단위 포커스 visible
+			, showEmptyMessage : true						// 데이터가 없을 경우 그리드에 메시지 표시 여부
+			, emptyMessage : _private.emptyMessage			// 데이터가 없을 경우 표시될 메시지
+			, editItemMerging : true						// Merged Row Grouping
+			, rowFocusVisible : false
+			, rowFocusBackground : "#1af8c700"				// "#1f5292f7" //퍼블수정
+			, contentFit: "auto"
+		};
+
+		// options 값 tradeProp 적용
+		for(var key in options){
+			if(typeof gridOption[key] !== "undefined"){
+				gridOption[key] = options[key];
+			}
+		}
+
+		var paingObj = null;
+
+		// 페이징 사용여부
+		if(!!options.paging) {
+
+			paingObj = tlc.ui.Paging.create(options);
+		}
+
+		// Table 객체 복사 - 객체 참조 방지
+		var tableObj = tlc.Utils.clone(_private.realGridTable);
+
+		// RealGrid 설정
+		var realGrid, dataProvider;
+
+		// 그리드 객체 부모 ID
+		tableObj.divId = options.divId;
+
+		// 순번 컬럼 색상
+		var indicatorBackgroundColor = "#ffffff";
+
+		// flash 버젼일 경우
+		if(!!window.RealGrids) {
+
+			realGrid = new RealGrids.GridView(options.divId);
+			dataProvider = new RealGrids.LocalDataProvider();
+		// Tree Grid
+		} else if(options.type === tlc.ui.Table.TYPE_TREE) {
+
+			realGrid = new RealGridJS.TreeView(options.divId);
+			dataProvider = new RealGridJS.LocalTreeDataProvider();
+
+			// trreeview 일때 이미지 변경 옵션
+			// TODO 이미지 설정 예정
+			// 퍼블추가
+			var treeOption = {
+				expandImage : "/resources/images/grid/tree_plus.png"
+				, collapseImage : "/resources/images/grid/tree_minus.png"
+				, expanderWidth : 32
+			}
+
+			realGrid.setTreeOptions(treeOption);
+		} else {
+
+			realGrid = new RealGridJS.GridView(options.divId);
+			dataProvider = new RealGridJS.LocalDataProvider();
+		}
+
+		var clickSingleRow = "";
+		var clickNone = "";
+
+		// flash 버젼일 경우
+		if(!!window.RealGrids) {
+
+			clickSingleRow = RealGrids.SelectionStyle.SINGLE_ROW;
+			clickNone = RealGrids.SelectionStyle.NONE;
+		} else {
+
+			clickSingleRow = RealGridJS.SelectionStyle.SINGLE_ROW;
+			clickNone = RealGridJS.SelectionStyle.NONE;
+
+			// 툴팁 개행 설정.
+			realGrid.onShowTooltip = function(grid, index, value) {
+
+				value = value.replace(/\\n/g, "\n");
+
+				if(!!value) {
+
+					return '<span style="overflow:auto;white-space:normal;word-wrap:break-word;display:block">' + value + '</span>';
+				}
+			};
+		}
+
+		// 키보드 이벤트 막기
+		realGrid.onKeyDown = function(grid, key, ctrl, shift, alt) {
+
+			// 아래 위 방향 키 막기.
+			if(key === 38 || key === 40) {
+
+				return false;
+			}
+		}
+
+		// 동적 style 추가
+		if(!!options.addStyle) {
+
+			realGrid.addCellStyles(options.addStyle);
+		}
+
+		// 버튼 Renderer 추가
+		if(!!options.addButton) {
+
+			tableObj.addButton = options.addButton;
+		}
+
+		// flash 버젼이 아니고 아이콘 추가
+		if(!window.RealGrids && !!options.addIcon) {
+
+			var iconUrl = options.addIcon[0].imageUrl;
+			// 아이콘 설정
+			var iconImage = new RealGridJS.ImageList(options.addIcon[0].id, iconUrl.substring(0, iconUrl.lastIndexOf("/") + 1));
+
+			var item;
+			for(var i = 0, len = options.addIcon.length; i < len; i++) {
+
+				item = options.addIcon[i];
+
+				iconImage.addUrls([item.imageUrl.substring(item.imageUrl.lastIndexOf("/") + 1)]);
+			}
+
+			// 아이콘 등록
+			realGrid.registerImageList(iconImage);
+		}
+
+		// 셀렉트 박스 설정
+		_private.setSelectCoumns(options);
+
+		// 컬럼 생성
+		realGrid.setColumns(options.columns)
+		// data provider
+		realGrid.setDataProvider(dataProvider);
+		// panel none visible
+		realGrid.setPanel({visible:false});
+		realGrid.setCheckBar({visible:false});
+		realGrid.setStateBar({visible:false});
+		realGrid.setEditOptions({editable:true});
+
+		var footerCount = 1;
+
+		// Footer 개수
+		if(!!options.footerCount) {
+
+			footerCount = options.footerCount;
+		}
+
+		// footer 설정
+		realGrid.setFooter({
+			visible:options.summary === tlc.ui.Table.TRUE
+			, height : gridOption.rowHeight * footerCount
+		});
+	
+		if(!!options.summary) {//퍼블추가
+			document.getElementById(options.divId).style.borderBottom = "1px solid #DDE0E8"
+		}
+
+		// 헤더 그룹 개수
+		if(!!options.headerCount) {
+
+			gridOption.headerHeight *= options.headerCount;
+		}
+
+		// 데이터 그룹 개수
+		if(!!options.dataCount) {
+
+			gridOption.rowHeight *= options.dataCount;
+		}
+
+		// 체크박스 컬럼 설정
+		if(!!options.check) {
+
+			var checkObj = {
+				visible : true	// check area visible
+				, width : 48	// check area width
+				, radioImageUrl : "/resources/images/grid/grid_rdo_checked.png"
+			};
+
+			// 퍼블추가
+			var CheckBar = {
+				checkImageUrl : "/resources/images/grid/grid_chk_checked.png"
+				, unCheckImageUrl : "/resources/images/grid/grid_chk_default.png"
+				, disableCheckImageUrl: "/resources/images/grid/grid_chk_checked_disabled.png"
+				, disableUnCheckImageUrl:"/resources/images/grid/grid_chk_disabled.png"
+			}
+
+			realGrid.setCheckBar(CheckBar);
+
+			// 라디오 버튼 Type
+			if(options.check === tlc.ui.Table.RADIO_COLUMN) {
+
+				checkObj.exclusive = true;
+			}
+
+			if(typeof options.check === "object") {
+
+				// 모두 체크 visible
+				checkObj.showAll = !!options.check.showAll;
+
+				// 라디오 버튼 Type
+				if(options.check.type === tlc.ui.Table.RADIO_COLUMN) {
+
+					checkObj.exclusive = true;
+				}
+
+				// 체크박스 disable 처리
+				if(!!options.check.enable) {
+
+					tableObj.checkboxEnsable = options.check.enable;
+				}
+
+				// 체크박스 헤더 Text
+				if(!!options.check.headText) {
+
+					tableObj.headText = options.check.headText;
+				}
+			}
+
+			realGrid.setCheckBar(checkObj);
+		}
+
+		// 순번 컬럼 설정
+		if(options.paging === tlc.ui.Table.PAGING_NUMBER || options.isNumVisible === tlc.ui.Table.FALSE) {
+
+			realGrid.setIndicator({visible:false});
+		} else {
+
+			realGrid.setIndicator({headText:"No",footText:"합계",width:100});
+		}
+
+		// 열 고정
+		if(!!options.lockColumn) {
+
+			indicatorBackgroundColor = "#ffffff";
+			realGrid.setFixedOptions({
+				colCount : options.lockColumn
+				, colBarWidth : 1
+			});
+		}
+
+		// group 설정
+		if(!!options.rowGroup && options.rowGroup.length > 0) {
+
+			tableObj.rowGroup = options.rowGroup;
+
+			realGrid.setRowGroup({
+				expandedAdornments : "footer"
+				, collapsedAdornments : "footer"
+				, mergeMode :true
+				, mergeExpander :false
+			});
+		}
+
+		// 헤더 설정
+		if(typeof options.headTxtLineCn == 'number'){
+			// head 에 표시할 텍스트 라인 기준으로 height 재계산
+			var newHeight = 40;
+			if(options.headTxtLineCn == 2){
+				newHeight = 68;
+			}else if(options.headTxtLineCn == 3){
+				newHeight = 96;
+			}else{
+				newHeight = 23 * options.headTxtLineCn + 15;
+			}
+			newHeight = Math.max(newHeight, Number(gridOption.headerHeight));
+			gridOption.headerHeight = newHeight;
+		}
+		
+		realGrid.setHeader({height: gridOption.headerHeight,heightFill: "fixed"});
+		// Row 높이 값
+		realGrid.setDisplayOptions(gridOption);
+		// Sort 설정
+		realGrid.setSortingOptions({
+			enabled:options.sortable
+			,imageHandle: true //퍼블추가
+			,handleImages:{
+				ascending:"/resources/images/grid/grid_sort_down.png",
+				descending:"/resources/images/grid/grid_sort_up.png",
+				hoveredAscending:"/resources/images/grid/grid_sort_down.png",
+				hoveredDescending:"/resources/images/grid/grid_sort_up.png"
+			}
+		});
+		// select 설정
+		realGrid.setSelectOptions({style:"none"});
+
+		// 그리드 선택 설정
+		if(options.click === tlc.ui.Table.CLICK_SINGLE) {
+
+			// 단일 선택
+			realGrid.setSelectOptions({rangeSelect:false, mobileStyles : {background : "#F3F9FF", border :"#00000000"}});
+			realGrid.isSingleClick = true;
+
+			// Click 영역 표시를 위한 이벤트 정의
+			realGrid.onDataCellClicked = function(grid, column) {
+				//퍼블수정
+				realGrid.setSelectOptions({style:"none"});
+				// Click 영역 표시
+				realGrid.setDisplayOptions({rowFocusVisible:true, rowFocusBackground:"#1af8c700"});
+			}
+		} else {
+
+			// 선택 불가
+			realGrid.setSelectOptions({style:clickNone, rangeSelect:false});
+		}
+
+		// style 설정
+		realGrid.setStyles({
+			grid : {
+				border : null
+				, fontFamily:"Pretendard"
+			}
+			, header : {
+				fontSize: gridOption.headerFontSize
+				, fontFamily:"Pretendard"
+				, foreground : "#FFFFFF"
+				, background:"#403F48"
+				, borderBottom:"#6E6D73,1"
+				, borderRight: "#6E6D73,1"
+				, selectedBackground:"#403F48"
+				, selectedForeground:"#FFFFFF"
+				, hoveredBackground: "#403F48"
+				, group : {
+					fontSize: gridOption.headerFontSize
+					, fontFamily:"Pretendard"
+					, background:"#403F48"
+					, foreground : "#FFFFFF"
+					, borderBottom: "#6E6D73"
+					, borderRight: "#6E6D73"
+				}
+			}
+			, body : {
+				fontSize: gridOption.fontSize
+				, fontFamily:"Pretendard"
+				, foreground : "#101010"
+				, borderRight:"#DDE0E8,1"
+				, borderBottom:"#DDE0E8,1"
+				, line: null
+				, empty : {
+					lineAlignment:"center"
+					, textAlignment : "center"
+					, fontFamily:"Pretendard"
+					, foreground : "#101010"
+					, fontSize : gridOption.fontSize
+				}
+				, paddingLeft:"12"
+				, paddingRight:"12"
+			},
+			fixed : {
+				background:"#ffffff"
+				, fontFamily:"Pretendard"
+				, foreground : "#101010"
+				, fontSize : gridOption.fontSize
+				, borderBottom:"#DDE0E8,1"
+				, borderRight:"#DDE0E8,1"
+				, paddingLeft:"12"
+				, paddingRight:"12"
+			},
+			indicator : {
+				background: "#ffffff"
+				, selectedBackground: "#ffffff"
+				, hoveredBackground: "#ffffff"
+				, borderBottom: "#DDE0E8,1"
+				, borderRight: "#DDE0E8,1"
+				, fontSize : gridOption.fontSize
+				, foot: {
+					textAlignment : "center"
+			   }
+			},
+			checkBar : {//퍼블추가
+				borderRight: "#DDE0E8,1"
+				, borderBottom: "#DDE0E8,1"
+				, figureSize: 25
+				, head : {
+					figureBackground : "#ffffff"
+					, figureInactiveBackground : "#939398"
+					, figureSize: 16
+				}
+			},
+			footer : {
+				background : "#EFF4FF"
+				, fontFamily:"Pretendard"
+				, fontSize : gridOption.fontSize
+				, foreground : "#101010"
+				, borderTop:"#DDE0E8,1"
+				, borderRight:"#DDE0E8,1"
+				, paddingLeft:"12"
+				, paddingRight:"12"
+				, fontBold: true
+			},
+			rowGroup : {
+				footer : {
+					background : "#EFF4FF"
+					, fontFamily:"Pretendard"
+					, fontSize : gridOption.fontSize
+					, foreground : "#445FE6"
+					, borderTop:"#DDE0E8,0"
+					, borderRight:"#DDE0E8,1"
+					, borderBottom:"#DDE0E8,1"
+					, paddingLeft:"12"
+					, paddingRight:"12"
+				}
+			},
+			scrollBar:{
+				background : "#ffffff"
+				, thumb: {
+					background : "#dde0e8"
+					,hoveredBackground : "#B8BBC4"
+					,selectedBackground : "#B8BBC4"
+					,border:"#ffffff,1"
+				}
+				,button:{
+					background : "#ffffff"
+					,hoveredBackground : "#ffffff"
+					,selectedBackground : "#ffffff"
+					,foreground : "#dde0e8"
+					,hoveredForeground : "#dde0e8"
+					,selectedForeground : "#dde0e8"
+				}
+			}
+		});
+
+		realGrid.setOptions({scrollThumbRadius:8,scrollBarWidth:16, scrollBarHeight:16});
+
+		if(!!options.fields && options.fields.length > 0) {
+
+			// field 정의
+			dataProvider.setFields(options.fields);
+		} else {
+
+			// 필드 정보를 추가한다.
+			tlc.ui.Table.addColumnFields(realGrid, options);
+		}
+
+		// 반환할 테이블 객체
+		return _private.realGridTable.create(realGrid, tableObj, paingObj);
+	};
+
+	/**
+	 * Table 객체(Grid)의 컬럼을 생성한다.
+	 * @param {object} table 부모 div jQuery객체
+	 * @param {object} table th jQuery객체
+	 * @param {number} table th index
+	 * @return {object}
+	 */
+	_private.createColumn = function($divElet, $th, thIdx, columnTempWidth) {
+
+		var result = [];
+		var thItem = {};
+		var fieldItem = {};
+		var rowGroup = [];
+		var colWidth;
+
+		var styleObj = tlc.Utils.convertObject($divElet.find("colgroup col").eq(thIdx).attr("style"));
+
+		if(styleObj.width) {
+			colWidth = styleObj.width;
+		}else{
+			colWidth = $divElet.find("colgroup col").eq(thIdx).css("width");
+		}
+
+		// width 값이 퍼센트(%)일 경우 테이블 width에서 계산하여 설정한다.
+		if(colWidth.indexOf("%") > -1) {
+			// 테이블에 순번 및 체크박스 컬럼의 길이 제외.
+			var tempWidth = 70 + columnTempWidth;
+
+			var divWidth = $divElet.width();
+			// width가 0일 경우 최소 화면 width값으로 설정
+			if(divWidth <= 0) {
+
+				divWidth = 300;
+			}
+
+			colWidth = Math.floor((divWidth - tempWidth) * Number(colWidth.replace("%", "")) / 100);
+		} else {
+
+			colWidth = Number(colWidth.replace("px", ""));
+		}
+
+		// style 설정
+		thObj = tlc.Utils.convertObject($th.data("column"));
+
+		// field name
+		thObj.name =  $th.data("id");
+		// width
+		thObj.width =  colWidth;
+		// 컬럼명
+		thObj.text =  $th.text();
+		// 커서 모양
+		thObj.cursor =  !!thObj.underline ? "pointer" : thObj.cursor;
+		// column 생성
+		thItem = tlc.ui.Table.createRGCol(thObj);
+
+		// 컬럼 속성
+		result.push(thItem);
+		// field 속성
+		result.push(thItem.field);
+		// group 속성
+		result.push(thItem.rowGroup);
+
+		return thItem;
+	};
+
+	/**
+	 * ReadGrid 숫자 포맷을 설정한다.
+	 * @param {string} format type
+	 */
+	_private.getDecmlFormat = function(format) {
+
+		var numberFormat = "#,##0";
+
+		// 소수점 자리수가 있을 경우.
+		if(format.indexOf("Dcml") > -1) {
+
+			// 소수점 자리수
+			var dcmlLen = tlc.Utils.getNumber(format.replace(/[a-z,A-Z]*Dcml/, ""));
+
+			if(dcmlLen > 0) {
+
+				numberFormat += ".";
+			}
+
+			// 소수점 추가
+			for(var i = 0; i < dcmlLen; i++) {
+
+				numberFormat += "0";
+			}
+		}
+
+		return numberFormat;
+	};
+
+	/**
+	 * ReadGrid 데이터 포맷을 설정한다.
+	 * @param {object} 컬럼 속성
+	 * @param {object} 필드 속성
+	 * @param {string} format type
+	 * @param {string} 정렬
+	 */
+	_private.setRGFormat = function(thItem, fieldItem, format, align) {
+
+		if(!!format) {
+
+			// column style 초기화
+			thItem.styles = !!thItem.styles ? thItem.styles : {};
+
+			if(format.indexOf("amt") > -1) {
+
+				thItem.styles.numberFormat = _private.getDecmlFormat(format);
+				fieldItem.dataType = "number";
+
+				// 숫자 타입은 오른쪽 정렬
+				thItem.styles.textAlignment = !!align ? (align === "ac" ? "center" : "far") : "far";
+			} else if(format.indexOf("date") > -1) {
+
+				// 수정 포멧
+				if(!thItem.editor) {
+
+					thItem.editor = {
+						datetimeFormat : "yyyyMMdd"
+					};
+				}
+
+				// 일자 포맷
+				thItem.styles.datetimeFormat = "yyyy-MM-dd";
+				fieldItem.datetimeFormat = "yyyyMMdd";
+
+				// 일시 포맷
+				if(format.indexOf("time") > -1) {
+
+					thItem.styles.datetimeFormat = "yyyy-MM-dd HH:mm:ss";
+					fieldItem.datetimeFormat = "yyyyMMddhhmmss";
+					thItem.editor.datetimeFormat = "yyyyMMddhhmmss";
+				// 년월 포맷
+				} else if(format.indexOf("month") > -1) {
+
+					thItem.styles.datetimeFormat = "yyyy-MM";
+					fieldItem.datetimeFormat = "yyyyMM";
+					thItem.editor.datetimeFormat = "yyyyMM";
+				}
+
+				fieldItem.dataType = "datetime";
+				// 일시 타입은 중앙 정렬
+				thItem.styles.textAlignment = "center";
+			} else if(format.indexOf("time") > -1) {
+
+				// 수정 포멧
+				if(!thItem.editor) {
+
+					thItem.editor = {
+						datetimeFormat : "yyyyMMddhhmmss"
+					};
+				}
+
+				// 일자 포맷
+				fieldItem.dataType = "datetime";
+				thItem.styles.datetimeFormat = "HH:mm:ss";
+				fieldItem.datetimeFormat = "yyyyMMddhhmmss";
+				thItem.styles.textAlignment = "center";
+			}
+		}
+	};
+
+	/**
+	 * Html Table 객체를 RealGrid 객체 생성에 맞게 변경 후 RealGrid 객체를 반환한다.
+	 * @memberOf tlc.ui.Table
+	 * @param {object} 테이블 생성 시 설정 옵션값들
+	 * @param {function} RealGrid 생성 후 실행되는 콜백 함수
+	 * @return {object}
+	 */
+	_public.convertTable = function(_options, callbackFunc) {
+
+		if(_options.columns) {
+
+			var rowGroup = [];
+
+			// group 설정
+			for(var i = 0, len = _options.columns.length; i < len; i++) {
+
+				rowGroup = rowGroup.concat(_options.columns[i].rowGroup);
+			}
+
+			_options.rowGroup = rowGroup;
+
+			// flash 버젼일 경우
+			if(!!window.RealGrids) {
+
+			    setupGrid(_options.divId, "100%", "470");
+
+			    RealGrids.onload = function() {
+
+			    	if(!!callbackFunc) {
+
+			    		callbackFunc(_private.realGrid(_options));
+			    	} else {
+
+			    		_private.realGrid(_options);
+			    	}
+			    };
+
+			} else {
+
+				if(!!callbackFunc) {
+
+					callbackFunc(_private.realGrid(_options));
+				} else {
+
+					return _private.realGrid(_options);
+				}
+			}
+
+			return;
+		}
+
+		var $divElet = null;
+		var tableId = _options.divId;
+
+		if(tableId.indexOf("#") === 0) {
+
+			tableId = tableId.substring(1);
+		}
+		// 테이블 영역 객체 설정.
+		$divElet = $("#" + tableId);
+
+		var columns = [];
+		var subColumns = [];
+		var fields = [];
+		var rowGroup = [];
+		var thAfterLen = 0;
+		var colIdx = 0;
+		var theadTrLen = $divElet.find("thead tr").length;
+		var $theadTr = $divElet.find("thead tr").eq(0);
+		var theadLen = $theadTr.find("th").length;
+		var thItem, fieldItem, $th, thObj, colWidth, createCol;
+		var subThItem, $subTh, $subTr, createSubCol, subWidth;
+
+		var isPagingNumber = _options.paging === tlc.ui.Table.PAGING_NUMBER;
+		var isCheckColumn = !!_options.check;
+
+		var columnTempWidth = (isPagingNumber ? 0 : 40);
+		columnTempWidth += (isCheckColumn ? 20 : 0);
+
+		// Grid column 설정.
+		for(var i = 0; i < theadLen; i++) {
+
+			$th = $theadTr.find("th").eq(i);
+
+			// Grid column 객체 초기화.
+			thItem = {};
+			fieldItem = {};
+
+			/**
+			 * 컬럼 생성
+			 */
+			// 컬럼 설정
+			thItem = _private.createColumn($divElet, $th, colIdx, columnTempWidth);
+			// 필드 설정
+			fieldItem = thItem.field;
+			// group 설정
+			rowGroup = rowGroup.concat(thItem.rowGroup);
+
+			if(!!$th.attr("colspan")) {
+
+				// Grid column 객체 초기화.
+				subColumns = [];
+				subThItem = {};
+
+				// 컬럼 merge 설정
+				thItem.type = "group";
+				thItem.orientation = "horizontal";
+				thItem.columns = [];
+
+				$subTr = $divElet.find("thead tr").eq(1);
+				subWidth = 0;
+
+				for(var j = 1; j <= Number($th.attr("colspan")); j++) {
+
+					$subTh = $subTr.find("th").eq(thAfterLen);
+
+					// 컬럼 설정
+					subThItem = _private.createColumn($divElet, $subTh, colIdx, columnTempWidth);
+					// 소계 그룹 설정
+					rowGroup = rowGroup.concat(subThItem.rowGroup);
+					// colspan width 합계
+					subWidth += subThItem.width;
+
+					// 필드 설정
+					fields.push(subThItem.field);
+					thItem.columns.push(subThItem);
+
+					// colspan 적용 th index
+					thAfterLen++;
+
+					// 마지막 영역 제외
+					if(j !== Number($th.attr("colspan"))) {
+
+						colIdx++;
+					}
+				}
+
+				// width 재정의
+				thItem.width = subWidth;
+			}
+
+			colIdx++;
+
+			columns.push(thItem);
+			fields.push(fieldItem);
+		}
+
+		// 컬럼 설정
+		_options.columns = columns;
+		// 필드 설정
+		_options.fields = fields;
+		// group 설정
+		_options.rowGroup = rowGroup;
+		// 기본 숫자 페이징
+		if(!_options.paging) {
+
+			_options.paging = tlc.ui.Table.PAGING_NUMBER;
+		}
+
+		// 테이블 영역 초기화.
+		$divElet.empty();
+		$divElet.removeClass("none");
+
+		// flash 버젼일 경우
+		if(!!window.RealGrids) {
+
+		    setupGrid(_options.divId, "100%", "470");
+
+		    RealGrids.onload = function() {
+
+		    	if(!!callbackFunc) {
+
+		    		callbackFunc(_private.realGrid(_options));
+		    	} else {
+
+		    		_private.realGrid(_options);
+		    	}
+		    };
+		} else {
+
+			if(!!callbackFunc) {
+
+				callbackFunc(_private.realGrid(_options));
+			} else {
+
+				return _private.realGrid(_options);
+			}
+		}
+
+	};
+
+	/**
+	 * ReadGrid Merge 컬럼을 생성하여 반환한다.
+	 * @memberOf tlc.ui.Table
+	 * @param {object} 컬럼 생성에 필요한 Object
+	 * @return {object}
+	 */
+	_public.createRGMergeCol = function(colObj) {
+
+		// visible 속성이 없을 경우 true 설정
+		colObj.visible = tlc.Utils.nvl(colObj.visible, true);
+
+		// 하위 그룹 헤더 visible 속성이 없을 경우 true 설정
+		colObj.hideChildHeaders = tlc.Utils.nvl(colObj.hideChildHeaders, false);
+
+		// 정렬 기준 속성이 없을 경우 가로 정렬 설정
+		colObj.orientation = tlc.Utils.nvl(colObj.orientation, "horizontal");
+
+		if(!!colObj.header) {
+			// 헤더 이미지 위치
+			colObj.imageLocation = tlc.Utils.nvl(colObj.header.imageLocation, "");
+
+			// 헤더 이미지 경로
+			colObj.imageUrl = tlc.Utils.nvl(colObj.header.imageUrl, "");
+
+			// 헤더 color
+			colObj.background = tlc.Utils.nvl(colObj.header.background, "");
+
+			// 헤더 높이
+			colObj.fixedHeight = tlc.Utils.nvl(colObj.header.fixedHeight, "");
+		}
+
+		var groupColumn = {
+			isRGColumn : true
+			, field : {}									// field 설정
+			, type : "group"								// 컬럼 타입
+			, name : colObj.name							// 컬럼 ID
+			, fieldName : colObj.fieldName					// 필드 명
+			, width : colObj.width							// width
+			, orientation : colObj.orientation				// 정렬기준
+			, hideChildHeaders : colObj.hideChildHeaders	// 하위 그룹 헤더 visible
+			, columns : []									// 하위 컬럼 배열
+			, header : {
+				text : colObj.text,							// 컬럼 명
+				visible : colObj.visible,					// 컬럼 노출 여부
+				imageLocation : colObj.imageLocation,       // 헤더 이미지 위치
+				imageUrl : colObj.imageUrl,                 // 헤더 이미지 경로
+				styles : {
+					background : colObj.background          // 헤더 color
+				},
+				fixedHeight : 40
+			}
+			, addColumn : function(col) {					// 하위 컬럼 추가 메소드
+
+				this.columns.push(col);
+			}
+		};
+
+		 // 데이터 포멧 설정
+		_private.setRGFormat(groupColumn, groupColumn.field, colObj.format);
+
+		return groupColumn;
+	};
+
+	/**
+	 * ReadGrid 컬럼을 생성하여 반환한다.
+	 * @memberOf tlc.ui.Table
+	 * @param {object} 컬럼 생성에 필요한 Object
+	 * @return {object}
+	 */
+	_public.createRGCol = function(colObj) {
+
+		// visible 속성이 없을 경우 true 설정
+		colObj.visible = tlc.Utils.nvl(colObj.visible, true);
+		// Text 정렬
+		colObj.textAlignment = !!colObj.align ? (colObj.align === "ac" ? "center" : "far") : "near";
+		// fixedHeight 퍼블추가
+		colObj.fixedHeight = !!colObj.fixedHeight ? tlc.Utils.nvl(colObj.fixedHeight, colObj.height) : tlc.Utils.nvl(colObj.fixedHeight, "");
+		// 커서 모양
+		colObj.cursor = tlc.Utils.nvl(colObj.cursor, "default");
+		// 개행 설정 explicit
+		colObj.textWrap = colObj.textWrap === "true" ? "normal" : "none";
+		// 툴립 여부
+		colObj.tooltip = tlc.Utils.nvl(colObj.tooltip, false);
+		// 접미사
+		colObj.suffix = tlc.Utils.nvl(colObj.suffix, "");
+
+		var column = {
+			isRGColumn : true
+			, rowGroup : []									// 소계를 위한 Row Merge
+			, field : {										// field 설정
+				fieldName : colObj.name
+			}
+			, name : colObj.name							// 컬럼 ID
+			, fieldName : colObj.name						// 필드 명
+			, underline : !!colObj.underline				// Text UnderLine
+			, cursor : colObj.cursor						// 커서 모양
+			, editable : !!colObj.editable					// 컬럼 수정 여부
+			, width : colObj.width							// width
+			, header : {
+				text : colObj.text.replace(/\\n/g, "\n")	// 컬럼 명
+				, styles : {}
+				, visible : colObj.visible					// 컬럼 노출 여부
+				, fixedHeight: colObj.fixedHeight
+			}
+			, styles : {
+				fontUnderline : !!colObj.underline			// 밑줄 여부
+				, textAlignment : colObj.textAlignment		// Text 정렬
+				, textWrap : colObj.textWrap				// 개행 설정
+				, suffix : colObj.suffix					// 접미사
+				, fontBold : !!colObj.fontBold				// text 굵기
+			}
+			, renderer : {}
+		};
+
+		// 셀렉트박스 설정
+		if(!!colObj.selectId) {
+
+			column.selectId = colObj.selectId;
+			column.editable = true;
+			column.lookupDisplay = true;
+			column.editButtonVisibility = "always";
+			column.editor = {
+				type : "dropDown"
+				, dropDownPosition : "button"
+				, textReadOnly : true
+			};
+		}
+
+		// background color 설정
+		if(!!colObj.background) {
+
+			column.styles.background = colObj.background;
+		}
+
+		// foreground color 설정
+		if(!!colObj.foreground) {
+
+			column.styles.foreground = colObj.foreground;
+		}
+
+		// header style 설정 - 폰트색
+		if(!!colObj.headerColor) {
+			column.header.styles.foreground = colObj.headerColor;
+		}
+		// 배경색
+		if(!!colObj.headerBackgroundColor) {
+			column.header.styles.background = colObj.headerBackgroundColor;
+			column.header.styles.hoveredBackground = colObj.headerBackgroundColor; //퍼블추가
+		}
+
+		// tooltip 설정
+		if(colObj.tooltip) {
+
+			column.renderer.showTooltip = colObj.tooltip;
+		}
+
+		// 버튼 이미지 설정
+		if(!!colObj.image) {
+
+			column.renderer = {
+				type : "image"
+				, smoothing: true
+			}
+			column.styles = {
+				contentFit: "center"
+			}
+		}
+
+		// 아이콘 설정
+		if(!!colObj.icon) {
+
+			column.renderer = {
+				type : "icon"
+			};
+
+			column.styles.iconIndex = 0;
+			column.imageList = colObj.icon;
+		}
+
+		// 소계 설정
+		if(colObj.group === "true") {
+
+			column.rowGroup.push(colObj.name);
+		}
+
+		// 데이터가 같은 경우 컬럼 단위로 Merge
+		if(colObj.merge === "column") {
+			column.mergeRule = {
+				criteria:"value"
+			}
+		}
+
+		//  합계 설정
+		if(!!colObj.total || !!colObj.subTotal) {
+
+			var colTotal = !!colObj.total ? colObj.total : colObj.subTotal;
+			// 숫자 포맷
+			var numberFormat = _private.getDecmlFormat(colTotal);
+
+			// 소수점 포맷 포함 시 삭제 후 RealGrid 속성에 적용
+			var regExp = /Dcml[0-9]*/;
+			if(regExp.test(colTotal)) {
+
+				colTotal = colTotal.replace(regExp, "");
+			}
+
+			// 합계 영역
+			column.footer = {
+				styles : {
+					textAlignment : "far"
+					, numberFormat : numberFormat
+				}
+				, text : "0"
+				, groupExpression : colTotal
+			};
+
+			// 소계만 표시.
+			if(!!colObj.total) {
+
+				column.footer.expression = colTotal;
+			}
+		}
+
+		// 체크박스 설정
+		if(colObj.checkbox === "true") {
+
+			column.renderer = {
+				type : "check"
+				, editable : true
+				, startEditOnClick : true
+				, trueValues : "Y"
+				, falseValues : "N"
+				, labelPosition : "hidden"
+				, showInnerFocus : false
+				, trueImage : "/resources/images/grid/td_chk_checked.png"
+				, falseImage : "/resources/images/grid/td_chk_default.png"
+				, emptyImage : "/resources/images/grid/td_chk_default.png"
+			};
+
+			column.styles.textAlignment = "center";
+			column.styles.background = "#ffffff";
+		}
+
+		 // 데이터 포멧 설정
+		_private.setRGFormat(column, column.field, colObj.format, colObj.align);
+
+		return column;
+	};
+
+	/**
+	 * Html Table 객체를 생성 한다.
+	 * @memberOf tlc.ui.Table
+	 * @param {object} 테이블 생성 시 설정 옵션값들
+	 * @return {object}
+	 */
+	_public.init = function(options) {
+
+		// Table 객체 복사 - 객체 참조 방지
+		var tableObj = tlc.Utils.clone(_private.tlcTable);
+
+		// 그리드 메시지 표시 여부
+		options.showEmptyMessage = tlc.Utils.nvl(options.showEmptyMessage, true);
+
+		var $divTable = $("#" + options.divId);
+
+		// 데이터가 없을 경우 메시지
+		var emptyMessage = !!options.emptyMessage ? options.emptyMessage : _private.emptyMessage;
+
+		// 데이터가 없을 경우 그리드에 메시지 표시 여부
+		if(!!options.showEmptyMessage) {
+
+			$divTable.data("emptyMessage", emptyMessage);
+		}
+
+		// 최소 Row 개수
+		$divTable.data("minRowCount", options.minRowCount);
+
+		if($divTable.isExt()) {
+
+			// 테이블 부모 요소
+			tableObj.$divTable = $divTable;
+
+			// template tr 설정
+			tableObj.$trTemp = $divTable.find("tbody tr._template").clone().removeClass("_template");
+
+			// template tr 삭제
+			$divTable.find("tbody tr._template").remove();
+
+			options.pageCount = !!options.pageCount ? options.pageCount :  tlc.ui.Table.DEFAULT_PAGE_COUNT;
+
+			// 데이터가 없을 경우 그리드에 메시지 표시 여부
+			if(!!options.showEmptyMessage) {
+
+				var colLen = $divTable.find('col').length;
+
+				if(tlc.Utils.isSmartPhone()) {
+					// 스마트폰일때
+					$divTable.find("tbody").append('<tr class="trMsg"><td colspan="' + (colLen != 0 ? colLen : 100) + '">' + emptyMessage + '</td></tr>');
+				}else{
+					$divTable.find("tbody").append('<tr class="trMsg"><td colspan="' + (colLen != 0 ? colLen : 100) + '">' + emptyMessage + '</td></tr>');
+				}
+
+			}
+		}
+
+		var paingObj = null;
+
+		// 페이징 설정
+		if(tlc.Utils.isEmpty(options.paging)) {
+
+			options.paging = tlc.ui.Table.PAGING_NUMBER;
+		}
+
+		if(!!tlc.ui.Paging && tlc.ui.Paging !== tlc.ui.Table.NONE && options.paging != tlc.ui.Table.TAG_DEL) {
+
+			// 페이징
+			paingObj = tlc.ui.Paging.create(options);
+
+			tableObj.$paging = paingObj;
+
+			// 페이징 추가로 인한 iframe 높이 값 설정
+			tlc.UI.setIframeHeight();
+		}
+
+
+		return tableObj;
+	};
+
+	/**
+	 * RealGrid DataProvider에 컬럼의 Field를 추가 및 수정한다.
+	 * @memberOf tlc.ui.Table
+	 * @param {object} RealGrid 객체
+	 * @param {object} 컬럼 생성 객체
+	 */
+	_public.addColumnFields = function(gridView, obj) {
+
+		if(!!obj.columns && obj.columns.length > 0) {
+
+			for(var i = 0, len = obj.columns.length; i < len; i++) {
+
+				tlc.ui.Table.addColumnFields(gridView, obj.columns[i]);
+			}
+		}
+
+		// field가 있을 경우
+		if(!!obj.field && !!obj.field.fieldName) {
+
+			// 데이터 필드 설정
+			if(gridView.getDataProvider().getFieldNames().indexOf(obj.field.fieldName.toUpperCase()) === -1) {
+
+				gridView.getDataProvider().addField(obj.field);
+			} else {
+
+				if(!!gridView.getDataProvider().setField) {
+
+					gridView.getDataProvider().setField(obj.field);
+				}
+			}
+		}
+	};
+
+	// RealGrid resource path
+	if(!!window.RealGridJS) {
+
+		RealGridJS.setRootContext("/resources/library/realgrid/");
+	}
+
+	return _public;
+})());

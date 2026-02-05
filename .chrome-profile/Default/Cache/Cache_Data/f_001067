@@ -1,0 +1,2051 @@
+/**************************************************************************
+ * Project				: TLC
+ * File Name			: tlc.org.js
+ * Description			: 조직계보 Component
+ * Author				: 고준호
+ * Date Created			: 2021. 6. 05.
+ * -------------------------------------------------------------------------
+ *		변경No			변경일자			변경자			Description
+ * -------------------------------------------------------------------------
+ *		Ver 1.0			2017. 7. 31.		유민근			Initialized
+ *		Ver 1.1			2021. 6. 05.		고준호			NL 수정
+ **************************************************************************/
+
+/**
+ * Org Class
+ * @memberOf tlc.Org
+ */
+tlc.extend("Org",(function(){
+
+	var _public = {},
+	_private = {
+			OrgTypCd : {
+				/**
+				 * 채널
+				 */
+				CHNL : "CHNL",
+
+				/**
+				 * 본부
+				 */
+				RO : "RO",
+
+				/**
+				 * 지점
+				 */
+				BO : "BO",
+
+				/**
+				 * 산하조직(실) - 하이브리드(VM)
+				 */
+				RM : "RM",
+
+				/**
+				 * 팀
+				 */
+				TO : "TO",
+
+				/**
+				 * FC
+				 */
+				FC : "FC"
+			},
+			OgnzLeveCd : {
+				/**
+				 * 본사
+				 */
+				HDOF : "21",
+				/**
+				 * 본부
+				 */
+				DV : "22",
+
+				/**
+				 * 지점
+				 */
+				BROF : "23",
+				
+				/**
+				 * 산하조직(실)
+				 */
+				RM : "24",
+
+				/**
+				 * 팀
+				 */
+				TEAM : "26"
+			},
+			ChangeEvent : {
+				// 조직계보 변경에 대한 이벤트 처리(각업무에서 사용함) id: function
+			}
+	}
+
+// ===================================================================================================================
+
+	/**
+	 * 조직계보 이벤트를 초기화 한다.
+	 * @memberOf tlc.Org
+	 * @param {string} 조직계보 elementId
+	 */
+	_public.initEvent = function (orgFamGroupId) {
+		// 조직계보 selectbox 요소 select
+		var $orgFam;
+		var $orgFamSrch;
+		if(tlc.Utils.isEmpty(orgFamGroupId)){
+			$orgFam = $("select[data-org-fam-group]");
+			$orgFamSrch = $("input[data-org-fam-group]");
+			
+		}else{
+			$orgFam = $("select[data-org-fam-group='" + orgFamGroupId + "']");
+			$orgFamSrch = $("input[data-org-fam-group='" + orgFamGroupId + "']");
+		}
+		$orgFam.off();
+		$orgFamSrch.off();
+
+		// 채널 변경 (CHNL)
+		$orgFam.filter("[data-org-fam-itm-typ='" + _private.OrgTypCd.CHNL + "']").on("change",_private.changeChnl);
+		$orgFam.filter("[data-org-fam-itm-typ='" + _private.OrgTypCd.CHNL + "']").on("change",_private.retrieveListDv);
+
+		// 본부 변경 (RO)
+		$orgFam.filter("[data-org-fam-itm-typ='" + _private.OrgTypCd.RO + "']").on("change",_private.changeDv);
+		$orgFam.filter("[data-org-fam-itm-typ='" + _private.OrgTypCd.RO + "']").on("change",_private.retrieveListBo);
+
+		// 지점 변경 (BO)
+		$orgFam.filter("[data-org-fam-itm-typ='" + _private.OrgTypCd.BO + "']").on("change",_private.changeBo);
+		$orgFam.filter("[data-org-fam-itm-typ='" + _private.OrgTypCd.BO + "']").on("change",_private.retrieveListRm);
+		$orgFam.filter("[data-org-fam-itm-typ='" + _private.OrgTypCd.BO + "']").on("change",_private.retrieveListTeam);
+		
+		// 실 변경 (RM)
+		$orgFam.filter("[data-org-fam-itm-typ='" + _private.OrgTypCd.RM + "']").on("change",_private.changeRm);
+		$orgFam.filter("[data-org-fam-itm-typ='" + _private.OrgTypCd.RM + "']").on("change",_private.retrieveListTeam);
+
+		// 팀 변경 (TO)
+		$orgFam.filter("[data-org-fam-itm-typ='" + _private.OrgTypCd.TO + "']").on("change",_private.changeTeam);
+		$orgFam.filter("[data-org-fam-itm-typ='" + _private.OrgTypCd.TO + "']").on("change",_private.retrieveListTeamPpl);
+		
+		
+		// select box 변경시 검색영역 초기화
+		$orgFam.on("change", function(){
+			if($orgFamSrch.isExt()){
+				$orgFamSrch.val('');
+			}
+		});
+		
+		// FC/조직 직접 검색 이벤트
+		if($orgFamSrch.isExt()){
+			$orgFamSrch.on("keydown", function(event) {
+				if (event.keyCode !== 13) {
+					return;
+				}
+				// enter key 이벤트 전파 중지..
+				event.preventDefault();
+				event.stopPropagation();
+				event.stopImmediatePropagation();
+				
+				let val = $(this).val();
+				val = tlc.Utils.getDigits(val);
+				const orgFamGroupId = $(this).data("orgFamGroup");
+				const $chnl = $("select[data-org-fam-group='" + orgFamGroupId + "'][data-org-fam-itm-typ='" + _private.OrgTypCd.CHNL + "']");
+				const ognzAsrtCd =  $chnl.isExt() ? $chnl.find("option:selected").data("saleChnlCd") : tlc.Constants.get("OgnzAsrtCd.TFC");
+				if(val.length === 8 && $orgFam.next('select[data-org-fam-itm-typ=FC]').isExt()){
+					// FC검색
+					tlc.Org.set({fcPrafNo:val,orgFamGroupId : orgFamGroupId}, function(){
+						_private.changeEventHandler(orgFamGroupId);
+					});
+				}else if(val.length === 7){
+					var orgData = {
+						ognzNo:val
+						,orgFamGroupId : orgFamGroupId
+					}
+					
+					// 본사일경우에는 조직분류코드 설정하지 않는다.
+					if(tlc.Biz.getLoginInfo().ognzAsrtCd != tlc.Constants.get("OgnzAsrtCd.HDOF")) {
+						orgData.ognzAsrtCd = ognzAsrtCd;
+					}
+					
+					// 조직검색
+					tlc.Org.set(orgData,function(){
+						_private.changeEventHandler(orgFamGroupId);
+					});
+				}
+				return false;
+			});
+		}
+		
+		
+		
+		// FC검색 팝업
+		if($orgFamSrch.isExt()){
+			let $srch = $orgFamSrch.parent().find('.btnIcoSrch');
+			
+			// 모바일일때
+			if(tlc.Utils.isSmartPhone()) {
+				$srch = $orgFamSrch.parent().find('.btnSearch');
+			}
+			
+			if(!$srch.isExt()){
+				return;
+			}
+
+			$srch.off().on('click', function(){
+				const orgFamGroupId = $(this).parent().find("input").data("orgFamGroup");
+				const $chnl = $("select[data-org-fam-group='" + orgFamGroupId + "'][data-org-fam-itm-typ='" + _private.OrgTypCd.CHNL + "']");
+				const ognzAsrtCd =  $chnl.isExt() ? $chnl.find("option:selected").data("saleChnlCd") : tlc.Constants.get("OgnzAsrtCd.TFC");
+				const inputVal = $(this).parent().find("input").val();
+				
+				const popupObj = {
+						screenId : 'cocomsm002p',
+						width: 1552,
+						height: 910,
+						title: 'FC검색',
+						param  : {
+							scrnType: 'PRAF',	// 화면유형:: PRAF/OGNZ
+							ognzAsrtCdEncr: $chnl.val(),
+							ognzAsrtCd: ognzAsrtCd,
+							inqrAthrTkn : $("#" + orgFamGroupId).data("inqrAthrTkn")
+						},
+					}
+				
+				// 해촉 고정설정값 일때
+				if($(this).parent().find("input").data("aprdLsstCd") == "02") {
+					popupObj.param.aprdLsstCd = "02";
+				}
+				
+				var isFcSelect = true;
+				if(tlc.Utils.isSmartPhone()) {
+					// 모바일일때
+					popupObj.type = 'full';
+					isFcSelect = $orgFam.filter("[data-org-fam-itm-typ='" + _private.OrgTypCd.FC + "']").isExt();
+				} else {
+					isFcSelect = $("#" + orgFamGroupId).find("select[data-org-fam-itm-typ='" + _private.OrgTypCd.FC + "']").isExt();
+				}
+				
+				if(inputVal.length === 7 || !isFcSelect){
+					// 조직검색
+					popupObj.title = '조직 검색';
+					popupObj.param.scrnType = 'OGNZ';
+					popupObj.Event = {
+							result : function(res){
+								tlc.Org.set({ognzNo:res.salsOrgCd
+									, ognzAsrtCd:ognzAsrtCd
+										, orgFamGroupId : orgFamGroupId},function(){
+											_private.changeEventHandler(orgFamGroupId);
+								});
+							}
+					}
+					tlc.ui.Popup.open(popupObj);
+					
+				}else{
+					// FC 검색
+					popupObj.Event = {
+							result : function(res){
+								tlc.Org.set({fcPrafNoEncr : res.prafNoEncr, orgFamGroupId : orgFamGroupId},function(){
+									_private.changeEventHandler(orgFamGroupId);
+								});
+							}
+					}
+					tlc.ui.Popup.open(popupObj);
+				}
+				
+				
+			});// ~click
+		}
+		
+		
+		// BM/EM/ERM/IRM 의 경우 하위 조직 전체로 초기화
+		if(tlc.Biz.isLogin() 
+				&& $orgFam.filter("[data-org-fam-itm-typ='" + _private.OrgTypCd.TO + "']").length > 0
+				&& tlc.Constants.get("SfaScpsCd.BM") === tlc.Biz.getLoginInfo().sfaScpsCd){
+			if($orgFam.filter("[data-org-fam-itm-typ='" + _private.OrgTypCd.TO + "']").find("option[value='']").length >= 1){
+				$orgFam.filter("[data-org-fam-itm-typ='" + _private.OrgTypCd.TO + "']").find("option[value='']").prop('selected', true);
+				$orgFam.filter("[data-org-fam-itm-typ='" + _private.OrgTypCd.TO + "']").trigger('change');
+				
+				// 모바일
+				if(tlc.Utils.isSmartPhone()) {
+				    tlc.MBiz.ComEvnt.selectBoxReFresh($orgFam.filter("[data-org-fam-itm-typ='" + _private.OrgTypCd.TO + "']"));
+				}
+			}
+		}
+		
+		// 본부장 본부 하위 전체로 초기화
+		if(tlc.Biz.isLogin() 
+				&& $orgFam.filter("[data-org-fam-itm-typ='" + _private.OrgTypCd.BO + "']").length > 0
+				&& tlc.Constants.get("SfaScpsCd.RO") === tlc.Biz.getLoginInfo().sfaScpsCd){
+			if($orgFam.filter("[data-org-fam-itm-typ='" + _private.OrgTypCd.BO + "']").find("option[value='']").length >= 1){
+				$orgFam.filter("[data-org-fam-itm-typ='" + _private.OrgTypCd.BO + "']").find("option[value='']").prop('selected', true);
+				$orgFam.filter("[data-org-fam-itm-typ='" + _private.OrgTypCd.BO + "']").trigger('change');
+				
+				// 모바일
+				if(tlc.Utils.isSmartPhone()) {
+				    tlc.MBiz.ComEvnt.selectBoxReFresh($orgFam.filter("[data-org-fam-itm-typ='" + _private.OrgTypCd.BO + "']"));
+				}
+			}
+		}
+		
+		// 직접조회조직 항목이 있을경우 하위조직 전체로 초기화
+		var $dataInqrAthrOgnz = $orgFam.filter("[data-inqr-athr-ognz]");
+		if(tlc.Biz.isLogin() && $dataInqrAthrOgnz.isExt()) {
+			$dataInqrAthrOgnz.find("option[value='']").prop('selected', true);
+			$dataInqrAthrOgnz.trigger('change');
+			
+			// 모바일
+			if(tlc.Utils.isSmartPhone()) {
+			    tlc.MBiz.ComEvnt.selectBoxReFresh($dataInqrAthrOgnz);
+			}			
+		}
+		
+		
+	}
+
+
+	/**
+	 * 조직계보 select 에 기존 option을 제거하고 새로 추가한다.
+	 * @param {object} select element jQuery Object
+	 * @param {object} option에 세팅 할 조직데이터 목록
+	 */
+	_private.setOrgItem = function ($select, ognzDataArr) {
+		
+		// ----- 1. 옵션 추가 valdation -----
+		if(!$select.isExt()){	// selectBox 컴포넌트가 없음
+			return;
+		}
+
+		// -----  2. 디폴트 옵션은 기본적으로 들어가지만 특정 조건에선 뺀다. 그 조건을 판단 -----
+		var isAddDefaultOption = true;	// 디폴트 옵션 추가 여부
+		var loginInfo = tlc.Biz.getLoginInfo();
+
+		// BOS/ROS/ROMA 권한 사용자의 소속조직레벨에 따라 본부, 지점 계보에서 디폴트 옵션은 빠져야 한다.
+		var isFmBos = loginInfo.isFMBosRole == 'Y';
+		var isFmRosRoma = loginInfo.isFMRomaRole == 'Y';
+
+		var orgFamItmTyp = $select.data('orgFamItmTyp');
+		if ( ((isFmRosRoma && orgFamItmTyp == 'RO') || (isFmBos && orgFamItmTyp == 'BO')) && !tlc.Biz.isSSO()) {
+			isAddDefaultOption = false;
+		}
+
+		// -----  3. 옵션 추가 -----
+		$select.find("option").remove(); // 기존 옵션 제거
+		if (isAddDefaultOption) {
+			// 디폴트 옵션 추가
+			var defaultData = $('#' + $select.data('orgFamGroup')).data();
+			$select.append('<option value="' + defaultData.defaultCode + '">' + defaultData.defaultValue + '</option>');
+		}
+		// 조직 옵션 추가
+		var ognzOptionArr = [];
+		var cnt = ognzDataArr.length;
+		for (var i = 0; i < cnt; i++) {
+			var ognzData = ognzDataArr[i];
+			
+			var ognzOptionPushData ='<option value="' + ognzData.ognzNoEncr
+			+ '" data-inst-info-id="' + ognzData.ognzNoEncr + '"'
+			+ '" data-ognz-no="' + ognzData.ognzNo + '"';
+			
+			if(orgFamItmTyp == 'BO') {
+				// 지점 코드 일때 조직분류상세코드 추가(하이브리드-VM)
+				ognzOptionPushData += '" data-ognz-asrt-dtpt-cd="' + ognzData.ognzAsrtDtptCd + '"';
+				ognzOptionPushData += '" data-ognz-asrt-dtpt-cd-encr="' + ognzData.ognzAsrtDtptCdEncr + '"';
+			}
+			ognzOptionPushData += '>' + ognzData.ognzNm + '</option>';
+			
+			ognzOptionArr.push(ognzOptionPushData);
+		}
+		$select.append(ognzOptionArr);
+
+		// ----- * 스마트폰용 로직 추가 -----
+		if ($select.data('mobileYn') == 'Y') {
+			if (tlc.MBiz && tlc.MBiz.ComEvnt) {
+				// selectBoxReFresh 함수를 호출해줘야 옵션이 제대로 반영된다.
+				tlc.MBiz.ComEvnt.selectBoxReFresh($select);
+			}
+		}
+		// ----------------------------------
+
+	}
+
+
+	/**
+	 * 조직계보 채널 변경에 대한 이벤트를 처리한다.<br>
+	 * 	- 조직계보 UI 를 변경한다.
+	 */
+	_private.changeChnl = function(){
+		var orgFamGroupId = $(this).data('orgFamGroup');															// 조직계보 ID
+		var $orgFamGroupDiv = $('#' + orgFamGroupId);																// 조직계보를 감싸는 div
+		var orgFamItmTypAttr = 'select[data-org-fam-group="' + orgFamGroupId + '"][data-org-fam-itm-typ="';		// 조직계보 타입 속성 selector
+		var saleChnlCd = $(this).find('option:selected').data('saleChnlCd');									// 채널(조직분류)코드
+
+
+		// ---------- 1. 채널을 제외 할 나머지 항목에 디폴트로 세팅 할 옵션 생성 ----------
+
+		// 채널을 본사로 변경할 때 세팅하는 디폴트 option
+		var hdofRoOption = '<option value="' + $(this).data('org-fam-usr-dv-cd-enc') + '">' + $(this).data('org-fam-usr-dv-nm') + '</option>';
+		var hdofBoOption = '<option value="' + $(this).data('org-fam-usr-bo-cd-enc') + '">' + $(this).data('org-fam-usr-bo-nm') + '</option>';
+		var hdofToOption = '<option value="' + $(this).data('org-fam-usr-to-cd-enc') + '">' + $(this).data('org-fam-usr-to-nm') + '</option>';
+		var hdofFcPrafNm = $(this).data('org-fam-usr-fc-nm');
+		var hdofFcOption = '<option value="' + $(this).data('org-fam-usr-fc-no-enc') + '" data-praf-nm="' + hdofFcPrafNm + '">' + hdofFcPrafNm + '</option>';
+
+		// 그외 채널로 변경 할 때 세팅하는 디폴트 option
+		var option = '<option value="' + $orgFamGroupDiv.data('defaultCode') + '">' + $orgFamGroupDiv.data('defaultValue') + '</option>';
+
+
+		// ---------- 2. 항목 show/hide 초기화 ----------
+		$(orgFamItmTypAttr + _private.OrgTypCd.BO + '"]').removeClass("none");
+
+
+		// ---------- 3. option 제거 후 디폴트 옵션만 추가 ----------
+		// 단 '본사'채널 선택 시 모든 채널을 제외한 다른 항목들의 디폴트 옵션을 사용자의 조직정보와 FC는 본인으로 세팅하되, 조직이름은 전부 '본사'라고 되어있다.
+		$(orgFamItmTypAttr + _private.OrgTypCd.RO + '"] option').remove();
+		$(orgFamItmTypAttr + _private.OrgTypCd.BO + '"] option').remove();
+		$(orgFamItmTypAttr + _private.OrgTypCd.TO + '"] option').remove();
+		$(orgFamItmTypAttr + _private.OrgTypCd.FC + '"] option').remove();
+
+		$(orgFamItmTypAttr + _private.OrgTypCd.RO + '"]').append(saleChnlCd == '99' ? hdofRoOption : option);
+		$(orgFamItmTypAttr + _private.OrgTypCd.BO + '"]').append(saleChnlCd == '99' ? hdofBoOption : option);
+		$(orgFamItmTypAttr + _private.OrgTypCd.TO + '"]').append(saleChnlCd == '99' ? hdofToOption : option);
+		$(orgFamItmTypAttr + _private.OrgTypCd.FC + '"]').append(saleChnlCd == '99' ? hdofFcOption : option);
+
+
+		// ---------- 3. 불필요한 Select box 삭제 ----------
+		// 실의경우 하이브리드채널-VM일때만 활성화
+		_private.hideRmOrg.call($(orgFamItmTypAttr + _private.OrgTypCd.RM + '"]'));
+
+		// ------------------- * 스마트폰용 로직 추가 ----------------------
+		var mobileYn = $(this).data("mobileYn");	// 모바일 여부
+		if(mobileYn == 'Y') {
+		    var selectResutClassQuery = '.selectResult';
+		    var mobDefaultValue = $orgFamGroupDiv.data('defaultValue');
+		    var $roSelect = $(orgFamItmTypAttr + _private.OrgTypCd.RO + '"]');
+		    $roSelect.siblings(selectResutClassQuery).text(saleChnlCd == '99' ? $(this).data('org-fam-usr-dv-nm') : mobDefaultValue);
+
+		    var $boSelect = $(orgFamItmTypAttr + _private.OrgTypCd.BO + '"]');
+		    $boSelect.siblings(selectResutClassQuery).text(saleChnlCd == '99' ? $(this).data('org-fam-usr-bo-nm') : mobDefaultValue);
+
+		    var $toSelect = $(orgFamItmTypAttr + _private.OrgTypCd.TO + '"]');
+		    $toSelect.siblings(selectResutClassQuery).text(saleChnlCd == '99' ? $(this).data('org-fam-usr-to-nm') : mobDefaultValue);
+
+		    var $fcSelect = $(orgFamItmTypAttr + _private.OrgTypCd.FC + '"]');
+		    $fcSelect.siblings(selectResutClassQuery).text(saleChnlCd == '99' ? hdofFcPrafNm : defaultValue);
+
+			if (tlc.MBiz && tlc.MBiz.ComEvnt) {		// 모바일용 select box option 생성
+				tlc.MBiz.ComEvnt.selectBoxReFresh($roSelect);
+				tlc.MBiz.ComEvnt.selectBoxReFresh($boSelect);
+				tlc.MBiz.ComEvnt.selectBoxReFresh($toSelect);
+				tlc.MBiz.ComEvnt.selectBoxReFresh($fcSelect);
+			}
+
+		}
+		
+	}
+
+	/**
+	 * 조직계보 select (FC목록) 에 값을 추가한다.
+	 * @param {object} select element jQuery Object
+	 */
+	_private.setFCItem = function($select, data){
+		if(!$select.isExt()){
+			return;
+		}
+		if(!!!data || !!!data.fcList){
+			return;
+		}
+
+		var defaultValue = $("#" + $select.data("orgFamGroup")).data("defaultValue");
+		var defaultCode = $("#" + $select.data("orgFamGroup")).data("defaultCode");
+		$select.find("option").remove();
+
+		$select.append("<option value=\"" + defaultCode + "\">" + defaultValue + "</option>");
+
+		var rows = [];
+		for(var i=0, cnt = data.fcList.length; i < cnt; i++){
+			rows.push("<option data-praf-nm=\"" + data.fcList[i].prafNm + "\" data-praf-no=\"" + data.fcList[i].prafNo + "\" value=\"" + data.fcList[i].prafNoEncr + "\">" + data.fcList[i].prafNm + "(" + data.fcList[i].prafNo + ")</option>");
+		}
+		$select.append(rows);
+
+		// ---------------- 스마트폰용 로직 추가 --------------------
+		if ($select.data("mobileYn") == "Y") {
+			if (tlc.MBiz && tlc.MBiz.ComEvnt) {
+				tlc.MBiz.ComEvnt.selectBoxReFresh($select);
+			}
+		}
+		// -------------------------------------------------
+	}
+
+
+
+	/**
+	 * 조직계보 본부 변경에 대한 이벤트를 처리한다.<br>
+	 * 	- 조직계보 UI 를 변경한다.
+	 */
+	_private.changeDv = function(){
+		var group = $(this).data("orgFamGroup");
+		var defaultValue = $("#" + group).data("defaultValue");
+		var defaultCode = $("#" + group).data("defaultCode");
+		var option = "<option value=\"" + defaultCode + "\">" + defaultValue + "</option>";
+		var $chnl = $("select[data-org-fam-group='" + group + "'][data-org-fam-itm-typ='" + _private.OrgTypCd.CHNL + "']");
+		var saleChnlCd = $chnl.find("option:selected").data("saleChnlCd");
+
+		$("select[data-org-fam-group='" + group + "'][data-org-fam-itm-typ='" + _private.OrgTypCd.BO + "']").removeClass("none");
+
+
+		// 본부 이벤트
+		$("select[data-org-fam-group='" + group + "'][data-org-fam-itm-typ='" + _private.OrgTypCd.BO + "'] option").remove();
+		$("select[data-org-fam-group='" + group + "'][data-org-fam-itm-typ='" + _private.OrgTypCd.TO + "'] option").remove();
+		$("select[data-org-fam-group='" + group + "'][data-org-fam-itm-typ='" + _private.OrgTypCd.FC + "'] option").remove();
+
+		$("select[data-org-fam-group='" + group + "'][data-org-fam-itm-typ='" + _private.OrgTypCd.BO + "']").append(option);
+		$("select[data-org-fam-group='" + group + "'][data-org-fam-itm-typ='" + _private.OrgTypCd.TO + "']").append(option);
+		$("select[data-org-fam-group='" + group + "'][data-org-fam-itm-typ='" + _private.OrgTypCd.FC + "']").append(option);
+		
+		// 실의경우 하이브리드채널-VM일때만 활성화
+		_private.hideRmOrg.call($("select[data-org-fam-group='" + group + "'][data-org-fam-itm-typ='" + _private.OrgTypCd.RM + "']"));
+
+		// ------------------- 스마트폰용 로직 추가 ----------------------
+		var mobileYn = $(this).data("mobileYn");	// 모바일 여부
+		if(mobileYn == "Y") {
+		    var selectResutClassQuery = ".selectResult";
+
+
+		    var $boSelect = $("select[data-org-fam-group='" + group + "'][data-org-fam-itm-typ='" + _private.OrgTypCd.BO + "']");
+		    $boSelect.siblings(selectResutClassQuery).text(defaultValue);
+
+		    var $toSelect = $("select[data-org-fam-group='" + group + "'][data-org-fam-itm-typ='" + _private.OrgTypCd.TO + "']");
+		    $toSelect.siblings(selectResutClassQuery).text(defaultValue);
+
+		    var $fcSelect = $("select[data-org-fam-group='" + group + "'][data-org-fam-itm-typ='" + _private.OrgTypCd.FC + "']");
+		    $fcSelect.siblings(selectResutClassQuery).text(defaultValue);
+
+			if (tlc.MBiz && tlc.MBiz.ComEvnt) {		// 모바일용 select box option 생성
+				tlc.MBiz.ComEvnt.selectBoxReFresh($boSelect);
+				tlc.MBiz.ComEvnt.selectBoxReFresh($toSelect);
+				tlc.MBiz.ComEvnt.selectBoxReFresh($fcSelect);
+			}
+		}
+		// ------------------------------------------------------
+	}
+
+
+
+
+
+	/**
+	 * 조직계보 지점 변경에 대한 이벤트를 처리한다.<br>
+	 * 	- 조직계보 UI 를 변경한다.
+	 */
+	_private.changeBo = function(){
+		var group = $(this).data("orgFamGroup");
+		var defaultValue = $("#" + group).data("defaultValue");
+		var defaultCode = $("#" + group).data("defaultCode");
+		var option = "<option value=\"" + defaultCode + "\">" + defaultValue + "</option>";
+
+		var $bo = $("select[data-org-fam-group='" + group + "'][data-org-fam-itm-typ='" + _private.OrgTypCd.BO + "']");
+		
+		// 모바일이고 옵션갯수가 1개일때
+		if(tlc.Utils.isSmartPhone() && $("select[data-org-fam-group='" + group + "'][data-org-fam-itm-typ='" + _private.OrgTypCd.BO + "'] option").length == 1) {
+			return;
+		}
+		
+		// 지점 이벤트
+		$("select[data-org-fam-group='" + group + "'][data-org-fam-itm-typ='" + _private.OrgTypCd.TO + "'] option").remove();
+		$("select[data-org-fam-group='" + group + "'][data-org-fam-itm-typ='" + _private.OrgTypCd.RM + "'] option").remove();
+		$("select[data-org-fam-group='" + group + "'][data-org-fam-itm-typ='" + _private.OrgTypCd.FC + "'] option").remove();
+
+		$("select[data-org-fam-group='" + group + "'][data-org-fam-itm-typ='" + _private.OrgTypCd.TO + "']").append(option);
+		$("select[data-org-fam-group='" + group + "'][data-org-fam-itm-typ='" + _private.OrgTypCd.RM + "']").append(option);
+		$("select[data-org-fam-group='" + group + "'][data-org-fam-itm-typ='" + _private.OrgTypCd.FC + "']").append(option);
+		
+		
+		// ------------------- 스마트폰용 로직 추가 ----------------------
+		var mobileYn = $(this).data("mobileYn");	// 모바일 여부
+		if(mobileYn == "Y") {
+		    var selectResutClassQuery = ".selectResult";
+
+		    var $toSelect = $("select[data-org-fam-group='" + group + "'][data-org-fam-itm-typ='" + _private.OrgTypCd.TO + "']");
+		    $toSelect.siblings(selectResutClassQuery).text(defaultValue);
+		    
+		    var $rmSelect = $("select[data-org-fam-group='" + group + "'][data-org-fam-itm-typ='" + _private.OrgTypCd.RM + "']");
+		    $rmSelect.siblings(selectResutClassQuery).text(defaultValue);
+
+		    var $fcSelect = $("select[data-org-fam-group='" + group + "'][data-org-fam-itm-typ='" + _private.OrgTypCd.FC + "']");
+		    $fcSelect.siblings(selectResutClassQuery).text(defaultValue);
+
+			if (tlc.MBiz && tlc.MBiz.ComEvnt) {		// 모바일용 select box option 생성
+				tlc.MBiz.ComEvnt.selectBoxReFresh($toSelect);
+				tlc.MBiz.ComEvnt.selectBoxReFresh($rmSelect);
+				tlc.MBiz.ComEvnt.selectBoxReFresh($fcSelect);
+			}
+		}
+		// ------------------------------------------------------
+	}
+	
+	/**
+	 * 조직계보 실 변경에 대한 이벤트를 처리한다.<br>
+	 * 	- 조직계보 UI 를 변경한다.
+	 */
+	_private.changeRm = function(){
+		var group = $(this).data("orgFamGroup");
+		var defaultValue = $("#" + group).data("defaultValue");
+		var defaultCode = $("#" + group).data("defaultCode");
+		var option = "<option value=\"" + defaultCode + "\">" + defaultValue + "</option>";
+		
+		// 모바일일때 갯수가 1개일때
+		if(tlc.Utils.isSmartPhone() && $("select[data-org-fam-group='" + group + "'][data-org-fam-itm-typ='" + _private.OrgTypCd.RM + "'] option").length == 1) {
+			return;
+		}
+		
+		// 실 이벤트
+		$("select[data-org-fam-group='" + group + "'][data-org-fam-itm-typ='" + _private.OrgTypCd.TO + "'] option").remove();
+		$("select[data-org-fam-group='" + group + "'][data-org-fam-itm-typ='" + _private.OrgTypCd.FC + "'] option").remove();
+
+		$("select[data-org-fam-group='" + group + "'][data-org-fam-itm-typ='" + _private.OrgTypCd.TO + "']").append(option);
+		$("select[data-org-fam-group='" + group + "'][data-org-fam-itm-typ='" + _private.OrgTypCd.FC + "']").append(option);
+
+		// ------------------- 스마트폰용 로직 추가 ----------------------
+		var mobileYn = $(this).data("mobileYn");	// 모바일 여부
+		if(mobileYn == "Y") {
+		    var selectResutClassQuery = ".selectResult";
+		    
+		    var $toSelect = $("select[data-org-fam-group='" + group + "'][data-org-fam-itm-typ='" + _private.OrgTypCd.TO + "']");
+		    $toSelect.siblings(selectResutClassQuery).text(defaultValue);
+
+		    var $fcSelect = $("select[data-org-fam-group='" + group + "'][data-org-fam-itm-typ='" + _private.OrgTypCd.FC + "']");
+		    $fcSelect.siblings(selectResutClassQuery).text(defaultValue);
+
+			if (tlc.MBiz && tlc.MBiz.ComEvnt) {		// 모바일용 select box option 생성
+				tlc.MBiz.ComEvnt.selectBoxReFresh($toSelect);
+				tlc.MBiz.ComEvnt.selectBoxReFresh($fcSelect);
+			}
+		}
+		// ------------------------------------------------------
+
+	}	
+
+	/**
+	 * 조직계보 팀 변경에 대한 이벤트를 처리한다.<br>
+	 * 	- 조직계보 UI 를 변경한다.
+	 */
+	_private.changeTeam = function(){
+		var group = $(this).data("orgFamGroup");
+		var defaultValue = $("#" + group).data("defaultValue");
+		var defaultCode = $("#" + group).data("defaultCode");
+		var option = "<option value=\"" + defaultCode + "\">" + defaultValue + "</option>";
+		
+		// 모바일일때 갯수가 1개일때
+		if(tlc.Utils.isSmartPhone() 
+				&& $("select[data-org-fam-group='" + group + "'][data-org-fam-itm-typ='" + _private.OrgTypCd.TO + "'] option").length == 1
+				&& !$("select[data-org-fam-group='" + group + "'][data-org-fam-itm-typ='" + _private.OrgTypCd.TO + "'] option").text === '선택') {
+			return;
+		}
+		
+		// 팀 이벤트
+		$("select[data-org-fam-group='" + group + "'][data-org-fam-itm-typ='" + _private.OrgTypCd.FC + "'] option").remove();
+
+		$("select[data-org-fam-group='" + group + "'][data-org-fam-itm-typ='" + _private.OrgTypCd.FC + "']").append(option);
+
+		
+		// ------------------- 스마트폰용 로직 추가 ----------------------
+		var mobileYn = $(this).data("mobileYn");	// 모바일 여부
+		if(mobileYn == "Y") {
+		    var selectResutClassQuery = ".selectResult";
+
+		    var $fcSelect = $("select[data-org-fam-group='" + group + "'][data-org-fam-itm-typ='" + _private.OrgTypCd.FC + "']");
+		    $fcSelect.siblings(selectResutClassQuery).text(defaultValue);
+
+			if (tlc.MBiz && tlc.MBiz.ComEvnt) {		// 모바일용 select box option 생성
+				tlc.MBiz.ComEvnt.selectBoxReFresh($fcSelect);
+			}
+		}
+		// ------------------------------------------------------
+
+	}
+
+	/**
+	 * 본부리스트를 조회한다.
+	 * @return {object} $.Deferred
+	 */
+	_private.retrieveListDv = function(){
+		var saleChnlCd = $(this).find('option:selected').data('saleChnlCd');
+		if (saleChnlCd == '99') {	// 본사 선택 시 안무것도 안함.
+			return;
+		}
+
+		var deferred = $.Deferred();
+		var group = $(this).data("orgFamGroup");
+		var $parent = $("select[data-org-fam-group='" + group + "'][data-org-fam-itm-typ='" + _private.OrgTypCd.CHNL + "']");
+		deferred.promise();
+
+		var userInfo = tlc.Biz.getLoginInfo();
+
+		// BOS/ROMA 권한 보유 여부
+		var isFmBosRosRoma = userInfo.isFMRomaRole == 'Y' || userInfo.isFMBosRole == 'Y';
+		// 조직이 본사소속(99) ROMA권한 신청하여 가지고 있는 사람이 있음 : 이때는 FC1채널을 전부 조회화도록 처리
+		var isFmBosRoma99 = userInfo.isFMRomaRole == 'Y' && userInfo.ognzAsrtCd == '99';
+
+		// 본사채널 조회 권한 체크
+		if(!isFmBosRoma99 && !isFmBosRosRoma && $(this).val() === $(this).attr("data-org-fam-usr-channel")){
+
+			$("select[data-org-fam-group='" + group + "'][data-org-fam-itm-typ='" + _private.OrgTypCd.RO + "'] option").remove();
+			$("select[data-org-fam-group='" + group + "'][data-org-fam-itm-typ='" + _private.OrgTypCd.BO + "'] option").remove();
+			$("select[data-org-fam-group='" + group + "'][data-org-fam-itm-typ='" + _private.OrgTypCd.TO + "'] option").remove();
+			$("select[data-org-fam-group='" + group + "'][data-org-fam-itm-typ='" + _private.OrgTypCd.FC + "'] option").remove();
+
+			var optionRo = "<option value=\"" + $(this).attr("data-org-fam-usr-dv-cd-enc") + "\">" + $(this).attr("data-org-fam-usr-dv-nm") + "</option>";
+			var optionBo = "<option value=\"" + $(this).attr("data-org-fam-usr-bo-cd-enc") + "\">" + $(this).attr("data-org-fam-usr-bo-nm") + "</option>";
+			var optionTo = "<option value=\"" + $(this).attr("data-org-fam-usr-team-cd-enc") + "\">" + $(this).attr("data-org-fam-usr-team-nm") + "</option>";
+			var optionFc = "<option value=\"" + $(this).attr("data-org-fam-usr-fc-no-enc") + "\">" + $(this).attr("data-org-fam-usr-fc-nm") + "</option>";
+
+			$("select[data-org-fam-group='" + group + "'][data-org-fam-itm-typ='" + _private.OrgTypCd.RO + "']").append(optionRo);
+			$("select[data-org-fam-group='" + group + "'][data-org-fam-itm-typ='" + _private.OrgTypCd.BO + "']").append(optionBo);
+			$("select[data-org-fam-group='" + group + "'][data-org-fam-itm-typ='" + _private.OrgTypCd.TO + "']").append(optionTo);
+			$("select[data-org-fam-group='" + group + "'][data-org-fam-itm-typ='" + _private.OrgTypCd.FC + "']").append(optionFc);
+
+			// ------------------- 스마트폰용 로직 추가 ----------------------
+			var mobileYn = $(this).data("mobileYn");	// 모바일 여부
+			if(mobileYn == "Y") {
+			    var selectResutClassQuery = ".selectResult";
+
+			    var $roSelect = $("select[data-org-fam-group='" + group + "'][data-org-fam-itm-typ='" + _private.OrgTypCd.RO + "']");
+			    $roSelect.siblings(selectResutClassQuery).text($(this).attr("data-org-fam-usr-dv-nm"));
+
+			    var $boSelect = $("select[data-org-fam-group='" + group + "'][data-org-fam-itm-typ='" + _private.OrgTypCd.BO + "']");
+			    $boSelect.siblings(selectResutClassQuery).text($(this).attr("data-org-fam-usr-bo-nm"));
+
+			    var $toSelect = $("select[data-org-fam-group='" + group + "'][data-org-fam-itm-typ='" + _private.OrgTypCd.TO + "']");
+			    $toSelect.siblings(selectResutClassQuery).text($(this).attr("data-org-fam-usr-team-nm"));
+
+			    var $fcSelect = $("select[data-org-fam-group='" + group + "'][data-org-fam-itm-typ='" + _private.OrgTypCd.FC + "']");
+			    $fcSelect.siblings(selectResutClassQuery).text($(this).attr("data-org-fam-usr-fc-nm"));
+
+				if (tlc.MBiz && tlc.MBiz.ComEvnt) {		// 모바일용 select box option 생성
+					tlc.MBiz.ComEvnt.selectBoxReFresh($roSelect);
+					tlc.MBiz.ComEvnt.selectBoxReFresh($boSelect);
+					tlc.MBiz.ComEvnt.selectBoxReFresh($toSelect);
+					tlc.MBiz.ComEvnt.selectBoxReFresh($fcSelect);
+				}
+			}
+			// ------------------------------------------------------
+
+			deferred.resolve();
+			return deferred;
+		}
+
+		if($(this).isEmpty()){
+			deferred.resolve();
+			_private.changeChnl.call($parent);
+			return deferred;
+		}
+		if($(this).data("orgFamDefaultCode") == $(this).val()){
+			deferred.resolve();
+			_private.changeChnl.call($parent);
+			return deferred;
+		}
+
+
+		var saleChnlCd = $(this).val();
+		var $target = $("select[data-org-fam-group='" + group + "'][data-org-fam-itm-typ='" + _private.OrgTypCd.RO + "']");
+		var screenId = $("#" + group).data("defaultScrId");
+		var inqrAthrTkn = $("#" + group).data("inqrAthrTkn");
+		var aprdLsstCd = $(this).data("aprdLsstCd");
+		
+		if(!$target.isExt()){
+			deferred.resolve();
+			return deferred;
+		}
+
+
+		var param = {
+			ognzAsrtCd : saleChnlCd,
+			scrnIdEncr : screenId,
+			inqrAthrTkn : inqrAthrTkn,
+			aprdLsstCd: aprdLsstCd
+		};
+
+		var option = {
+			trId : "COCOMSM000M10R",
+			async : false,
+			isLoadingShow : false,
+			jsonData : param,
+			successFunc : function(res){
+				if(!!!res || !!!res.ognzList){
+					deferred.resolve();
+				}else{
+					_private.setOrgItem($target, res.ognzList);
+
+					if (isFmBosRosRoma) {
+						$target.trigger('change');
+					}
+
+					deferred.resolve();
+				}
+
+			}
+		};
+		tlc.Ajax.send(option);
+		return deferred;
+	}
+
+
+	/**
+	 * 지점 (GA대리점) 리스트를 조회한다.
+	 * @return {object} $.Deferred
+	 */
+	_private.retrieveListBo = function(){
+
+		var deferred = $.Deferred();
+		deferred.promise();
+
+		var userInfo = tlc.Biz.getLoginInfo();
+		var isSsoFcBos = userInfo.sfaLogiMdiumCd == 'SSO' && userInfo.isFMBosRole == 'Y';	// BOS여부
+
+		var group = $(this).data("orgFamGroup");
+		var $parent = $("select[data-org-fam-group='" + group + "'][data-org-fam-itm-typ='" + _private.OrgTypCd.RO + "']");
+
+		if($(this).isEmpty()){
+			deferred.resolve();
+			_private.changeDv.call($parent);
+			return deferred;
+		}
+		if($(this).data("orgFamDefaultCode") == $(this).val()){
+			deferred.resolve();
+			_private.changeDv.call($parent);
+			return deferred;
+		}
+
+		var group = $(this).data("orgFamGroup");
+		var instInfoId = $(this).find("option:selected").data("instInfoId");
+		var $target = $("select[data-org-fam-group='" + group + "'][data-org-fam-itm-typ='" + _private.OrgTypCd.BO + "']");
+		var screenId = $("#" + group).data("defaultScrId");
+		var inqrAthrTkn = $("#" + group).data("inqrAthrTkn");
+		var aprdLsstCd = $(this).data("aprdLsstCd");
+		
+		
+		if(!$target.isExt()){
+			deferred.resolve();
+			return deferred;
+		}
+
+		var chnlOgnzAsrtCdEncr = $("select[data-org-fam-group='" + group + "'][data-org-fam-itm-typ='" + _private.OrgTypCd.CHNL + "']").val();
+		var param = {
+			ognzNoEncr : instInfoId,
+			ognzAsrtCdEncr : chnlOgnzAsrtCdEncr,
+			inqrAthrTkn : inqrAthrTkn,
+			scrnIdEncr : screenId,
+			aprdLsstCd : aprdLsstCd			
+		};
+
+		var option = {
+			trId : "COCOMSM000M11R",
+			async : false,
+			isLoadingShow : false,
+			jsonData : param,
+			successFunc : function(res){
+				if(!!!res || !!!res.ognzList){
+					deferred.resolve();
+				}else{
+					_private.setOrgItem($target, res.ognzList);
+
+					if (isSsoFcBos) {
+						$target.trigger('change');
+					}
+
+					deferred.resolve();
+
+				}
+
+			}
+		};
+		tlc.Ajax.send(option);
+		return deferred;
+	}
+	
+	/**
+	 * 실리스트를 조회한다.
+	 * @return {object} $.Deferred
+	 */
+	_private.retrieveListRm = function(){
+
+		var deferred = $.Deferred();
+		deferred.promise();
+
+		var group = $(this).data("orgFamGroup");
+		var $chnl = $("select[data-org-fam-group='" + group + "'][data-org-fam-itm-typ='" + _private.OrgTypCd.CHNL + "']");
+		var $bo = $("select[data-org-fam-group='" + group + "'][data-org-fam-itm-typ='" + _private.OrgTypCd.BO + "']");
+		var $rm = $("select[data-org-fam-group='" + group + "'][data-org-fam-itm-typ='" + _private.OrgTypCd.RM + "']");
+		
+		// 모바일이고 옵션갯수가 1개일때
+		if(tlc.Utils.isSmartPhone() && $rm.find("option").length == 1) {
+			deferred.resolve();
+			return deferred;
+		}
+
+		if($(this).isEmpty()){
+			deferred.resolve();
+			_private.changeBo.call($bo);
+			return deferred;
+		}
+		if($(this).data("orgFamDefaultCode") == $(this).val()){
+			deferred.resolve();
+			_private.changeBo.call($bo);
+			return deferred;
+		}
+		
+		var saleChnlCd = $chnl.find("option:selected").data("saleChnlCd");
+		var ognzAsrtDtptCd = $bo.find("option:selected").data("ognzAsrtDtptCd");
+		
+		// 하이브리드면서 VM이 아닌경우 조회 안함.
+		if(!(saleChnlCd == tlc.Constants.get("OgnzAsrtCd.HBRD") && ognzAsrtDtptCd == tlc.Constants.get("OgnzAsrtDtptCd.VM"))) {
+			deferred.resolve();
+			_private.hideRmOrg.call($rm);
+			return deferred;
+		} else {
+			_private.showRmOrg.call($bo);
+		}
+		
+		var instInfoId = $(this).find("option:selected").data("instInfoId");
+		var $target = $("select[data-org-fam-group='" + group + "'][data-org-fam-itm-typ='" + _private.OrgTypCd.RM + "']");
+		var screenId = $("#" + group).data("defaultScrId");
+		var inqrAthrTkn = $("#" + group).data("inqrAthrTkn");
+		var aprdLsstCd = $(this).data("aprdLsstCd");
+		var clsnOrgYn = $(this).data("clsnOrgYn");
+		var rmBrofInfoNIclYn = $(this).data("rmBrofInfoNIclYn");
+		if(!$target.isExt()){
+			deferred.resolve();
+			return deferred;
+		}
+
+		var chnlOgnzAsrtCdEncr = $("select[data-org-fam-group='" + group + "'][data-org-fam-itm-typ='" + _private.OrgTypCd.CHNL + "']").val();
+		var param = {
+			ognzNoEncr : instInfoId,
+			ognzAsrtCdEncr : chnlOgnzAsrtCdEncr,
+			inqrAthrTkn : inqrAthrTkn,
+			scrnIdEncr : screenId,
+			aprdLsstCd : aprdLsstCd,
+			rmBrofInfoNIclYn : rmBrofInfoNIclYn
+		};
+
+		if(tlc.Biz.getLoginInfo().isRO =="Y" && clsnOrgYn == "Y"){
+			param.aprdLsstCd = "ZZ"
+		}
+
+
+		var option = {
+			trId : "COCOMSM000M14R",
+			async : false,
+			isLoadingShow : false,
+			jsonData : param,
+			successFunc : function(res){
+				if(!!!res || !!!res.ognzList){
+					deferred.resolve();
+				}else{
+					_private.setOrgItem($target, res.ognzList);
+					deferred.resolve();
+					
+				}
+
+			}
+		};
+		tlc.Ajax.send(option);
+		return deferred;
+	}	
+	
+
+	/**
+	 * 팀리스트를 조회한다.
+	 * @return {object} $.Deferred
+	 */
+	_private.retrieveListTeam = function(){
+		var deferred = $.Deferred();
+		deferred.promise();
+
+		var group = $(this).data("orgFamGroup");
+		var $chnl = $("select[data-org-fam-group='" + group + "'][data-org-fam-itm-typ='" + _private.OrgTypCd.CHNL + "']");
+		var $parent = $("select[data-org-fam-group='" + group + "'][data-org-fam-itm-typ='" + _private.OrgTypCd.BO + "']");
+		var $rm = $("select[data-org-fam-group='" + group + "'][data-org-fam-itm-typ='" + _private.OrgTypCd.RM + "']");
+		
+		// 모바일이고 옵션갯수가 1개일때
+		// 실이 활성화 되어 있을경우 지점(BO)로 체크하면 안되기 떄문에 예외처리
+		if(tlc.Utils.isSmartPhone() && $parent.find("option").length == 1 && $rm.hasClass("none")) {
+			deferred.resolve();
+			return deferred;
+		}
+
+		if($(this).isEmpty()){
+			deferred.resolve();
+			
+			if(!$rm.hasClass("none")) {
+				_private.changeRm.call($rm);
+			} else {
+				_private.changeBo.call($parent);
+			} 
+			
+			return deferred;
+		}
+		if($(this).data("orgFamDefaultCode") == $(this).val()){
+			deferred.resolve();
+			_private.changeBo.call($parent);
+			return deferred;
+		}
+		
+		var saleChnlCd = $chnl.find("option:selected").data("saleChnlCd");
+		var ognzAsrtDtptCd = $parent.find("option:selected").data("ognzAsrtDtptCd");
+		
+		// 하이브리드면서 VM인 경우 실영역 세팅될때 조회
+		if(saleChnlCd == tlc.Constants.get("OgnzAsrtCd.HBRD") && ognzAsrtDtptCd == tlc.Constants.get("OgnzAsrtDtptCd.VM")) {
+			
+			if($rm.isEmpty() || $rm.data("orgFamDefaultCode") == $rm.val()) {
+				deferred.resolve();
+				return deferred;
+			}
+		}
+		
+		var instInfoId = $(this).find("option:selected").data("instInfoId");
+		var $target = $("select[data-org-fam-group='" + group + "'][data-org-fam-itm-typ='" + _private.OrgTypCd.TO + "']");
+		var screenId = $("#" + group).data("defaultScrId");
+		var inqrAthrTkn = $("#" + group).data("inqrAthrTkn");
+		var aprdLsstCd = $(this).data("aprdLsstCd");
+		var clsnOrgYn = $(this).data("clsnOrgYn");
+		if(!$target.isExt()){
+			deferred.resolve();
+			return deferred;
+		}
+
+		var chnlOgnzAsrtCdEncr = $("select[data-org-fam-group='" + group + "'][data-org-fam-itm-typ='" + _private.OrgTypCd.CHNL + "']").val();
+		var param = {
+			ognzNoEncr : instInfoId,
+			ognzAsrtCdEncr : chnlOgnzAsrtCdEncr,
+			inqrAthrTkn : inqrAthrTkn,
+			scrnIdEncr : screenId,
+			aprdLsstCd : aprdLsstCd
+		};
+
+		if(tlc.Biz.getLoginInfo().isRO =="Y" && clsnOrgYn == "Y"){
+			param.aprdLsstCd = "ZZ"
+		}
+
+
+		var option = {
+			trId : "COCOMSM000M12R",
+			async : false,
+			isLoadingShow : false,
+			jsonData : param,
+			successFunc : function(res){
+				if(!!!res || !!!res.ognzList){
+					deferred.resolve();
+				}else{
+					_private.setOrgItem($target, res.ognzList);
+					deferred.resolve();
+					
+				}
+
+			}
+		};
+		tlc.Ajax.send(option);
+		return deferred;
+	}
+
+	/**
+	 * 팀원 리스트를 조회한다.
+	 * @return {object} $.Deferred
+	 */
+	_private.retrieveListTeamPpl = function(){
+		var deferred = $.Deferred();
+		deferred.promise();
+
+		var group = $(this).data("orgFamGroup");
+		var $parent = $("select[data-org-fam-group='" + group + "'][data-org-fam-itm-typ='" + _private.OrgTypCd.TO + "']");
+		
+		// 모바일이고 옵션갯수가 1개일때
+		if(tlc.Utils.isSmartPhone() && $parent.find("option").length == 1) {
+			deferred.resolve();
+			return deferred;
+		}
+
+		if($(this).isEmpty()){
+			deferred.resolve();
+			_private.changeTeam.call($parent);
+			return deferred;
+		}
+		if($(this).data("orgFamDefaultCode") == $(this).val()){
+			deferred.resolve();
+			_private.changeTeam.call($parent);
+			return deferred;
+		}
+
+		var saleChnlCdEnc = $("select[data-org-fam-group='" + group + "'][data-org-fam-itm-typ='" + _private.OrgTypCd.CHNL + "']").val();
+		var instInfoId = $(this).find("option:selected").data("instInfoId");
+		var salsTeamCd = $(this).val();
+		var $target = $("select[data-org-fam-group='" + group + "'][data-org-fam-itm-typ='" + _private.OrgTypCd.FC + "']");
+		var screenId = $("#" + group).data("defaultScrId");
+		var inqrAthrTkn = $("#" + group).data("inqrAthrTkn");
+		var dsmlIcluMmCnt = $("#" + group).data("dsmlIcluMmCnt");
+		var aprdLsstCd = $(this).data("aprdLsstCd");
+		var inqrAthrOgnz = $(this).data("inqrAthrOgnz");
+
+		if(!$target.isExt()){
+			deferred.resolve();
+			return deferred;
+		}
+
+
+		var param = {
+				scrnIdEncr : screenId,
+				inqrAthrTkn : inqrAthrTkn,
+				aprdLsstCd : aprdLsstCd
+		};
+		if(!tlc.Utils.isEmpty(instInfoId)){
+			param.ognzNoEncr = instInfoId;
+		}
+		if(!tlc.Utils.isEmpty(salsTeamCd)){
+			param.teamNoEncr = salsTeamCd;
+		}
+		if(!tlc.Utils.isEmpty(saleChnlCdEnc)){
+			param.ognzAsrtCdEncr = saleChnlCdEnc;
+		}
+		if(!tlc.Utils.isEmpty(dsmlIcluMmCnt)){
+			param.dsappIclMmAn = Number(dsmlIcluMmCnt);
+		}
+		
+		// 직접조회조직이 항목이 있을경우에는 전달 파라메터 설정
+		if(!!inqrAthrOgnz) {
+			param.inqrAthrOgnz = inqrAthrOgnz;
+		}
+		
+		var option = {
+			trId : "COCOMSM000M13R",
+			async : false,
+			isLoadingShow : false,
+			jsonData : param,
+			successFunc : function(res){
+				_private.setFCItem($target, res);
+				deferred.resolve();
+			}
+		};
+		tlc.Ajax.send(option);
+		return deferred;
+	}
+	
+	/**
+	 * 실조직을 활성화한다.
+	 * @return
+	 */
+	_private.showRmOrg = function() {
+		var group = $(this).data("orgFamGroup");
+		var $orgFam = $("select[data-org-fam-group='" + group + "']");
+		
+		var $chnl = $orgFam.filter("[data-org-fam-itm-typ='" + _private.OrgTypCd.CHNL + "']");
+		var $bo = $orgFam.filter("[data-org-fam-itm-typ='" + _private.OrgTypCd.BO + "']");
+		var $to = $orgFam.filter("[data-org-fam-itm-typ='" + _private.OrgTypCd.TO + "']");
+		var $rm = $orgFam.filter("[data-org-fam-itm-typ='" + _private.OrgTypCd.RM + "']");
+		var $fc = $orgFam.filter("[data-org-fam-itm-typ='" + _private.OrgTypCd.FC + "']");
+		
+		if(!$rm.isExt()){
+			return;
+		}
+		
+		var saleChnlCd = $chnl.find("option:selected").data("saleChnlCd");
+		var ognzAsrtDtptCd = $bo.find("option:selected").data("ognzAsrtDtptCd");
+		var dtptSrchBttnYn = $rm.data("dtptSrchBttnYn");
+		
+		// 하이브리드면서 VM인 경우 실영역 추가
+		if(!(saleChnlCd == tlc.Constants.get("OgnzAsrtCd.HBRD") && ognzAsrtDtptCd == tlc.Constants.get("OgnzAsrtDtptCd.VM"))) {
+			_private.hideRmOrg($rm);
+			return;
+		}
+		
+		// 상세검색버튼여부에 따른 영역 제어
+		if("Y" == dtptSrchBttnYn) {
+			$orgFam.css("margin-right", "4px");
+			$to.css("width", "190px");
+			$rm.css("width", "120px");
+			$fc.css("width", "215px");
+		}
+		
+		if($rm.isExt()) {
+			$rm.removeClass("none");
+		}
+	}
+	
+	/**
+	 * 실조직을 비활성화 처리한다.
+	 * @return
+	 */
+	_private.hideRmOrg = function() {
+		var group = $(this).data("orgFamGroup");
+		var $orgFam = $("select[data-org-fam-group='" + group + "']");
+		
+		var $to = $orgFam.filter("[data-org-fam-itm-typ='" + _private.OrgTypCd.TO + "']");
+		var $rm = $orgFam.filter("[data-org-fam-itm-typ='" + _private.OrgTypCd.RM + "']");
+		var $fc = $orgFam.filter("[data-org-fam-itm-typ='" + _private.OrgTypCd.FC + "']");
+		
+		if(!$rm.isExt()){
+			return;
+		}
+		
+		var dtptSrchBttnYn = $rm.data("dtptSrchBttnYn");
+		// 상세검색버튼여부에 따른 영역 제어
+		if("Y" == dtptSrchBttnYn) {
+			$orgFam.css("margin-right", "");
+			$to.css("width", "208px");
+			$rm.css("width", "145px");
+			$fc.css("width", "228px");
+		}
+
+		$rm.val($rm.data().defaultCode);
+		$rm.addClass("none");
+	}
+	
+	_private.setBrmaPrafTrrt = function($fc) {
+		// 지점장 강제 설정
+		if(tlc.Biz.isHyAceBmRole() || tlc.Biz.isHyVmBmRole()) {
+			var res = {"fcList" : [{
+						"prafNm": tlc.Biz.getLoginInfo().fcPrafNm
+						, "prafNo": tlc.Biz.getLoginInfo().fcPrafNo
+						, "prafNoEncr":tlc.Biz.getLoginInfo().fcPrafNoEncr
+						}]}
+			
+			_private.setFCItem($fc, res);
+		}						
+	}
+
+
+// ==================================================================================================================
+
+
+
+
+
+
+	/**
+	 * FC번호 또는 기관정보 아이디에 대한 정보로 조직계보를 구성한다.
+	 * @param {object} 조직계보 구성을 위한 파라미터
+	 * @param {function} callbackFunc 콜백함수
+	 */
+	_private.set = function(orgCfgInfo, callbackFunc, innerCallback){
+		// 완료
+
+		/**
+		 *
+		 *			var orgCfgInfo = {
+		 *					roOgnzNoEncr : "",
+		 *					boOgnzNoEncr : "",
+		 *					toOgnzNoEncr : "",
+		 *					loOgnzNoEncr : "",
+		 *					ognzAsrtCdEncr : "",
+		 *					fcPrafNoEncr : "",
+		 *					orgFamGroupId : param.orgFamGroupId
+		 *			};
+		 *
+		 */
+
+		$orgFam = $("select[data-org-fam-group='" + orgCfgInfo.orgFamGroupId + "']");
+
+		var $chnl = $orgFam.filter("[data-org-fam-itm-typ='" + _private.OrgTypCd.CHNL + "']");
+		var $ro = $orgFam.filter("[data-org-fam-itm-typ='" + _private.OrgTypCd.RO + "']");
+		var $bo = $orgFam.filter("[data-org-fam-itm-typ='" + _private.OrgTypCd.BO + "']");
+		var $rm = $orgFam.filter("[data-org-fam-itm-typ='" + _private.OrgTypCd.RM + "']");
+		var $to = $orgFam.filter("[data-org-fam-itm-typ='" + _private.OrgTypCd.TO + "']");
+		var $fc = $orgFam.filter("[data-org-fam-itm-typ='" + _private.OrgTypCd.FC + "']");
+
+		var chnlDeferred = null;
+		var roDeferred = null;
+		var boDeferred = null;
+		var rmDeferred = null;
+		var toDeferred = null;
+		var fcDeferred = null;
+		var setChn = function(){
+			var chnDeferred = $.Deferred();
+			chnDeferred.promise();
+			if($chnl.isExt()){
+				if($chnl.val() != orgCfgInfo.ognzAsrtCdEncr){
+					$chnl.val(orgCfgInfo.ognzAsrtCdEncr);
+					
+					// 모바일일때
+					if(tlc.Utils.isSmartPhone()) {
+					    tlc.MBiz.ComEvnt.selectBoxReFresh($chnl);
+					}
+					
+					_private.changeChnl.call($chnl);
+				}
+			}
+			chnDeferred.resolve();
+		}//:
+
+		var setRo = function(){
+			roDeferred = $.Deferred();
+			roDeferred.promise();
+			if($ro.isExt()){
+				$ro.find("[data-inst-info-id='"+orgCfgInfo.roOgnzNoEncr+"']").prop("selected", true);
+				
+				// 모바일
+				if(tlc.Utils.isSmartPhone()) {
+				    tlc.MBiz.ComEvnt.selectBoxReFresh($ro);
+				}
+				
+				if($ro.val() != orgCfgInfo.roOgnzNoEncr){
+					$.when(_private.retrieveListDv.call($chnl)).then(function(){
+						$ro.find("[data-inst-info-id='"+orgCfgInfo.roOgnzNoEncr+"']").prop("selected", true);
+						
+						// 모바일
+						if(tlc.Utils.isSmartPhone()) {
+						    tlc.MBiz.ComEvnt.selectBoxReFresh($ro);
+						}
+						
+						_private.changeDv.call($ro);
+						roDeferred.resolve();
+					});
+				}else{
+
+					roDeferred.resolve();
+				}
+			}else{
+				roDeferred.resolve();
+			}
+		}//:
+
+		var setBo = function(){
+			boDeferred = $.Deferred();
+			boDeferred.promise();
+			if($bo.isExt()){
+				$bo.find("[data-inst-info-id='"+orgCfgInfo.boOgnzNoEncr+"']").prop("selected", true);
+				
+				// 모바일
+				if(tlc.Utils.isSmartPhone()) {
+				    tlc.MBiz.ComEvnt.selectBoxReFresh($bo);
+				}
+				
+				if($bo.val() != orgCfgInfo.boOgnzNoEncr){
+
+					$.when(_private.retrieveListBo.call($ro)).then(function(){
+						$bo.find("[data-inst-info-id='"+orgCfgInfo.boOgnzNoEncr+"']").prop("selected", true);
+						
+						// 모바일
+						if(tlc.Utils.isSmartPhone()) {
+						    tlc.MBiz.ComEvnt.selectBoxReFresh($bo);
+						}
+						
+						_private.changeBo.call($bo);
+						boDeferred.resolve();
+					});
+
+				}else{
+					boDeferred.resolve();
+				}
+			}else{
+				boDeferred.resolve();
+			}
+		}//:
+		
+		// [프로젝트T1] 하이브리드 실정보 추가
+		var setRm = function(){
+			rmDeferred = $.Deferred();
+			rmDeferred.promise();
+			if($rm.isExt()){
+				
+				var saleChnlCd = $chnl.find("option:selected").data("saleChnlCd");
+				var ognzAsrtDtptCd = $bo.find("option:selected").data("ognzAsrtDtptCd");
+				var isHbrd = saleChnlCd == tlc.Constants.get("OgnzAsrtCd.HBRD");
+				var isHbrdVm = isHbrd && ognzAsrtDtptCd == tlc.Constants.get("OgnzAsrtDtptCd.VM");
+				
+				// 하이브리드면서 VM일때 실이 없고 지점소속일때
+				if(isHbrdVm && !!!orgCfgInfo.rmOgnzNoEncr) {
+					orgCfgInfo.rmOgnzNoEncr = orgCfgInfo.boOgnzNoEncr;
+				}
+				
+				$rm.find("[data-inst-info-id='"+orgCfgInfo.rmOgnzNoEncr+"']").prop("selected", true);
+				
+				// 하이브리드면서 VM인경우 영역 활성화.
+				if(!isHbrdVm) {
+					_private.hideRmOrg.call($rm);
+					rmDeferred.resolve();
+				} else {
+					_private.showRmOrg.call($bo);
+				}
+				
+				// 모바일
+				if(tlc.Utils.isSmartPhone()) {
+				    tlc.MBiz.ComEvnt.selectBoxReFresh($rm);
+				}
+				
+				if($rm.val() != orgCfgInfo.rmOgnzNoEncr){
+					$rm.find("[data-inst-info-id='"+orgCfgInfo.rmOgnzNoEncr+"']").prop("selected", true);
+					
+					// 모바일
+					if(tlc.Utils.isSmartPhone()) {
+					    tlc.MBiz.ComEvnt.selectBoxReFresh($rm);
+					}
+
+					if($rm.find("option:selected").data("instInfoId") == orgCfgInfo.rmOgnzNoEncr){
+						rmDeferred.resolve();
+						return;
+					}
+					
+					$.when(_private.retrieveListRm.call($bo)).then(function(){
+						$rm.find("[data-inst-info-id='"+orgCfgInfo.rmOgnzNoEncr+"']").prop("selected", true);
+						
+						// 모바일
+						if(tlc.Utils.isSmartPhone()) {
+						    tlc.MBiz.ComEvnt.selectBoxReFresh($rm);
+						}
+						
+						rmDeferred.resolve();
+					});
+				}else{
+					rmDeferred.resolve();
+				}
+			}else{
+				rmDeferred.resolve();
+			}
+		}//:		
+
+		var setTo = function(){
+			toDeferred = $.Deferred();
+			toDeferred.promise();
+			if($to.isExt()){
+				$to.find("[data-inst-info-id='"+orgCfgInfo.toOgnzNoEncr+"']").prop("selected", true);
+				
+				// 모바일
+				if(tlc.Utils.isSmartPhone()) {
+				    tlc.MBiz.ComEvnt.selectBoxReFresh($to);
+				}
+				
+				if($to.val() != orgCfgInfo.toOgnzNoEncr){
+					$to.find("[data-inst-info-id='"+orgCfgInfo.toOgnzNoEncr+"']").prop("selected", true);
+					
+					// 모바일
+					if(tlc.Utils.isSmartPhone()) {
+					    tlc.MBiz.ComEvnt.selectBoxReFresh($to);
+					}
+
+					if($to.find("option:selected").data("instInfoId") == orgCfgInfo.toOgnzNoEncr){
+						toDeferred.resolve();
+						return;
+					}
+					
+					// 하이브리드면서 VM인경우 영역 실정보 전달
+					var saleChnlCd = $chnl.find("option:selected").data("saleChnlCd");
+					var ognzAsrtDtptCd = $bo.find("option:selected").data("ognzAsrtDtptCd");
+
+					var $dnmcOrgFamItmTypTag = $bo;
+					if(saleChnlCd == tlc.Constants.get("OgnzAsrtCd.HBRD") && ognzAsrtDtptCd == tlc.Constants.get("OgnzAsrtDtptCd.VM")) {
+						$dnmcOrgFamItmTypTag = $rm;
+					}
+
+					$.when(_private.retrieveListTeam.call($dnmcOrgFamItmTypTag)).then(function(){
+						$to.find("[data-inst-info-id='"+orgCfgInfo.toOgnzNoEncr+"']").prop("selected", true);
+						
+						// 모바일
+						if(tlc.Utils.isSmartPhone()) {
+						    tlc.MBiz.ComEvnt.selectBoxReFresh($to);
+						}
+						
+						toDeferred.resolve();
+					});
+				}else{
+					toDeferred.resolve();
+				}
+			}else{
+				toDeferred.resolve();
+			}
+		}//:
+
+		var setFc = function(){
+			fcDeferred = $.Deferred();
+			fcDeferred.promise();
+			if($fc.isExt()){
+				
+				// 지점장설계사영역설정
+				_private.setBrmaPrafTrrt($fc);
+
+				$fc.val(orgCfgInfo.fcPrafNoEncr);
+				
+				// 모바일일때
+				if(tlc.Utils.isSmartPhone()) {
+				    tlc.MBiz.ComEvnt.selectBoxReFresh($fc);
+				}
+				
+				if(tlc.Utils.isEmpty(orgCfgInfo.fcPrafNoEncr) || $fc.val() != orgCfgInfo.fcPrafNoEncr){
+					$.when(_private.retrieveListTeamPpl.call($to)).then(function(){
+						
+						if(orgCfgInfo.fcPrafNoEncr != ""){
+							$fc.val(orgCfgInfo.fcPrafNoEncr);
+								
+							// 모바일일때
+							if(tlc.Utils.isSmartPhone()) {
+							    tlc.MBiz.ComEvnt.selectBoxReFresh($fc);
+							}
+							
+							if($fc.val() == null){
+								$fc.find("option").eq(0).prop("selected", true);
+								
+								if(tlc.Utils.isSmartPhone()) {
+								    tlc.MBiz.ComEvnt.selectBoxReFresh($fc);
+								}
+							}
+						}
+						fcDeferred.resolve();
+					});
+				}else{
+					fcDeferred.resolve();
+				}
+			}else{
+				fcDeferred.resolve();
+			}
+		}
+
+
+		setChn();
+		$.when(chnlDeferred).then(function(){
+
+			setRo();
+			$.when(roDeferred).then(function(){
+				setBo();
+				$.when(boDeferred).then(function(){
+					setRm();
+					$.when(rmDeferred).then(function(){
+						setTo();
+						$.when(toDeferred).then(function(){
+							setFc();
+							$.when(fcDeferred).then(function(){
+								
+								if(!!orgCfgInfo.isSetChangeEvent) {
+									_private.changeEventHandler(orgCfgInfo.orgFamGroupId);
+								}
+								
+								if (innerCallback != null) {
+									innerCallback();
+								} else {
+									if(!!callbackFunc){
+										callbackFunc();
+									}
+								}
+							});
+						});
+					});
+				});
+			});
+		});
+	}
+
+	/**
+	 * 조직계보 Component 를 Disabled 처리한다.
+	 */
+	_public.setDisabled = function(orgFamGroupId){
+		$orgFam = $("select[data-org-fam-group='" + orgFamGroupId + "']");
+		$orgFam.disabled(true);
+	}
+	_public.setEnabled = function(orgFamGroupId){
+		$orgFam = $("select[data-org-fam-group='" + orgFamGroupId + "']");
+		$orgFam.disabled(false);
+	}
+
+	/**
+	 * 조직계보 index값을 줘 option을 선택처리한다.
+	 */
+	_public.selectOptionViaIndex = function(orgFamGroupId, selboxIdx, valueIdx) {
+		var $selorgFam = $("select[data-org-fam-group='" + orgFamGroupId + "']").eq(selboxIdx);
+		var selOptVal = $selorgFam.find('option').eq(valueIdx).val();
+
+		$selorgFam.val(selOptVal).trigger('change');
+	}
+
+	/**
+	 * 조직계보 특정속성값을 줘 option을 선택처리한다.
+	 */
+	_public.selectOptionViaAttr = function(orgFamGroupId, objSelboxAttr, objSelOptAttr) {
+		var objSelboxSelector = ['select'];
+		var objSelboxKeys = Object.keys(objSelboxAttr);
+		for (var sbi = 0; sbi < objSelboxKeys.length; sbi++) {
+			var objSelboxKey = objSelboxKeys[sbi];
+			objSelboxSelector.push('[' + objSelboxKey + '="' + objSelboxAttr[objSelboxKey] + '"]');
+		}
+
+		var $selbox = $(objSelboxSelector.join(''));
+
+		var objOptionSelector = ['option'];
+		var objOptionKeys = Object.keys(objSelOptAttr);
+		for (var opi = 0; opi < objOptionKeys.length; opi++) {
+			var objSOptionKey = objOptionKeys[opi];
+			objOptionSelector.push('[' + objSOptionKey + '="' + objSelOptAttr[objSOptionKey] + '"]');
+		}
+
+		var selOptVal = $selbox.find(objOptionSelector.join('')).val();
+
+		$selbox.val(selOptVal).trigger('change');
+	}
+
+
+
+	/**
+	 * 조직계보 Component 객체를 초기화 한다.
+	 * @memberOf tlc.Org
+	 */
+	_public.init = function(orgFamGroupId){
+		_public.initEvent(orgFamGroupId);
+	}
+
+	/**
+	 * FC번호 또는 기관정보 아이디에 대한 정보로 조직계보를 구성한다.
+	 * @memberOf tlc.Org
+	 * @param
+	 * @param {object} {fcPrafNo : "FC인사번호", fcPrafNoEncr : "FC인사번호암호화", ognzNo : "조직번호",ognzNoEncr : "조직번호암호화", ognzAsrtCd : "조직분류코드",  orgFamGroupId : "조직계보 그룹ID" }
+	 *             // ASIS :: {object} {fcNo : "FC번호",fcNoEnc : "FC번호암호화", instInfoId : 조직기관정보ID ,salsOrgCd : "영업조직코드",salsOrgCdEnc : "영업조직코드암호화", saleChnlCd : "판매채널코드",  orgFamGroupId : "조직계보 그룹ID" }
+	 * @param {function} callbackFunc
+	 */
+	_public.set = function(param, callbackFunc){
+		tlc.Debug.log("set 들어옴..");
+		
+		/**
+		 * FC번호 또는 조직기관정보ID 또는 영업조직코드,판매채널코드 조합
+		 */
+		var inqrAthrTkn = $("#" + param.orgFamGroupId).data("inqrAthrTkn");
+		param.inqrAthrTkn = inqrAthrTkn;
+
+		var option = {
+				trId : "COCOMSM000M16R",
+				isLoadingShow : false,
+				jsonData : param,
+				successFunc : function(res){
+					var orgCfgInfo = {
+							roOgnzNoEncr : "",
+							boOgnzNoEncr : "",
+							toOgnzNoEncr : "",
+							loOgnzNoEncr : "",
+							ognzAsrtCdEncr : "",
+							fcPrafNoEncr : "",
+							orgFamGroupId : param.orgFamGroupId,
+							isSetChangeEvent : param.isSetChangeEvent
+					};
+					
+					// [프로젝트T1] 하이브리드로 인한 예외처리
+					// 관리자에서 검색시 조직 판단 불가로 인한 처리
+					var isHyYn = false;
+					if(res.ognzList.length > 0) {
+						if(res.ognzList[res.ognzList.length -1].ognzAsrtCd == tlc.Constants.get("OgnzAsrtCd.HBRD")) {
+							isHyYn = true;
+						}
+					}
+
+					orgCfgInfo.fcPrafNoEncr = res.fcPrafNoEncr;
+					for(var i=0,cnt=res.ognzList.length; i<cnt; i++){
+						var compareChnlOgnzLeveCd = null;
+						var compareToOgnzLeveCd = null;
+						var compareBoOgnzLeveCd = null;
+						var compareRmOgnzLeveCd = null;
+						var compareRoOgnzLeveCd = null;
+
+						compareChnlOgnzLeveCd = _private.OgnzLeveCd.HDOF;
+						compareToOgnzLeveCd = _private.OgnzLeveCd.TEAM;
+						compareBoOgnzLeveCd = _private.OgnzLeveCd.BROF;
+						compareRmOgnzLeveCd = _private.OgnzLeveCd.RM;
+						compareRoOgnzLeveCd = _private.OgnzLeveCd.DV;
+						
+						// [프로젝트T1] 하이브리드로 인한 예외처리
+						if(isHyYn) {
+							compareRoOgnzLeveCd = _private.OgnzLeveCd.HDOF;
+						}
+
+						if(res.ognzList[i].ognzLeveCd == compareRoOgnzLeveCd){
+							orgCfgInfo.roOgnzNoEncr = res.ognzList[i].ognzNoEncr;
+							orgCfgInfo.ognzAsrtCdEncr = res.ognzList[i].ognzAsrtCdEncr;
+						}
+						if(res.ognzList[i].ognzLeveCd == compareBoOgnzLeveCd){
+							orgCfgInfo.boOgnzNoEncr = res.ognzList[i].ognzNoEncr;
+							orgCfgInfo.ognzAsrtCdEncr = res.ognzList[i].ognzAsrtCdEncr;
+						}
+						if(res.ognzList[i].ognzLeveCd == compareRmOgnzLeveCd){
+							orgCfgInfo.rmOgnzNoEncr = res.ognzList[i].ognzNoEncr;
+							orgCfgInfo.ognzAsrtCdEncr = res.ognzList[i].ognzAsrtCdEncr;
+						}
+						if(res.ognzList[i].ognzLeveCd == compareToOgnzLeveCd){
+							orgCfgInfo.toOgnzNoEncr = res.ognzList[i].ognzNoEncr;
+							orgCfgInfo.ognzAsrtCdEncr = res.ognzList[i].ognzAsrtCdEncr;
+						}
+						
+						if(res.ognzList[i].ognzLeveCd == compareChnlOgnzLeveCd){
+							orgCfgInfo.ognzAsrtCdEncr = res.ognzList[i].ognzAsrtCdEncr;
+						}
+					}
+					
+					// 채널유효성 체크
+					var validateChnn = false;
+					var $orgFamChnl = $("select[data-org-fam-group='" + param.orgFamGroupId + "'][data-org-fam-itm-typ='" + _private.OrgTypCd.CHNL + "']");
+					if($orgFamChnl.find("option[value='"+orgCfgInfo.ognzAsrtCdEncr+"']").isExt()){
+						if($orgFamChnl.find("option[value='"+orgCfgInfo.ognzAsrtCdEncr+"']").data("saleChnlCd") == tlc.Constants.get("OgnzAsrtCd.LFC")
+						|| $orgFamChnl.find("option[value='"+orgCfgInfo.ognzAsrtCdEncr+"']").data("saleChnlCd") == tlc.Constants.get("OgnzAsrtCd.TFC")
+						|| $orgFamChnl.find("option[value='"+orgCfgInfo.ognzAsrtCdEncr+"']").data("saleChnlCd") == tlc.Constants.get("OgnzAsrtCd.SOHO")
+						|| $orgFamChnl.find("option[value='"+orgCfgInfo.ognzAsrtCdEncr+"']").data("saleChnlCd") == tlc.Constants.get("OgnzAsrtCd.HBRD")
+						){
+							validateChnn = true;
+						}
+					}
+					if(validateChnn){
+						// LFC/TFC/SOHO/하이브리드 인 경우만 설정
+						_private.set(orgCfgInfo, callbackFunc, null);
+					}else{
+						// 아닌 경우 본인것으로 설정
+						$orgFamChnl.val($orgFamChnl.data("orgFamUsrChannel")).trigger("change");
+					}
+					
+				}//:
+		};
+		tlc.Ajax.send(option);
+	}
+
+	/**
+	 * 조직계보 각 항목 change 이벤트를 수동으로 처리한다.
+	 * @memberOf tlc.Org
+	 */
+	_public.initLwrOrg = function(orgFamGroupId, orgTypCd){
+		var $orgFam;
+		if(tlc.Utils.isEmpty(orgFamGroupId)){
+			$orgFam = $("select[data-org-fam-group]");
+		}else{
+			$orgFam = $("select[data-org-fam-group='" + orgFamGroupId + "']");
+		}
+
+
+		// 본부변경 이벤트
+		if(_private.OrgTypCd.RO == orgTypCd){
+			$orgFam.filter("[data-org-fam-itm-typ='" + _private.OrgTypCd.RO + "']").find("option").eq(0).prop("selected", true);
+			_private.changeDv.call($orgFam.filter("[data-org-fam-itm-typ='" + _private.OrgTypCd.RO + "']"));
+		}
+
+		// 지점변경 이벤트
+		if(_private.OrgTypCd.BO == orgTypCd){
+
+			$orgFam.filter("[data-org-fam-itm-typ='" + _private.OrgTypCd.BO + "']").find("option").eq(0).prop("selected", true);
+			_private.changeBo.call($orgFam.filter("[data-org-fam-itm-typ='" + _private.OrgTypCd.BO + "']"));
+		}
+
+		// 팀변경 이벤트
+		if(_private.OrgTypCd.TO == orgTypCd){
+			$orgFam.filter("[data-org-fam-itm-typ='" + _private.OrgTypCd.TO + "']").find("option").eq(0).prop("selected", true);
+			_private.changeTeam.call($orgFam.filter("[data-org-fam-itm-typ='" + _private.OrgTypCd.TO + "']"));
+		}
+
+		if(_private.OrgTypCd.FC == orgTypCd){
+			$orgFam.filter("[data-org-fam-itm-typ='" + _private.OrgTypCd.FC + "']").find("option").eq(0).prop("selected", true);
+		}
+
+	}
+
+	/**
+	 * 조직계보 Component 선택된 조직 인사 정보를 반환한다.
+	 * @memberOf tlc.Org
+	 */
+	_public.get = function(orgFamGroupId, isBrofInfoRtnYn){
+		var result = {
+				ognzAsrtCd   : null,
+				ognzAsrtNm : null,
+				ro 	 : null,
+				roNm : null,
+				bo 	 : null,
+				boNm : null,
+				rm	 : null,
+				rmNm : null,
+				to 	 : null,
+				toNm : null,
+				fcPrafNo 	 : null,
+				fcPrafNm : null,
+				inqrAthrTkn: null,
+				ognzAsrtDtptCd : null,
+				ognzAsrtDtptCdEncr : null,
+				isHbrdBrmaInqr : null
+				
+		};
+		if(tlc.Utils.isEmpty(orgFamGroupId)){
+			return result;
+		}
+
+		var $orgFam = $("select[data-org-fam-group='" + orgFamGroupId + "']");
+
+		var $chnl = $orgFam.filter("[data-org-fam-itm-typ='" + _private.OrgTypCd.CHNL + "']");
+		var $ro = $orgFam.filter("[data-org-fam-itm-typ='" + _private.OrgTypCd.RO + "']");
+		var $bo = $orgFam.filter("[data-org-fam-itm-typ='" + _private.OrgTypCd.BO + "']");
+		var $rm = $orgFam.filter("[data-org-fam-itm-typ='" + _private.OrgTypCd.RM + "']");
+		var $to = $orgFam.filter("[data-org-fam-itm-typ='" + _private.OrgTypCd.TO + "']");
+		var $fc = $orgFam.filter("[data-org-fam-itm-typ='" + _private.OrgTypCd.FC + "']");
+
+		result.ognzAsrtCd   = $chnl.isExt() ? $chnl.val() : null;
+		result.ognzAsrtNm = $chnl.isExt() ? $chnl.find("option:selected").text() : null;
+		result.ro     = $ro.isExt() ? $ro.val() : null;
+		result.roNm   = $ro.isExt() ? $ro.find("option:selected").text() : null;
+		result.bo 	  = $bo.isExt() ? $bo.val() : null;
+		result.boNm	  = $bo.isExt() ? $bo.find("option:selected").text() : null;
+		result.rm	  = $rm.isExt() ? $rm.val() : null;
+		result.rmNm	  = $rm.isExt() ? $rm.find("option:selected").text() : null;
+		result.to 	  = $to.isExt() ? $to.val() : null;
+		result.toNm   = $to.isExt() ? $to.find("option:selected").text() : null;
+		result.fcPrafNo     = $fc.isExt() ? $fc.val() : null;
+		result.fcPrafNm   	= $fc.isExt() ? $fc.find("option:selected").data("prafNm") : null;
+		result.isHbrdBrmaInqr = (tlc.Biz.isHyAceBmRole() || tlc.Biz.isHyVmBmRole()) && result.fcPrafNo == tlc.Biz.getLoginInfo().fcPrafNoEncr ? true : false;
+		
+		// 조직정보반환여부에 따른 실정보 반환
+		if(!!!isBrofInfoRtnYn || isBrofInfoRtnYn != true) {
+			result.bo = !!result.rm ? result.rm : result.bo;
+			result.boNm = !!result.rm ? result.rmNm : result.boNm;
+		} else if(!!isBrofInfoRtnYn && isBrofInfoRtnYn == true){
+			result.rmNm = !!result.rm && result.rm == result.bo ? null : result.rmNm;
+			result.rm = !!result.rm && result.rm == result.bo ? null : result.rm;
+		}
+		
+		result.ognzAsrtDtptCd = $bo.isExt() ? !!$bo.find("option:selected").data("ognzAsrtDtptCd") ? $bo.find("option:selected").data("ognzAsrtDtptCd").toString() : null : null;
+		result.ognzAsrtDtptCdEncr = $bo.isExt() ? !!$bo.find("option:selected").data("ognzAsrtDtptCdEncr") ? $bo.find("option:selected").data("ognzAsrtDtptCdEncr") : null : null;
+
+		result.inqrAthrTkn = $("#" + orgFamGroupId).data("inqrAthrTkn");
+		
+		return result;
+	}
+	
+	/**
+	 * 조직계보 변경 이벤트
+	 * - 조직계보 변경시 해당 함수로 이벤트를 전달한다.
+	 * - 이벤트에는 조직정보, FC 정보를 포함하여 같이 전달한다.
+	 */
+	_public.setChangeEvent = function(orgFamGroupId,  func) {
+		_private.ChangeEvent[orgFamGroupId] = func;
+		
+		$("select[data-org-fam-group='" + orgFamGroupId + "']").on("change", function(){
+			var orgFamGroup = $(this).data("orgFamGroup");
+			
+			_private.changeEventHandler(orgFamGroup);
+		});
+		
+		_private.changeEventHandler(orgFamGroupId);
+	}
+	
+	/**
+	 * 조직계보 변경 이벤트 처리자
+	 */
+	_private.changeEventHandler = function(orgFamGroupId) {
+		
+		if(!!!_private.ChangeEvent[orgFamGroupId]){
+			return;
+		}
+		
+		var $orgFam = $("select[data-org-fam-group='" + orgFamGroupId + "']");
+		var $chnl = $orgFam.filter("[data-org-fam-itm-typ='" + _private.OrgTypCd.CHNL + "']");
+		var $ro = $orgFam.filter("[data-org-fam-itm-typ='" + _private.OrgTypCd.RO + "']");
+		var $bo = $orgFam.filter("[data-org-fam-itm-typ='" + _private.OrgTypCd.BO + "']");
+		var $rm = $orgFam.filter("[data-org-fam-itm-typ='" + _private.OrgTypCd.RM + "']");
+		var $to = $orgFam.filter("[data-org-fam-itm-typ='" + _private.OrgTypCd.TO + "']");
+		var $fc = $orgFam.filter("[data-org-fam-itm-typ='" + _private.OrgTypCd.FC + "']");
+
+		var prafNoEncr = "";
+		var ognzNoEncr = "";
+		
+		var roVal   = $ro.isExt() ? $ro.val() : "";
+		var boVal	  = $bo.isExt() ? $bo.val() : "";
+		
+		var rmVal   = $rm.isExt() ? $rm.val() : "";
+		var toVal   = $to.isExt() ? $to.val() : "";
+		
+		ognzNoEncr = toVal;
+		if(tlc.Utils.isEmpty(toVal)){
+			if(tlc.Utils.isNotEmpty(rmVal) && !$rm.hasClass("none")){
+				ognzNoEncr = rmVal;
+			} else {
+				ognzNoEncr = boVal;
+			}
+		}
+		if(tlc.Utils.isEmpty(rmVal) && !$rm.hasClass("none")){
+			ognzNoEncr = boVal;
+		}		
+		if(tlc.Utils.isEmpty(boVal)){
+			ognzNoEncr = roVal;
+		}
+		if(tlc.Utils.isEmpty(roVal)){
+			ognzNoEncr = "";
+		}
+		
+		prafNoEncr = $fc.isExt() ? $fc.val() : "";
+		var isEmptyOrgFamFC = tlc.Utils.isEmpty(prafNoEncr);
+		if(tlc.Utils.isNotEmpty(prafNoEncr)){
+			ognzNoEncr = "";
+		}
+		// 채널 선택시(조직정보 없음.)
+		if(tlc.Utils.isEmpty(prafNoEncr) && tlc.Utils.isEmpty(ognzNoEncr) ){
+			_private.ChangeEvent[orgFamGroupId]({
+				chgType: 'OGNZ',
+				dvNoNm:'',
+				dvNo:'',
+				brofNoNm:'',
+				brofNo:'',
+				brofNm:'',
+				teamNoNm:'',
+				teamNo:'',
+				teamNm:'',
+				prafNoNm:'',
+				prafNo:'',
+				prafNoEncr:'',
+				prafNm:'',				
+				aprdLsstCd:'',
+				aprdLsstNm:'',
+				frstAppnYmd:'',
+				dsapYmd:'',
+				appnYmd:'',
+				bsquCd:'',
+				bsquNm:'',
+				bsduCd:'',
+				bsduNm:'',
+				bsduCdNm:'',
+				ormaMndtYmd:'',
+				ognzLeveCd:'',
+				appnOmm:'', 
+				prafGrdNm:'',
+				sfaScpsCd:'',
+				sfaScpsNm:'',
+				sfaSbsnDutyNm:'',
+				salsOrgMngrJbtlDlgnDate:'',
+				appnOmmMthl:'',
+				aognNm:'',
+				ognzRmNo:''
+				
+			});
+			return;
+		}
+		
+		// 조지계보 변경에 대한 조직 및 FC 세부 정보 조회
+		tlc.Ajax.send({trId : "COCOMSM000M59R"
+			,jsonData: {fcPrafNoEncr:prafNoEncr,ognzNoEncr:ognzNoEncr},
+			successFunc : function(res){
+				
+				var dvNoNm = res.fcList[0].dvNoNm
+				, dvNo = res.fcList[0].dvNo
+				, brofNoNm = res.fcList[0].brofNoNm
+				, brofNo = res.fcList[0].brofNo
+				, brofNm = res.fcList[0].brofNm
+				, teamNoNm = res.fcList[0].teamNoNm
+				, teamNo = res.fcList[0].teamNo
+				, teamNm = res.fcList[0].teamNm
+				, prafNoNm = res.fcList[0].prafNoNm
+				, prafNo = res.fcList[0].prafNo
+				, prafNoEncr = res.fcList[0].prafNoEncr
+				, prafNm = res.fcList[0].prafNm
+				, aprdLsstCd = res.fcList[0].aprdLsstCd
+				, aprdLsstNm = res.fcList[0].aprdLsstNm
+				, frstAppnYmd = res.fcList[0].frstAppnYmd
+				, dsapYmd = res.fcList[0].dsapYmd
+				, appnYmd = res.fcList[0].appnYmd
+				, bsquCd = res.fcList[0].bsquCd
+				, bsquNm = res.fcList[0].bsquNm
+				, bsduCd = res.fcList[0].bsduCd
+				, bsduNm = res.fcList[0].bsduNm
+				, bsduCdNm = res.fcList[0].bsduCdNm
+				, ormaMndtYmd = res.fcList[0].ormaMndtYmd
+				, hbrdBrofYn = res.fcList[0].hbrdBrofYn
+				, ognzLeveCd = res.fcList[0].ognzLeveCd
+				, appnOmm = res.fcList[0].appnOmm
+				, prafGrdNm = res.fcList[0].prafGrdNm
+				, sfaScpsCd = res.fcList[0].sfaScpsCd
+				, sfaScpsNm = res.fcList[0].sfaScpsNm
+				, sfaSbsnDutyNm = res.fcList[0].sfaSbsnDutyNm
+				, salsOrgMngrJbtlDlgnDate = res.fcList[0].ormaMndtYmd
+				, appnOmmMthl = res.fcList[0].appnOmmMthl
+				, aognNm = res.fcList[0].aognNm
+				, ognzRmNo = res.fcList[0].ognzRmNo;
+				
+				// 개행 치환
+				dvNoNm = !!dvNoNm ? dvNoNm.replace("/","\n") : dvNoNm;
+				brofNoNm = !!brofNoNm ? brofNoNm.replace("/","\n") : brofNoNm;
+				aognNm	 = !!aognNm   ? aognNm.replace("/","\n") : aognNm;
+				teamNoNm = !!teamNoNm ? teamNoNm.replace("/","\n") : teamNoNm;
+				prafNoNm = !!prafNoNm ? prafNoNm.replace("/","\n") : prafNoNm;
+				sfaSbsnDutyNm = !!sfaSbsnDutyNm ? sfaSbsnDutyNm.replace("/","\n") : sfaSbsnDutyNm;
+				 
+				_private.ChangeEvent[orgFamGroupId]({
+//					chgType: prafNoEncr==='' ? 'OGNZ' : 'FC',
+					chgType: isEmptyOrgFamFC ? 'OGNZ' : 'FC',
+					dvNoNm:dvNoNm,
+					dvNo:dvNo,
+					brofNoNm:brofNoNm,
+					brofNo:brofNo,
+					brofNm:brofNm,
+					teamNoNm:teamNoNm,
+					teamNo:teamNo,
+					teamNm:teamNm,
+					prafNoNm:prafNoNm,
+					prafNo:prafNo,
+					prafNoEncr:prafNoEncr,
+					prafNm:prafNm,
+					aprdLsstCd:aprdLsstCd,
+					aprdLsstNm:aprdLsstNm,
+					frstAppnYmd:frstAppnYmd,
+					dsapYmd:dsapYmd,
+					appnYmd:appnYmd,
+					bsquCd:bsquCd,
+					bsquNm:bsquNm,
+					bsduCd:bsduCd,
+					bsduNm:bsduNm,
+					bsduCdNm:bsduCdNm,
+					ormaMndtYmd:ormaMndtYmd,
+					hbrdBrofYn:hbrdBrofYn,
+					ognzLeveCd:ognzLeveCd,
+					appnOmm:appnOmm,
+					prafGrdNm:prafGrdNm,
+					sfaScpsCd:sfaScpsCd,
+					sfaScpsNm:sfaScpsNm,
+					sfaSbsnDutyNm:sfaSbsnDutyNm,
+					salsOrgMngrJbtlDlgnDate:salsOrgMngrJbtlDlgnDate,
+					appnOmmMthl:appnOmmMthl,
+					aognNm:aognNm,
+					ognzRmNo:ognzRmNo
+				});
+			}
+		});
+		
+		
+	}
+	
+	/**
+	 * 조직계보 Component 선택된 조직 인사 정보를 반환한다.
+	 * - icm 업무에서 사용하는 값으로 반환한다.
+	 * @memberOf tlc.Org
+	 */
+	_public.getIcm = function(orgFamGroupId) {
+		var result = {
+				ognzNo : null,
+				sbsnOgnzTypeCd : null,
+				prafNo : null,
+				inqrAthrTkn: null,
+				ognzAsrtCd : null
+		};
+		var $orgFam = $("select[data-org-fam-group='" + orgFamGroupId + "']");
+
+		var $chnl = $orgFam.filter("[data-org-fam-itm-typ='" + _private.OrgTypCd.CHNL + "']");
+		var $ro = $orgFam.filter("[data-org-fam-itm-typ='" + _private.OrgTypCd.RO + "']");
+		var $bo = $orgFam.filter("[data-org-fam-itm-typ='" + _private.OrgTypCd.BO + "']");
+		var $to = $orgFam.filter("[data-org-fam-itm-typ='" + _private.OrgTypCd.TO + "']");
+		var $fc = $orgFam.filter("[data-org-fam-itm-typ='" + _private.OrgTypCd.FC + "']");
+		
+		if($to.isExt() && tlc.Utils.isNotEmpty($to.val())){
+			result.ognzNo = $to.val();
+			result.sbsnOgnzTypeCd = tlc.Constants.get("SbsnOgnzTypeCd.TO");
+		}else if($bo.isExt() && tlc.Utils.isNotEmpty($bo.val())){
+			result.ognzNo = $bo.val();
+			result.sbsnOgnzTypeCd = tlc.Constants.get("SbsnOgnzTypeCd.BO");
+		}else if($ro.isExt() && tlc.Utils.isNotEmpty($ro.val())){
+			result.ognzNo = $ro.val();
+			result.sbsnOgnzTypeCd = tlc.Constants.get("SbsnOgnzTypeCd.RO");
+		}
+		result.prafNo     = $fc.isExt() ? $fc.val() : null;
+		if(tlc.Utils.isNotEmpty(result.prafNo)){
+			result.ognzNo = null;
+			result.sbsnOgnzTypeCd = null;
+		}
+
+		result.inqrAthrTkn = $("#" + orgFamGroupId).data("inqrAthrTkn");
+		result.ognzAsrtCd = $chnl.isExt() ? $chnl.find("option:selected").data("saleChnlCd").toString() : null;
+		return result;
+	}
+
+	/**
+	 * 조회권한 토큰을 수정한다. 부모창에 조직계보가 있고, 팝업에서도 조직계보가 있는 경우 부모창 기준으로 조회범위 설정
+	 * @memberOf tlc.Org
+	 */
+	_public.setInqrAthrTkn = function(orgFamGroupId, token) {
+		 $("#" + orgFamGroupId).data("inqrAthrTkn", token);
+	}
+	
+	return _public;
+
+})());
+

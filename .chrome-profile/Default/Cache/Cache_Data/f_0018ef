@@ -1,0 +1,2368 @@
+/**************************************************************************
+ * Project				: TLC 
+ * File Name			: tlc.biz.js
+ * Description			: TLC 업무공통 Javascript Library
+ * Author				: 유민근
+ * Date Created			: 2017.06.10
+ * -------------------------------------------------------------------------
+ *		변경No			변경일자			변경자			Description
+ * -------------------------------------------------------------------------
+ *		Ver 1.0			2017.06.10			유민근			Initialized.
+ *      NL에서는 isNSM 관련 로직 삭제(NSM Pilot 기간에만 운영하던 로직임. 현재는 전부 NSM임)
+ *                      2022.11.08          이병렬        휴대전화인증 부서코드(업체코드) 파라메터 추가 (notifySmsAutnNo)
+ **************************************************************************/
+
+/**
+ * 업무공통 Class
+ * @memberOf tlc.Biz
+ */
+tlc.extend("Biz",(function(){
+	var chatbotClick = "";
+	var _public = {},
+	_private = {
+		loginInfoSessionStorageKey : "_TLCS_LOGIN_INFO_"
+		, menuIdStorageKey : "_MENU_ID_"
+		, menuNmEstYnMenuIdSessionStorageKey : "_MENU_NM_EST_YN_MENU_ID_"
+		, MAIN_TAB_OPEN_CNT : 10			// 다중창 OPEN 개수
+		, MAIN_MULTI_PP_KEY : "mainMultiPp" // 메인 멀티 레이터 팝업 key
+		, MAIN_BIG_PP_KEY : "mainBigPp"		// 메인 대형 레이터 팝업 key
+		, MAIN_MY_MENU_EXPOS_CNT : 7		// 메인 MY메뉴 노출 건수
+		, MAIN_MY_MENU_ID_IDX : 0
+		, MAIN_MY_MENU_TA_DEFAULT : [
+ 		    {icon : "menuIco01", href : "ccismsm001m", menuNm : "고객리스트조회", menuId : "100000002020100", menuPrmtVlu : ""}
+ 		    , {icon : "menuIco03", href : "ccrsmsm001m", menuNm : "가입설계동의", menuId : "100000002010100", menuPrmtVlu : ""}
+ 		    , {icon : "menuIco05", href : "pmepmsm001m", menuNm : "기계약List조회(실시간)", menuId : "100000005010100", menuPrmtVlu : ""}
+ 		    , {icon : "menuIco06", href : "amitmsm001m", menuNm : "활동 계획", menuId : "100000001020100", menuPrmtVlu : ""}
+ 		    , {icon : "menuIco15", href : "fpcvasm001m", menuNm : "스마트보장분석", menuId : "100000001080100", menuPrmtVlu : ""}
+         ]									// 메인 MY메뉴 기본 값(TA)
+		, MAIN_MY_MENU_TA2_DEFAULT : [
+	        {icon : "menuIco01", href : "ccismsm001m", menuNm : "고객리스트조회", menuId : "100000002020100", menuPrmtVlu : ""}
+	        , {icon : "menuIco05", href : "pmepmsm001m", menuNm : "기계약List조회(실시간)", menuId : "100000005010100", menuPrmtVlu : ""}
+	        , {icon : "menuIco06", href : "amitmsm001m", menuNm : "활동 계획", menuId : "100000001020100", menuPrmtVlu : ""}
+	    ]
+		, MAIN_MY_MENU_HY_DEFAULT : [
+		]
+		, MAIN_MY_MENU_LIST : []
+		, MAIN_TAB_DPLC_NTFY_SCR :"qmiltsm083m"
+		, MAIN_TAB_MLTT_SCR_LIST : [
+			// scrnId : 화면ID, openCnt : 다중창 OPEN 개수
+			{scrnId : "qmiltsm002m", scrnNm : "가입설계", openCnt : '3'}
+			, {scrnId : "pmepmsm002m", scrnNm : "기계약 상세", openCnt : '3'}
+		]
+		, MAIN_TAB_ID_IDX : 0
+		, invaKeyValuEncrHaValu : ""
+		, MAIN_GNB_MENU_MOV_INFO : {}
+		, MY_MENU_MAX_CNT : 20
+		, TAB_INIT_SCRN_ID_SESSION_KEY : "_TAB_INIT_SCRN_ID_SEESION_KEY_"	// 탭 초기 화면 ID 세션키
+	};
+
+	/**
+	 * 메인 팝업 리스트 조회 콜백.
+	 * @memberOf tlc.Biz
+	 * @param {object} 조회 결과
+	 * @param {boolean} 팝업 강제 오픈 여부
+	 */
+	_private.openMainPpCallback = function(res, isAlwaysOpen) {
+
+		var myltiPp = [], bigPp = [], menuPp = [];
+		var item;
+		for(var i = 0; i < res.listAn; i++) {
+
+			item = res.list[i];
+
+			// 메인 레이어일 경우
+			if(item.sbsnChnnPopuBlltPsitCd === tlc.Constants.get("SbsnChnnPopuBlltPsitCd.MAIN_PP")) {
+
+				// 최대 6건까지만 가능
+				if(myltiPp.length < 6) {
+
+					myltiPp.push(item);
+				}
+			// 메뉴 레이어일 경우
+			} else if(item.sbsnChnnPopuBlltPsitCd === tlc.Constants.get("SbsnChnnPopuBlltPsitCd.MENU_PP")) {
+
+				menuPp.push(item);
+			// 메인 대형 레이어일 경우
+			} else if(item.sbsnChnnPopuBlltPsitCd === tlc.Constants.get("SbsnChnnPopuBlltPsitCd.MAIN_BIG_PP")) {
+
+				bigPp.push(item);
+			}
+		}
+
+		// 메인 레이어 팝업 호출
+		if(myltiPp.length > 0) {
+
+			// 오늘 하루 열지 않기 설정 확인 후 팝업 호출
+			if(!tlc.Utils.getLocalStorage(_private.MAIN_MULTI_PP_KEY) || !!isAlwaysOpen) {
+				
+				// 팝업 넓이값 설정
+				var ppWidth = myltiPp.length === 2 ? 1050 : (myltiPp.length === 1 ? 550 : 1552);
+				// 팝업 높이값 설정
+				var ppHeight = myltiPp.length > 3 ? 880 : 500;
+
+				var options = {
+					screenId : "cocomsm014p"
+					, width: ppWidth
+					, height: ppHeight
+					, classes : {"ui-dialog" : "notice"}
+					, title: "공지사항"
+					, param : myltiPp
+					, Event : {
+						open : function() {
+
+							// 메인 대형 레이어 팝업 호출
+							if(bigPp.length > 0) {
+
+								_private.openMainBigPp(bigPp, isAlwaysOpen);
+							}
+						}
+						, result : function() {
+
+							// 오늘 하루 열지 않기 설정
+							tlc.Utils.setLocalStorage(_private.MAIN_MULTI_PP_KEY, "open", "", 1);
+						}
+					}
+				};
+
+				// Popup 호출
+				tlc.ui.Popup.open(options);
+			} else {
+
+				// 메인 대형 레이어 팝업 호출
+				if(bigPp.length > 0) {
+
+					_private.openMainBigPp(bigPp, isAlwaysOpen);
+				}
+			}
+		} else if(menuPp.length > 0){
+
+			var item;
+			for(var i = 0; i < menuPp.length; i++) {
+
+				item = menuPp[i];
+
+				ppId = _private.MAIN_MULTI_PP_KEY + item.popuMagId;
+				// 오늘 하루 열지 않기 설정 확인 후 팝업 호출
+				if(!tlc.Utils.getLocalStorage(ppId) || !!isAlwaysOpen) {
+
+					var options = {
+						screenId : "cocomsm015p"
+						, width: 1552
+						, height: 860
+						, title: "메뉴별 공지사항"
+						, param : item
+						, isDupFlg : true
+						, classes : {"ui-dialog" : "notice"}
+						, Event : {
+							result : function(popuMagId) {
+
+								// 오늘 하루 열지 않기 설정
+								tlc.Utils.setLocalStorage(_private.MAIN_MULTI_PP_KEY + popuMagId, "open", "", 1);
+							}
+						}
+					};
+
+					// width, height 설정
+					if(!!item.popuWidthValu && !!item.popuHeghtValu) {
+
+						options.width = Number(item.popuWidthValu);
+						options.height = Number(item.popuHeghtValu);
+					}
+
+					// position 위치 설정
+					if(!!item.popuLeftPsitValu && !!item.popuTopPsitValu) {
+
+						options.position = {
+							my : "left+" + item.popuLeftPsitValu + " top+" + item.popuTopPsitValu
+							, at : "left top"
+							, of :window
+						};
+					}
+
+					// Popup 호출
+					tlc.ui.Popup.open(options);
+				}
+			}
+
+		} else if(bigPp.length > 0){
+
+			_private.openMainBigPp(bigPp, isAlwaysOpen);
+		}
+	};
+
+	/**
+	 * 메인 대형 팝업 호출.
+	 * @memberOf tlc.Biz
+	 * @param {object} 팝업 정보
+	 * @param {boolean} 팝업 강제 오픈 여부
+	 */
+	_private.openMainBigPp = function(data, isAlwaysOpen) {
+		var ppId, item;
+		for(var i = 0; i < data.length; i ++) {
+
+			item = data[i];
+			ppId = _private.MAIN_MULTI_PP_KEY + item.popuMagId;
+
+			// 오늘 하루 열지 않기 설정 확인 후 팝업 호출
+			if(!tlc.Utils.getLocalStorage(ppId) || !!isAlwaysOpen) {
+
+				var options = {
+					screenId : "cocomsm015p"
+					, width: 1522
+					, height: 860
+					, title: "공지사항"
+					, param : item
+					, isDupFlg : true
+					, classes : {"ui-dialog" : "notice"}
+					, Event : {
+						result : function(popuMagId) {
+
+							// 오늘 하루 열지 않기 설정
+							tlc.Utils.setLocalStorage(_private.MAIN_MULTI_PP_KEY + popuMagId, "open", "", 1);
+						}
+					}
+				};
+
+				// Popup 호출
+				tlc.ui.Popup.open(options);
+			}
+		}
+	}
+
+	/**
+	 * My 메뉴 리스트 조회.
+	 * @memberOf tlc.Biz
+	 */
+	_private.retrieveListMyMenu = function() {
+		if(!tlc.Biz.isLogin()) {
+			return;
+		}
+
+		// My 메뉴 영역이 있을 경우
+		if($("#divFavoritesMenu").isExt()) {
+
+			var option = {
+				trId : "COCOMSM013P01R"
+				, isLoadingShow : false
+				, jsonData : {}
+				, successFunc : function(data) {
+					$("#divFavoritesMenu").find("#ulFavoritesMenu").empty();
+					
+					if(data.myMenuAn > 0) {
+						
+						// My 메뉴가 있을 경우
+						for(var i = 0; i < data.myMenuAn; i++) {
+							// My 메뉴 추가
+							$("#ulFavoritesMenu").append(_private.createMyMenu(data.myMenuList[i]));
+						}
+
+//						if(data.myMenuAn > _private.MAIN_MY_MENU_EXPOS_CNT) {
+//
+//							$("#lnb").find(".btnPrev,.btnNext").removeClass("none");
+//						}
+
+						$("#ulFavoritesMenu").removeClass("none");
+						
+						// 타이틀 즐겨찾기 영역 초기화
+						_private.setTitlBmkTrrtVitaIntlz(data.myMenuList);
+					} else {
+						var myMenuList = tlc.Biz.getDefaultMyMenuList();
+						
+						// 기본 설정된 메뉴
+						if(!!myMenuList) {
+							var item;
+							for(var i = 0, len = myMenuList.length; i < len; i++) {
+								item = myMenuList[i];
+								
+								var $myMenu = $(document.createElement("li"));
+								var myMenuId = "myMenuId" + _private.MAIN_MY_MENU_ID_IDX++;
+								
+								// id
+								$myMenu.attr("id", myMenuId);
+								
+								// 메뉴 명
+								$myMenu.append('<span data-href= '+item.href+' data-my-menu-id='+item.menuId+'>' + item.menuNm + '</span>');
+								
+								if(!!item.menuNm && !!!item.quklnkNm) {
+									item.quklnkNm = item.menuNm;
+								}
+								
+								if(!!item.href && !!!item.quklnkMovUrlAddr) {
+									item.quklnkMovUrlAddr = item.href;
+								}
+
+								// 메뉴 정보
+								$("#ulFavoritesMenu").append($myMenu.data(item));
+							}
+							
+							// 타이틀 즐겨찾기 영역 초기화
+							_private.setTitlBmkTrrtVitaIntlz(myMenuList);
+						}
+						$("#ulFavoritesMenu").removeClass("none");
+					}
+					
+					// 나만의메뉴관리 버튼 활성화
+//					$("#divFavoritesMenu").find(".btnPlus").removeClass("none");
+					
+					// 나만의메뉴관리 버튼 클릭 이벤트
+					$("#divFavoritesMenu").find(".btnPlus").off("click").on("click", function(){
+						
+						// 즐겨찾기메뉴 클릭 이벤트 종료
+						$(document).off("click.favoritesMenu");
+						
+						// Popup 설정
+						var options = {
+							screenId : "cocomsm013p",
+							width : 1100,
+							height : 890,
+							title : "나만의 메뉴 설정",
+							param : _private.getMyMenuList(),
+							Event : {
+								close : function() {
+									// My 메뉴 리스트 조회.
+									_private.retrieveListMyMenu();
+									_private.closeFavoritesMenuClickEvnt();
+								}
+							}
+						};
+
+						// Popup 호출
+						tlc.ui.Popup.open(options);						
+					});
+					
+					// 메뉴이동 이벤트
+					$("#ulFavoritesMenu").find("li").find("span").off("click").on("click", function() {
+						if(tlc.Utils.isNotEmpty($(this).data("href"))){
+							
+							$("#btnDefaultFavorites").trigger("click");
+							
+							var mainGnbMenuMovInfo = $(this).data();
+							mainGnbMenuMovInfo.menuId = mainGnbMenuMovInfo.myMenuId;
+							_public.setMainGnbMenuMovInfo(mainGnbMenuMovInfo);
+							
+							// 탭화면 data 속성이 있을때
+							if(!!$(this).data("hrefTab")) {
+								tlc.Biz.setTabInitScrnIdSessionStorage($(this).data("hrefTab"));
+							}
+							
+							tlc.UI.goTabPage($(this).data("href"),  $(this).data("param"), true);
+						}
+					});
+				}
+			};
+
+			tlc.Ajax.send(option);
+		}
+	}
+	
+	/**
+	 * My 메뉴를 생성해서 반환한다.
+	 *
+	 * @memberOf tlc.Biz
+	 * @param {obejct} 메뉴 정보
+	 */
+	_private.createMyMenu = function(item) {
+		
+		var $myMenu = $(document.createElement("li"));
+
+		var myMenuId = "myMenuId" + _private.MAIN_MY_MENU_ID_IDX++;
+		
+		// 전달파라메터 설정
+		var myMenuParam = "";
+		if(!!item.menuParamValu) {
+			myMenuParam = " data-param='"+item.menuParamValu + "' ";
+		}
+		
+		// 탭화면 설정
+		var myMenuHrefTab = "";
+		if(!!item.linkTabScrnId) {
+			myMenuHrefTab = " data-href-tab='"+item.linkTabScrnId + "' ";
+		}
+		
+		// id
+		$myMenu.attr("id", myMenuId);
+		// 메뉴 명
+		$myMenu.append('<span data-href='+item.quklnkMovUrlAddr+' data-my-menu-id='+item.menuId+ myMenuParam + myMenuHrefTab + '>' + item.quklnkNm + '</span>');
+		// 메뉴 이동 버튼
+		$myMenu.append('<a href="#none" class="down">아래로</a><a href="#none" class="up">위로</a>');
+		// 메뉴 삭제 버튼
+		$myMenu.append('<a href="#none" class="del">삭제</a>');
+		// 메뉴 정보
+		$myMenu.data(item);
+
+		// Drag & Drop 이벤트 지원 확인
+		if(!!$myMenu[0].addEventListener) {
+
+			_private.setEventMyMenu($myMenu);
+		}
+		
+		return $myMenu;
+	}
+	
+	/**
+	 * My 메뉴를 생성해서 반환한다.
+	 *
+	 * @memberOf tlc.Biz
+	 * @param {obejct} 메뉴 정보
+	 */
+	_public.createMyMenu = function(item) {
+		
+		return _private.createMyMenu(item);
+	}
+	
+	/**
+	 * My 메뉴 이벤트를 정의한다.
+	 *
+	 * @memberOf tlc.Biz
+	 * @param {obejct} 메뉴 정보
+	 */
+	_private.setEventMyMenu = function($myMenu) {
+
+		// drag start Event
+		$myMenu[0].addEventListener("dragstart", function(e) {
+			// Drag 요소 id + 위치(y좌표)
+			e.dataTransfer.setData("text", $(this).attr("id") + "|" + e.pageY);
+		});
+
+		// drag over Event
+		$myMenu[0].addEventListener("dragover", function(e) {
+			e.preventDefault();
+		});
+
+		// drop Event
+		$myMenu[0].addEventListener("drop", function(e) {
+			var dragText = e.dataTransfer.getData("text").split("|");
+
+			if(!!dragText) {
+				// Drag 시작 위치에 따른 append 변경
+				if(tlc.Utils.getNumber(dragText[1]) > e.pageY) {
+
+					$(this).before($("#" + dragText[0]));
+				} else {
+
+					$(this).after($("#" + dragText[0]));
+				}
+			}
+		});
+	};
+	
+	/**
+	 * My 메뉴 삭제 클릭 이벤트.
+	 *
+	 * @memberOf tlc.biz
+	 */
+	_private.eventMenuDelClick = function() {
+
+		// 선택한 메뉴 삭제
+		$(this).parent().remove();
+		
+		// My 메뉴 등록
+		_private.processMyMenu();
+	};
+	
+	/**
+	 * My 메뉴 위치 이동.
+	 *
+	 * @memberOf tlc.biz
+	 */
+	_private.eventMenuMoveClick = function() {
+
+		var $li = $(this).closest("li");
+		var liIdx = $li.index();
+
+		// 위로 이동
+		if($(this).hasClass("up")) {
+
+			// 최상위가 아닐경우
+			if(liIdx > 0) {
+
+				$("#ulFavoritesMenu").find("li").eq(liIdx - 1).before($li);
+			}
+		} else {
+
+			// 최하위가 아닐경우
+			if(liIdx < ($("#ulFavoritesMenu").find("li").length - 1)) {
+
+				$("#ulFavoritesMenu").find("li").eq(liIdx + 1).after($li);
+			}
+		}
+		
+		// My 메뉴 등록
+		_private.processMyMenu();
+	};	
+	
+	/**
+	 * My 메뉴 등록.
+	 *
+	 * @memberOf tlc.biz
+	 * @param {object} 메뉴 정보
+	 */
+	_private.processMyMenu = function(param) {
+		var option = {
+			trId : "COCOMSM013P02C"
+			, jsonData : {
+				myMenuList : _private.getMyMenuList()
+			}
+			, successFunc : _private.processMyMenuCallbackFunc
+		};
+
+		tlc.Ajax.send(option);
+	};
+	
+	/**
+	 * My 메뉴 등록.
+	 *
+	 * @memberOf tlc.biz
+	 * @param {object} 메뉴 정보
+	 */
+	_public.processMyMenu = function() {
+
+		_private.processMyMenu();
+	};
+	
+	/**
+	 * My 메뉴 등록 콜백
+	 *
+	 * @memberOf tlc.biz
+	 * @param {object} 조회 결과
+	 */
+	_private.processMyMenuCallbackFunc = function() {
+		_private.retrieveListMyMenu();
+	};
+	
+	/**
+	 * My 메뉴 리스트 정보를 반환한다.
+	 *
+	 * @memberOf tlc.biz
+	 */
+	_private.getMyMenuList = function() {
+
+		var myMenuList = [];
+
+		// My 메뉴 리스트
+		$("#ulFavoritesMenu").find(">li").each(function() {
+
+			myMenuList.push($(this).data());
+		});
+
+		return myMenuList;
+	};
+	
+	/**
+	 * My 메뉴 리스트 정보를 반환한다.
+	 *
+	 * @memberOf tlc.biz
+	 */
+	_public.getMyMenuList = function() {
+		return _private.getMyMenuList();
+	}
+	
+	/**
+	 * My 메뉴 닫기 이벤트 정의
+	 */
+	_private.closeFavoritesMenuClickEvnt = function() {
+		if($("#divFavoritesMenu").hasClass("on")) {
+			// 해당 범위 밖을 클릭했을 경우 닫기
+			$(document).off("click.favoritesMenu").on("click.favoritesMenu", function(e) {
+				var $el = $(e.target).parents("#divFavoritesMenu");
+				
+				if($(e.target).attr("id") !== "btnDefaultFavorites" 
+					&& $("#btnDefaultFavorites").hasClass("on") 
+					&& $el.length < 1
+					&& !!!$(e.target).hasClass("del")
+				) {
+					// 즐겨찾기 메뉴닫기
+					_private.closeFavoritesMenu()
+					$(document).off("click.favoritesMenu");
+				}
+			});
+		}
+	}
+	
+	/**
+	 * My 메뉴 닫기
+	 */
+	_private.closeFavoritesMenu = function() {
+    	$("#btnDefaultFavorites").removeClass("on");
+		$("#divFavoritesMenu").removeClass("on");
+		$("#divFavoriteMenuDim").remove();		
+	}
+	
+	/**
+	 * GNB 메뉴 data 정보를 반환한다.
+	 * @memberOf tlc.Biz
+	 */
+	_public.getMainGnbMenuMovInfo = function(){
+		return _private.MAIN_GNB_MENU_MOV_INFO;
+	}
+	
+	/**
+	 * GNB 메뉴 data 정보를 설정한다.
+	 * @memberOf tlc.Biz
+	 */
+	_public.setMainGnbMenuMovInfo = function(mainGnbMenuMovInfo){
+		_private.MAIN_GNB_MENU_MOV_INFO = mainGnbMenuMovInfo;
+	}
+	
+	/**
+	 * 탭 초기화면ID 세션스토리지 설정한다.
+	 * @memberOf tlc.Biz
+	 */
+	_public.setTabInitScrnIdSessionStorage = function(hrafTabScrnId) {
+		if(!!!hrafTabScrnId) {
+			return;
+		}
+		
+		tlc.Utils.setSessionStorage(_private.TAB_INIT_SCRN_ID_SESSION_KEY, hrafTabScrnId);
+	}
+	
+	/**
+	 * 탭 초기화면ID 세션스토리지 반환한다.
+	 * @memberOf tlc.Biz
+	 */
+	_public.getTabInitScrnIdSessionStorage = function() {
+		var tabInitScrnId = tlc.Utils.getSessionStorage(_private.TAB_INIT_SCRN_ID_SESSION_KEY);
+		
+		if(!!tabInitScrnId) {
+			tlc.Utils.removeSessionStorage(_private.TAB_INIT_SCRN_ID_SESSION_KEY);
+		}
+		
+		return tabInitScrnId;
+	}
+	
+	/**
+	 * 타이틀 즐겨찾기 영역 추가
+	 * @memberOf tlc.Biz
+	 */
+	_public.setTitlBmkTrrtAdix = function(screenId) {
+
+		// 자주 찾는 메뉴 추가
+		var mainGnbMenuMovInfo = parent.tlc.Biz.getMainGnbMenuMovInfo();
+		if(!!mainGnbMenuMovInfo && mainGnbMenuMovInfo.href == screenId.toLowerCase()) {
+			var $btnBookmarkTit = $(document.createElement("button"));
+			$btnBookmarkTit.attr("type", "button");
+			$btnBookmarkTit.addClass("bookmarkTit");
+			
+			for(var key in mainGnbMenuMovInfo){
+				$btnBookmarkTit.attr("data-" + _private.chgCamelToDataAttr(key), mainGnbMenuMovInfo[key]);
+			}
+			
+			$btnBookmarkTit.append("<span>자주 찾는 메뉴</span>");
+			
+			$btnBookmarkTit.off("click.bookmarkTit").on("click.bookmarkTit", function(){
+				var bookmarkTitUrlAddr = $(this).data("href");
+				var bookmarkTitMenuId= $(this).data("menuId");
+				
+				// 자주 찾는 메뉴 클릭 이벤트
+				if($(this).hasClass("on")) {
+					// 즐겨찾기 삭제
+					parent.$("#ulFavoritesMenu").find("li").each(function(idx, iData) {
+						if(parent.$(iData).data("quklnkMovUrlAddr") == bookmarkTitUrlAddr &&parent.$(iData).data("menuId") == bookmarkTitMenuId) {
+							parent.$(iData).find(".del").trigger("click");
+						}
+					});
+					
+//					$(this).removeClass("on");
+				} else{
+					
+					// 나만의 메뉴 최대갯수 체크
+					if(parent.$("#ulFavoritesMenu").length > _private.MY_MENU_MAX_CNT) {
+						tlc.UI.alert("CST00497", ["나만의 메뉴 추가", _private.MY_MENU_MAX_CNT]);
+						return;
+					}
+					
+					// 즐겨찾기 추가
+					var myMenuItem = {
+						menuParamValu : !!$(this).data("param") ? $(this).data("param") : ""
+						, quklnkMovUrlAddr : $(this).data("href")
+						, menuId : $(this).data("menuId")
+						, quklnkNm : !!$(this).data("menuNm") ? $(this).data("menuNm") : $("#h2IfrmTitl").text()
+					}
+					parent.$("#ulFavoritesMenu").append(parent.tlc.Biz.createMyMenu(myMenuItem));
+					parent.tlc.Biz.processMyMenu();
+					
+//					$(this).addClass("on");
+				}
+			});
+			
+			// 즐겨찾기 dom 추가 
+			if($("#contents").find(".intgSrch").isExt()) {
+				$("#contents").find(".intgSrch").prepend($btnBookmarkTit);
+			} else if($("#contents").find(".consultTop").isExt()) {
+				$("#contents").find(".consultTop").prepend($btnBookmarkTit);
+			} else {
+				$("#contents").prepend($btnBookmarkTit);
+			}
+			
+			// 나만의 메뉴 값이 있을경우
+			var mainMyMenuList = parent.tlc.Biz.getMyMenuList();
+			if(Object.keys(mainMyMenuList).length > 0) {
+				var mainMyMenuListArr =  mainMyMenuList.findIndex(function(item , idx){
+					return item.quklnkMovUrlAddr == screenId.toLowerCase() && item.menuId == mainGnbMenuMovInfo.menuId;
+				});
+				
+				if(mainMyMenuListArr > -1) {
+					$btnBookmarkTit.addClass("on");
+				} else {
+					$btnBookmarkTit.removeClass("on");
+				}
+			}
+		}
+	}
+	
+	/**
+	 * 타이틀 즐겨찾기 영역 초기화
+	 * @memberOf tlc.Biz
+	 */
+	_private.setTitlBmkTrrtVitaIntlz = function(myMenuList) {
+		if(!!!myMenuList) {
+			return;
+		}
+		
+		$(".mainTabArea").find(".ifrmClss").each(function() {
+			var ifmId = $(this).data("id");
+			var scrnId = ifmId.replace("ifm", "");
+			var $iframe = $(this).find("iframe");
+			
+			// class on 영역 삭제
+			$iframe.contents().find("body").find(".bookmarkTit").removeClass("on");
+			
+			// 나만의 메뉴 리스트
+			for(var i = 0; i < myMenuList.length; i++ ){
+				// 화면ID가 같을때
+				if(myMenuList[i].quklnkMovUrlAddr == scrnId && myMenuList[i].menuId == $iframe.contents().find("body").find(".bookmarkTit").data("menuId")) {
+					$iframe.contents().find("body").find(".bookmarkTit").addClass("on");
+				}
+			}
+		});
+	}//
+	
+	/**
+	 * 카멜표기법속성 변환
+	 * @memberOf ga.Biz
+	 */
+	_private.chgCamelToDataAttr = function(str) {
+		return str.replace(/([A-Z])/g,function(arg){
+	    	return "-" + arg.toLowerCase();
+	    });
+	}//
+	
+	/**
+	 * iframe load 이벤트 정의.
+	 * @memberOf tlc.Biz
+	 * @param {object} 메인 Tab 객체
+	 */
+	_private.iframeLoadEvent = function($iframe, $btnMenuTab) {
+		// lnb 클릭 효과 제거
+		if($("#lnb").isExt()) {
+			$("#lnb").find(">ul.lnbMenu li").removeClass("on");
+		}
+		
+		var $body = $iframe.contents().find("body");
+		var $html = $iframe.contents().find("html");
+		var $contents = $body.find("#contents");
+		var scrNm = $body.find("#h2IfrmTitl").text();
+		var scrId = $iframe[0].contentWindow.location.href.split('/').pop().split('.')[0].toUpperCase();
+		
+		// 메뉴명설정ID가 있을경우
+		var menuNmEstYnMenuId = tlc.Utils.getSessionStorage(_private.menuNmEstYnMenuIdSessionStorageKey);
+		if(!!menuNmEstYnMenuId) {
+			tlc.Utils.removeSessionStorage(_private.menuNmEstYnMenuIdSessionStorageKey);
+			
+			var $gnbDataMenu = $("#gnb").find("[data-menu-id="+menuNmEstYnMenuId+"]");
+			if($gnbDataMenu.data("href").toUpperCase() == scrId) {
+				scrNm = $gnbDataMenu.data("menuNm");
+				$body.find("#h2IfrmTitl").text(scrNm);
+			}
+		}
+
+		// 타이틀 설정
+		$iframe.data("title", scrNm);
+		$iframe.data("scrId", scrId);
+		$iframe.removeClass("none");
+
+		// 헤더에 타이틀 설정
+		tlc.UI.setScreenNm(scrNm,scrId);
+		$btnMenuTab.find(">a").eq(0).text(scrNm);
+		$btnMenuTab.find(">a").eq(0).attr("title", scrNm);
+		
+		// body Class 추가
+		$body.addClass("frames");
+		
+		// inner
+		if(!$contents.children("div").hasClass("innerCont")) {
+			$body.addClass("default");
+		} else {
+			$html.css("overflow-y", "hidden");
+		}
+		
+		$body.addClass($contents.attr("class"));
+		$body.removeClass("btnFooter");	// 필요없는 영역으로 body에서 삭제
+
+		setTimeout(function() {
+			var height = $(window).innerHeight();
+			var tempIframeHeight = $iframe.height();
+			var contentsHeight = $iframe.contents().find("body").find("#contents").innerHeight();
+			
+			// iframe 높이 지정
+			if(height == tempIframeHeight) {
+				height++;
+			}
+			
+			if(tlc.App.isApp()){
+				// IOS 낮은버전으로 인한 ifrmClss 높이값 지정
+				$iframe.height(height);
+				$iframe.closest(".ifrmClss").height(height);
+			} else {
+				// 브라우저 돋보기 확대로 인한 높이 100%로 변경
+				$iframe.height("100%");
+				$iframe.closest(".ifrmClss").height("100%");
+			}
+			
+			if(height > contentsHeight) {
+				contentsHeight = height;
+			}
+			
+			if(!$contents.children("div").hasClass("innerCont")) {
+				contentsHeight = 'auto';
+				//$body.css("overflow","auto");
+				if(tlc.App.isApp()){
+					// IOS 낮은버전으로 인한 ifrmClss 높이값 지정
+					if($('.btnMenuTab.active').length){
+						
+						if(tlc.Utils.isIOS()) {
+							$('body').css("overflow","hidden");
+						}
+						
+						$('#header').css("height","auto");
+					}else{
+						$('body').css("overflow","");
+						$('#header').css("height","");
+					}
+					contentsHeight = '100%';
+					$body.css("overflow","auto");
+				}
+			}
+			
+			// iframe body 높이 지정
+			$body.height(contentsHeight);
+			
+		},500);
+	};
+
+	/**
+	 * 메인 탭 클릭 이벤트 정의.
+	 * @memberOf tlc.Biz
+	 * @param {object} event 객체
+	 */
+	_private.eventMainTabClick = function(e, $this) {
+		// 탭 닫기 이벤트
+		if($(e.target).hasClass("btnClose")) {
+			setTimeout(function(){
+				tlc.Biz.closeMainTab($this);
+				
+				// 탭 우측 버튼 조정 
+				_private.btnMoreClassEvent(true);
+			},500);
+
+		// 탭 visible
+		} else if(!$this.hasClass("active")) {
+			
+			var $contDiv = $(".mainTabArea").find(">div[data-id=" + $this.attr("data-id") + "][data-id-seq="+ $this.attr("data-id-seq") + "]");
+
+			// 선택한 탭 제외 비활성
+			$this.siblings().removeClass("active");
+			// 선택한 탭 활성
+			$this.addClass("active");
+			//CSS 변경으로 인한 조정
+			$contDiv.siblings().addClass("none");
+			// 선택한 탭 iframe 영역 활성화
+			$contDiv.removeClass("none");
+			
+			//LICO 알림표시 삭제
+			$this.find("a").removeClass("licoDot");
+						
+			//메인 끄고 탭표시 위치 열기
+			if($(".mainTabArea").hasClass("none")){
+				_private.visibleMainscr(false);
+			}
+			
+			if($contDiv.find("iframe").contents().find("body").find(".btnFooter").isExt()) {
+				$contDiv.find("iframe").contents().find("body").find(".btnFooter").trigger('scroll.btnFooterHeaderWrap');
+			} else {
+				$(window).trigger('scroll.headerWrap');
+			}
+			
+			// 화면명 설정.
+			tlc.UI.setScreenNm($contDiv.find(">iframe").data("title"), $contDiv.find(">iframe").data("scrId"));
+		}
+	};
+
+	/**
+	 *  iframe load 모바일 메뉴 이벤트 정의.
+	 * @memberOf tlc.Biz
+	 * @param {object} 메인 Tab 객체
+	 */
+	_public.getDefaultMyMenuList = function() {
+		var myMenuList;
+		// TFC / LFC일 경우만
+		if(tlc.Biz.isBizFc1ChnlCd() || tlc.Biz.isBizFc2ChnlCd() || tlc.Biz.isBizHbrdChnlCd()) {
+
+			//디폴트 메뉴 설정
+			if(tlc.Biz.isBizFc2ChnlCd()) {
+				// LFC
+				myMenuList = _private.MAIN_MY_MENU_TA2_DEFAULT;
+			} else if(tlc.Biz.isBizHbrdChnlCd()) {
+				// HY
+				myMenuList = _private.MAIN_MY_MENU_HY_DEFAULT;
+			} else {
+				// TFC
+				myMenuList = _private.MAIN_MY_MENU_TA_DEFAULT;
+			}
+			// 교육생일 경우 제외
+			if(tlc.Biz.isEdu()) {
+
+				myMenuList = null;
+			}
+		} 
+
+		return myMenuList;
+	}
+	
+	/**
+	 * 모든탭 닫기/active 탭제외 모두 닫기.
+	 * @memberOf tlc.Biz
+	 * @param {object} 탭 요소
+	 */
+	_public.closeAllMainTab = function(isAll) {
+		//추후 메인탭 더보기 버튼 관련 상세 div 생길시 연동, 초기값 true도 없애기
+		if(tlc.Utils.isIframe()) {
+			return parent.tlc.Biz.closeAllMainTab(isAll);
+		}
+		
+		if(isAll){	
+			//모든창 닫기
+			$(".btnMenuTabArea").find(".menuTabWrap").find(">div").find("a.btnClose").trigger("click");
+		}else{
+			//활성화 된창 빼고 다 닫기
+			$(".btnMenuTabArea").find(".menuTabWrap").find(">div").not(".active").find("a.btnClose").trigger("click");
+		}
+	},
+
+	/**
+	 * 메인 탭 닫기.
+	 * @memberOf tlc.Biz
+	 * @param {object} 탭 요소
+	 * @param {boolean} true/false
+	 */
+	_public.closeMainTab = function(elet, isAllClose) {
+		
+		if(tlc.Utils.isIframe()) {
+			return parent.tlc.Biz.closeMainTab(elet.selector);
+		}
+		
+		var $elet = elet;
+		if(typeof $elet === "string") {
+
+			$elet = $(elet);
+		}
+
+		var $contDiv = $(".mainTabArea").find(">div[data-id=" + $elet.attr("data-id") + "][data-id-seq="+ $elet.attr("data-id-seq") + "]");
+		
+		if(!!isAllClose) {
+			$contDiv = $(".mainTabArea").find(">div[data-id=" + $elet.attr("data-id") + "]");
+		}
+		
+		$contDiv.remove();
+		$elet.remove();
+		
+		// 마지막 탭 영역 visible
+		if($elet.hasClass("active") && $(".btnMenuTabArea").find(".menuTabWrap").find(">div").length > 0) {
+
+			$(".btnMenuTabArea").find(".menuTabWrap").find(">div").last().trigger("click");
+		}
+		
+		if($(window).find(".btnFooter").isExt()) {
+			$(window).find(".btnFooter").trigger('scroll.btnFooterHeaderWrap');
+		} else {
+			$(window).trigger('scroll.headerWrap');
+		}
+
+		if($(".btnMenuTabArea").find(".menuTabWrap").find(">div").length === 0) {
+
+			// 메뉴명 상단에 설정
+			tlc.UI.setScreenNm("", "");
+			// 메인화면 visible true
+			_private.visibleMainscr(true);
+			//더보기 버튼 삭제
+			$(".btnMenuTabArea").find(".menuTabWrap").find("a.more").remove();
+		}
+		
+		// 메뉴탭좌우이동버튼 처리
+		_private.processMenuTabLeftRightMovBtn();
+	};
+
+	/**
+	 * 메인 화면 visible 처리.
+	 * @memberOf tlc.Biz
+	 * @param {boolean} 메인화면 visible true, false
+	 */
+	_private.visibleMainscr = function(isVisible) {
+		// 테스트 기준일자 초기화.
+		$("#headerTestStdate").remove();
+		if(isVisible) {
+
+			// 탭 영역 visible
+			$(".mainTabArea").addClass("none");
+			$(".mainBoxArea").removeClass("none");
+
+			$("#container").addClass("main");
+			
+			$("#contents").addClass("main");
+			// 모바일 비서 visible true
+			$(".mblSctryArea").removeClass("none");
+			// footer
+			$(".footerWrap").removeClass("none");
+			// 메인 서브 토클 버튼
+			$("#btnMainSubToggle").removeClass("on");
+			$("#btnMainSubToggle").addClass("active");
+			$('body').css("overflow","");
+			$('#header').css("height","");
+			
+			// 타이틀
+//			$(".headerCont").find("h2 span").addClass("none");
+			// 다지점 select
+			$(".headerCont").find("h2 select").removeClass("none");
+			// 테스트 기준일자 설정
+			if(tlc.Utils.getSessionStorage("_TEST_STDATE_")) {
+
+				$(".headerCont").find("h2 span").before('<em id="headerTestStdate">' + tlc.Utils.getSessionStorage("_TEST_STDATE_") + '</em> ');
+			}
+			
+			// 탭메뉴 활성화색상 삭제
+			$(".btnMenuTabArea").find(".menuTabWrap").find(">div").removeClass("active");
+			
+			$("html").css("overflow", "visible");
+		} else {
+
+			// 탭 영역 visible
+			$(".mainTabArea").removeClass("none");
+			$(".mainBoxArea").addClass("none");
+
+			$("#container").removeClass("main");
+			
+			$("#contents").removeClass("main");
+			// 모바일 비서 visible false
+			$(".mblSctryArea").addClass("none");
+			// footer
+			$(".footerWrap").addClass("none");
+			// 메인 서브 토클 버튼
+			$("#btnMainSubToggle").addClass("on");
+			$("#btnMainSubToggle").removeClass("active");
+			// 타이틀
+//			$(".headerCont").find("h2 span").removeClass("none");
+			// 다지점 select
+			$(".headerCont").find("h2 select").addClass("none");
+			
+			$("html").css("overflow", "hidden");
+		}
+		
+		_private.btnMoreClassEvent(true);
+	}
+	
+	/**
+	 * 현재탭 닫기
+	 * @memberOf tlc.Biz
+	 */
+	_public.closePsTab = function() {
+		if(tlc.Utils.isIframe()) {
+			return parent.tlc.Biz.closePsTab();
+		}
+		
+		tlc.Biz.closeMainTab($(".btnMenuTabArea").find(".menuTabWrap").find("div.btnMenuTab.active"));
+		
+		// 탭 우측 버튼 조정 
+		_private.btnMoreClassEvent(true);
+	}
+
+	/**
+	 * PC의 탭영역 및 아이프레임영역의 data-id 속성을 변경한다.
+	 * @memberOf tlc.Biz
+	 * @param {string} 화면 ID
+	 */
+	_public.changeTabDataId = function(scrId) {
+
+		if(tlc.Utils.isIframe()) {
+
+			return parent.tlc.Biz.changeTabDataId(scrId);
+		}
+
+		scrId = scrId.toLowerCase();
+
+		if(scrId.indexOf(".") > -1) {
+
+			scrId = scrId.substring(0, scrId.indexOf("."));
+		}
+		//CSS 변경 에 따른 구조 변경
+		var $tabDiv = $(".btnMenuTabArea").find(".menuTabWrap").find(">div.active");
+		var $ifmDiv = $(".mainTabArea").find(">div").eq($tabDiv.index());
+
+		// 탭 영역 data-id 변경
+		$tabDiv.attr("data-id", "ifm" + scrId);
+		$tabDiv.data("id", "ifm" + scrId);
+		// iframe 영역 data-id 변경
+		$ifmDiv.attr("data-id", "ifm" + scrId);
+		$ifmDiv.data("id", "ifm" + scrId);
+	};
+
+	/**
+	 * 교차 오픈 될 수 없는 화면 validate.
+	 * @memberOf tlc.Biz
+	 * @param {string} 화면 ID
+	 * @param {boolean} 자체 화면 갱신 여부
+	 * @param {function} 콜백함수
+	 * 					- true : 기존창닫고 새창 호출
+	 * 					- false : 화면호출 취소
+	 */
+	_public.crsExcpScrValidate = function(scrId, isReload, callbackFunc) {
+
+		if(tlc.Utils.isIframe()) {
+
+			return parent.tlc.Biz.crsExcpScrValidate(scrId, isReload, callbackFunc);
+		}
+		if(typeof callbackFunc === 'undefined'){
+			callbackFunc = function(){};
+		}
+
+		var openScrId;
+		var crsExcpScrList = tlc.Constants.get("CRS_EXCP_SCR", true).LIST;
+		var crosChckTrgtYn = false;	// 해당 화면에 교차체크 대상인지 여부
+
+		// 대문자로 변환
+		scrId = scrId.toUpperCase();
+		
+		
+		for(var i = 0; i < crsExcpScrList.length; i++) {
+			if( crsExcpScrList[i].indexOf(scrId) > -1 ){
+				crosChckTrgtYn = true;
+				break;
+			}
+		}
+		
+		// 교차오픈 대상 아님
+		if(!crosChckTrgtYn){
+			callbackFunc(true);
+			return true;
+		}
+		
+		
+		// 현재 열려 있는 화면 체크
+		var msgs  = [];			  // 닫기전 표시할 메시지
+		var closeTabId = []; // 닫을 화면 모록
+		var isQmScrn = false;	// 교차체크 관련 화면이 QM 업무인지 확인
+		$(".btnMenuTabArea").find(".menuTabWrap").find(">div[data-id]").each(function() {
+			// 열려 있는 화면 ID 대문자
+			openScrId = $(this).attr("data-id").replace("ifm", "").toUpperCase();
+			
+			// 자체 화면 이동이면 현재 활성화 된 탭 영역 체크 안함.
+			if($(this).hasClass("active") && isReload) {
+				return true;//continue
+			}
+			
+			// 같은화면 체크 안함.
+			if(openScrId === scrId) {
+				return true;//continue
+			}
+			
+			
+			for(var i = 0; i < crsExcpScrList.length; i++) {
+				if(crsExcpScrList[i].indexOf(openScrId) == -1 || crsExcpScrList[i].indexOf(scrId) == -1) {
+					// 교차대상아님
+					continue;
+				}
+				
+				closeTabId.push(openScrId.toLowerCase());
+				if(crsExcpScrList[i][2] !== ""){
+					msgs.push(crsExcpScrList[i][2]);
+					isQmScrn = isQmScrn || crsExcpScrList[i][0].substr(0,2) === "QM" || crsExcpScrList[i][1].substr(0,2) === "QM";
+				}
+			}
+			
+		});
+		
+		if(closeTabId.length == 0){
+			callbackFunc(true);
+			return true;
+		}
+		
+		// 메시지(첫번째만 표시 필요시 확장) 처리 후 화면 닫기
+		if(isQmScrn){
+			tlc.UI.confirm("CST00537", msgs[0].split(","), function(isConfirm) {
+				if(isConfirm){
+					for(var j=0; j < closeTabId.length; j++){
+						var $btnMenuTab = $(".btnMenuTabArea").find(".menuTabWrap").find(">[data-id=ifm" + closeTabId[j] + "]");
+						tlc.Biz.closeMainTab($btnMenuTab, true);
+					}
+					callbackFunc(true);
+				}else{
+					callbackFunc(false);
+				}
+				
+			});
+		}else{
+			if(msgs.length > 0){
+				tlc.UI.alert("CST00537", msgs[0].split(","), function() {
+					for(var j=0; j < closeTabId.length; j++){
+						var $btnMenuTab = $(".btnMenuTabArea").find(".menuTabWrap").find(">[data-id=ifm" + closeTabId[j] + "]");
+						tlc.Biz.closeMainTab($btnMenuTab, true);
+					}
+					callbackFunc(true);
+				});
+			}else{
+				for(var j=0; j < closeTabId.length; j++){
+					var $btnMenuTab = $(".btnMenuTabArea").find(".menuTabWrap").find(">[data-id=ifm" + closeTabId[j] + "]");
+					tlc.Biz.closeMainTab($btnMenuTab, true);
+				}
+				callbackFunc(true);
+			}
+			
+		}
+		
+	};
+	
+	/**
+	 * 메인탭 다중화면 개수 validate
+	 * @param {string} 화면 ID
+	 * @param {function} 콜백함수
+	 * 					- true : 다중화면 체크 완료
+	 * 					- false : 다중화면 개수 초과
+	 */
+	_public.mainTabMlttCcrValidate = function(scrId, callbackFunc) {
+		if(tlc.Utils.isIframe()) {
+			return parent.tlc.Biz.mainTabMlttCcrValidate(scrId, callbackFunc);
+		}
+		var scrnInfo = tlc.Biz.getMultiScreenInfo(scrId);
+		
+		if(tlc.Utils.isNotEmpty(scrnInfo) && $(".btnMenuTabArea").find(".menuTabWrap").find(">div.btnMenuTab[data-id=ifm"+scrnInfo.scrnId+"]").length >= scrnInfo.openCnt) {
+			tlc.UI.alert("CST00536", "(" + scrnInfo.scrnNm + ")" + scrnInfo.openCnt);
+			if(!!callbackFunc){
+				callbackFunc(false);
+			}
+		}else{
+			if(!!callbackFunc){
+				callbackFunc(true);
+			}
+		}
+	}
+	
+	/**
+	 * 허용 불가 팝업 validate.
+	 * @memberOf tlc.Biz
+	 * @param {string} 화면 ID
+	 * @param {function} 콜백함수
+	 */
+	_public.popExcpScrValidate = function(scrId, callbackFunc) {
+		var openScrId;
+		var popExcpScrList = tlc.Constants.get("POP_EXCP_SCR", true).LIST;
+		var popExcpTrgtYn = false;	// 해당 팝업이 오픈불가 대상인지 여부
+		
+		// 대문자로 변환
+		scrId = scrId.toUpperCase();
+		
+		for(var i = 0; i < popExcpScrList.length; i++) {
+			if( popExcpScrList[i].indexOf(scrId) > -1 ){
+				popExcpTrgtYn = true;
+				break;
+			}
+		}
+		
+		// 오픈불가 대상 아님
+		if(!popExcpTrgtYn){
+			callbackFunc(true);
+			return true;
+		}
+		
+		// 현재 열려 있는 화면 체크
+		var msgs  = [];			  // 닫기전 표시할 메시지
+		$(".btnMenuTabArea").find(".menuTabWrap").find(">div[data-id]").each(function() {
+			// 열려 있는 화면 ID 대문자
+			openScrId = $(this).attr("data-id").replace("ifm", "").toUpperCase();
+				
+			for(var i = 0; i < popExcpScrList.length; i++) {
+				if(popExcpScrList[i].indexOf(openScrId) > -1 && popExcpScrList[i].indexOf(scrId) > -1) {
+					// 오픈불가
+					msgs.push(popExcpScrList[i][2]);
+					break;
+				}				
+			}
+			
+		});
+		
+		if(msgs.length > 0){
+			tlc.UI.alert("CST00537", msgs[0].split(","));
+			callbackFunc(false);
+		} else {
+			callbackFunc(true);
+		}
+	}	
+
+	
+	/**
+	 * 그룹코드에 대한 공통코드 리스트를 조회한다.
+	 * @memberOf tlc.Biz
+	 * @param {object} 공통코드 조회 option, 또는 통합코드 ID
+	 * @param {function} 콜백함수
+	 * @param {boolean} 로딩바를 표시할지 여부
+	 */
+	_public.getCdList = function(option, callbackFunc, isLoadingShow){
+
+		// 기본 옵션값
+		var _option = {
+				unfcCdId : "",			// 통합코드 ID(필수)
+				cdAsrtTypeBitCd : "",	// 코드분류유형비트코드 : 해당 번호 및 전체(20)코드
+				cdVldtValuHanNm : "",	// 코드유효값한글명 명이 있는 경우 like %cdEftvVluKorNm% 로 검색
+				cdVldtValu : "",		// 코드유효값 있는 경우 like 'cdEftvVluKorNm%' 로 검색
+				cdVldtValuNm : "",		// 코드유효값명 있는 경우 like 'cdEftvVluKorNm%' 로 검색
+				sppoCdVldtValu : "",	// 상위코드유효값
+				sysId : ""				// 공통코드를 가져올 대상 시스템(기본 메타, ICM, GABS)
+		}
+
+		var param = {
+		}
+
+		if(typeof option == "string"){
+			_option.unfcCdId = option;
+		}else if(typeof option == "object"){
+
+			for(var key in option){
+				if(typeof _option[key] != "undefined"){
+					_option[key] = option[key];
+				}
+			}
+
+		}else{
+			tlc.Debug.log("[tlc.Biz.getCode] 공통코드 조회 파라미터값이 잘못되었습니다.", true);
+			return;
+		}
+
+		var isLoadingShow = !!isLoadingShow;
+		var ajaxOption = {
+				trId : "COCOMSM000M01R"
+				, jsonData : _option
+				, isLoadingShow : isLoadingShow
+				, successFunc : function(res){
+					if(!!callbackFunc){
+						callbackFunc(res.cmnnCdDtptList);
+					}
+				}
+		};
+
+		tlc.Ajax.send(ajaxOption);
+
+	};
+
+	/**
+	 * 코드에 대한 코드값을 조회한다.
+	 * @memberOf tlc.Biz
+	 * @param {string} 그룹코드
+	 * @param {string} 코드
+	 * @param {boolean} 약어명여부
+	 * @param {function} 콜백함수
+	 */
+	_public.getCodeValue = function(groupCd, code, isAbbr, callbackFunc){
+		var param = {
+				unfcCdId : groupCd,
+				cdVldtValu : code
+		}
+		var ajaxOption = {
+				trId : "COCOMSM000M07R"
+				, jsonData : param
+				, isLoadingShow : false
+				, async : false
+				, successFunc : function(res){
+					var codeName;
+					if(isAbbr){
+						codeName = res.cdVldtValuHnglAbrNm;
+					}else{
+						codeName = res.cdVldtValuHanNm;
+					}
+					if(!!callbackFunc){
+						callbackFunc(codeName);
+					}
+
+				}
+		};
+
+		tlc.Ajax.send(ajaxOption);
+
+
+	};
+
+	/**
+	 * 세션시간을 연장한다.
+	 * @memberOf tlc.Biz
+	 */
+	_public.processSesnExtn = function(){
+		var ajaxOption = {
+				trId : "COCOMSM000M19R"
+				, jsonData : {}
+				, isLoadingShow : false
+				, async : false
+				, successFunc : function(res){
+					tlc.UI.checkSessionTimeout();
+				}
+		};
+
+		tlc.Ajax.send(ajaxOption);
+	};
+
+	/**
+	 * 세션시간을 연장한다.
+	 * @memberOf tlc.Biz
+	 */
+	_public.recordScrUseLog = function(scrnId, scrnNm, callbackFunc){
+
+		var ajaxOption = {
+				trId : "COCOMSM000M20C"
+				, jsonData : { "scrnId"    : scrnId
+					              , "scrnNm" : scrnNm }
+				, isLoadingShow : false
+				, async : false
+				, successFunc : function(res){
+					if(!!callbackFunc){
+						callbackFunc(res);
+					}
+				}
+		};
+
+		tlc.Ajax.send(ajaxOption);
+	};
+
+	/**
+	 * 로그아웃을 처리한다.
+	 * @memberOf tlc.Biz
+	 * @param {boolean} 알림메시지 없이 자동으로 로그아웃 처리 여부
+	 */
+	_public.logout = function(isAutoLgout){
+
+		if(tlc.Utils.isIframe()){
+
+			return parent.tlc.Biz.logout(isAutoLgout);
+		}
+
+		isAutoLgout = !!isAutoLgout;
+
+		var logoutFn =  function(){
+			var option = {
+				trId : "COLGISM001M02R"
+				, jsonData : {}
+				, isLoadingShow : true
+				, successFunc : function(res){
+					tlc.Utils.clearSessionStorage();
+					// 앱일 경우.
+					if(tlc.App.isApp()) {
+						tlc.UI.loadingShow();
+
+						if(tlc.Constants.get("SYSTEM.SERVER_TYEP") != "DEV") {
+							tlc.App.rlsMdmScurty(function(){
+								// 앱 종료
+								tlc.App.exitApp();
+							});
+						} else {
+							// 앱 종료
+							tlc.App.exitApp();							
+						}
+					}else{
+						if(tlc.Utils.isEmpty(res.movUrlAddr)){
+							tlc.UI.goPage("colgism001m.msv");
+						}else{
+							self.close();
+							location.href = res.movUrlAddr;
+
+						}
+					}
+				}
+			};
+
+			tlc.Ajax.send(option);
+		}
+
+		// 알림없이 로그아웃 처리
+		if(isAutoLgout){
+			logoutFn();
+			return;
+		}
+
+		// 사용자 알림 후 로그아웃 처리
+		tlc.UI.confirm("CST00516", function(isConfirm) {
+			if(isConfirm) {
+				logoutFn();
+			}
+
+		});
+	}
+
+	/**
+	 * 로그인 사용자정보를 세션Client Session 에 저장한다.<br>
+	 * @memberOf tlc.Biz
+	 * @param {object} 로그인정보 Object
+	 */
+	_public.setLoginInfo = function(loginInfo){
+		tlc.Utils.setSessionStorage(_private.loginInfoSessionStorageKey, JSON.stringify(loginInfo));
+
+	}
+
+	/**
+	 * 로그인 사용자의 사진정보를 세션Client Session에 저장한다.<br>
+	 * @memberOf tlc.Biz
+	 * @return {object} 사진정보 Object
+	 */
+	_public.setLoginPhoto = function(photoInfo){
+		var loginInfo = _public.getLoginInfo();
+		var $target = null;
+		if(!!photoInfo) {
+
+			if(!!photoInfo.phtgAtchFileIdEncr) {
+
+				loginInfo.phtgAtchFileIdEncr = photoInfo.phtgAtchFileIdEncr;
+			}
+
+			if(!!photoInfo.phtgAtchFileSriaNoEncr) {
+
+				loginInfo.phtgAtchFileSriaNoEncr = photoInfo.phtgAtchFileSriaNoEncr;
+			}
+
+			$target = $("#topFcImg", window.parent.document);
+			tlc.Utils.setSessionStorage(_private.loginInfoSessionStorageKey, JSON.stringify(loginInfo));
+		} else {
+			$target = $("[data-fc-profile-img]");
+		}
+
+		if ($target != null) {
+			var imgSrc = '';
+			if (tlc.Utils.isNotEmpty(loginInfo.phtgAtchFileIdEncr)) {
+				imgSrc = "/comFileDown?atchFileIdEncr=" + loginInfo.phtgAtchFileIdEncr + "&atchFileSriaNoEncr=" + loginInfo.phtgAtchFileSriaNoEncr;
+			} else {
+				imgSrc = "/resources/images/common/img_no_user.png";
+			}
+
+			$target.attr("src", imgSrc);
+		}
+
+	}
+
+	/**
+	 * 로그인 사용자의 세션정보를 반환한다.<br>
+	 * 화면에서 사용하는 세션 정보는 최소한의 정보만 반환하며, 화면 View 용도로만 사용한다.
+	 * @memberOf tlc.Biz
+	 * @return {object} 로그인정보 Object
+	 */
+	_public.getLoginInfo = function(isBrofInfoRtnYn){
+		if(tlc.Biz.isLogin()) {
+			
+			if(!!isBrofInfoRtnYn && isBrofInfoRtnYn == true) {
+				return JSON.parse(tlc.Utils.getSessionStorage(_private.loginInfoSessionStorageKey));
+			} else {
+				var loginInfo = JSON.parse(tlc.Utils.getSessionStorage(_private.loginInfoSessionStorageKey));
+				
+				// 지점정보 실정보가있을경우 실번호로 대체
+				loginInfo.brofNo = !!loginInfo.ognzRmNo ? loginInfo.ognzRmNo : loginInfo.brofNo;
+				loginInfo.brofNm = !!loginInfo.aognNm ? loginInfo.aognNm : loginInfo.brofNm;
+				loginInfo.brofNoEncr = !!loginInfo.ognzRmNoEncr ? loginInfo.ognzRmNoEncr : loginInfo.brofNoEncr;
+				
+				return loginInfo;
+			}
+
+		} else {
+
+			this.logout(true);
+			return null;
+		}
+	}
+
+	/**
+	 * 로그인 상태 여부를 반환한다.<br>
+	 * @memberOf tlc.Biz
+	 * @return {boolean} 로그인 여부
+	 */
+	_public.isLogin = function() {
+		var loginInfo = tlc.Utils.getSessionStorage(_private.loginInfoSessionStorageKey);
+		return !(loginInfo == null || typeof loginInfo == "undefined");
+	}
+
+	/**
+	 * SSO를 통해 로그인 했는지 여부를 반환한다.<br>
+	 * @memberOf tlc.Biz
+	 * @return {boolean} SSO 로그인 여부
+	 */
+	_public.isSSO = function(){
+		if(!!this.getLoginInfo()) {
+
+			return tlc.Constants.get("SfaLogiMdiumCd.SSO") == this.getLoginInfo().sfaLogiMdiumCd;
+		}
+	}
+
+
+	/**
+	 * 업무 수수료 채널 코드를 반환한다.
+	 * @memberOf tlc.Biz
+	 * @return {string} 업무 수수료채널코드(COMS_CHNN_CD)
+	 */
+	_public.getBizSaleChnlCd = function() {
+		return this.getLoginInfo().dutjComsChnnCd;
+	}
+
+
+	/**
+	 * 업무 조직분류코드를 반환한다.
+	 * @memberOf tlc.Biz
+	 * @return {string} 업무 조직분류코드(OGNZ_ASRT_CD)
+	 */
+	_public.getBizOgnzAsrtCd = function() {
+		return this.getLoginInfo().dutjOgnzAsrtCd;
+	}
+
+
+	/**
+	 * 업무채널이 FM(TA) 채널인지 여부 를 반환한다.
+	 * @memberOf tlc.Biz
+	 * @return {boolean}
+	 */
+	_public.isBizFmChnlCd = function() {
+		if(this.getLoginInfo() == null){
+			return true;
+		}
+
+		var dutjOgnzAsrtCd = this.getLoginInfo().dutjOgnzAsrtCd;
+
+		if(tlc.Constants.get("OgnzAsrtCd.LFC") == dutjOgnzAsrtCd){
+			return false;
+		} else if(tlc.Constants.get("OgnzAsrtCd.SOHO") == dutjOgnzAsrtCd){
+			return false;
+		} else if(tlc.Constants.get("OgnzAsrtCd.HBRD") == dutjOgnzAsrtCd){
+			return false;
+		}else{
+			return true;
+		}
+	}
+
+	/**
+	 * 업무채널이 GA 채널인지 여부 를 반환한다.
+	 * @memberOf tlc.Biz
+	 * @return {boolean}
+	 */
+	_public.isBizGaChnlCd = function() {
+		return false;
+	}
+
+	/**
+	 * 업무채널이 FC1(TFC) 채널인지 여부 를 반환한다.
+	 * @memberOf tlc.Biz
+	 * @return {boolean}
+	 */
+	_public.isBizFc1ChnlCd = function() {
+		return tlc.Biz.isBizFmChnlCd();
+	}
+	
+	/**
+	 * 업무채널이 FC2(LFC) 채널인지 여부 를 반환한다.
+	 * @memberOf tlc.Biz
+	 * @return {boolean}
+	 */
+	_public.isBizFc2ChnlCd = function() {
+		if(this.getLoginInfo() == null) {
+			return false;
+		}
+		
+		var dutjOgnzAsrtCd = this.getLoginInfo().dutjOgnzAsrtCd;
+		if(tlc.Constants.get("OgnzAsrtCd.LFC") == dutjOgnzAsrtCd) {
+			return true;
+		} else if(tlc.Constants.get("OgnzAsrtCd.SOHO") == dutjOgnzAsrtCd){
+			return true;
+		} else {
+			return false;
+		}
+	}
+	
+	/**
+	 * 업무채널이 SOHO 채널인지 여부 를 반환한다.
+	 * @memberOf tlc.Biz
+	 * @return {boolean}
+	 */
+	_public.isBizSohoChnlCd = function() {
+		if(this.getLoginInfo() == null){
+			return false;
+		}
+
+		var dutjOgnzAsrtCd = this.getLoginInfo().dutjOgnzAsrtCd;
+		if(tlc.Constants.get("OgnzAsrtCd.SOHO") == dutjOgnzAsrtCd){
+			return true;
+		}else{
+			return false;
+		}
+	}
+	
+	/**
+	 * 업무채널이 HY 채널인지 여부 를 반환한다.
+	 * @memberOf tlc.Biz
+	 * @return {boolean}
+	 */
+	_public.isBizHbrdChnlCd = function() {
+		if(this.getLoginInfo() == null){
+			return false;
+		}
+
+		var dutjOgnzAsrtCd = this.getLoginInfo().dutjOgnzAsrtCd;
+		if(tlc.Constants.get("OgnzAsrtCd.HBRD") == dutjOgnzAsrtCd){
+			return true;
+		}else{
+			return false;
+		}
+	}
+	
+	/**
+	 * <p> 로그인 사용자가 TA(FM)채널 AiTOM(소득목표,플래너,코칭,리크루팅) 관리자 역할을 할수 있는지 여부를 반환한다. </p>
+	 * <pre>
+	 *
+	 * </pre>
+	 * @memberOf tlc.Biz
+	 * @return
+	 */
+	_public.isAitomIncPlanCchnMngrRole = function(){
+		return "Y" === tlc.Biz.getLoginInfo().isAitomIncPlanCchnMngrRole;
+	}
+	
+	/**
+	 * <p> 로그인 사용자가 TA(FM)채널 AiTOM(고객감동,허브,오늘) 관리자 역할을 할수 있는지 여부를 반환한다. </p>
+	 * <pre>
+	 *
+	 * </pre>
+	 * @memberOf tlc.Biz
+	 * @return
+	 */
+	_public.isAitomCstHubTodayMngrRole = function(){
+		return "Y" === tlc.Biz.getLoginInfo().isAitomCstHubTodayMngrRole;
+	}
+	
+	/**
+	 * <p> 로그인 사용자가 고객프로그램관리자 역할을 할수 있는지 여부를 반환한다. </p>
+	 * <pre>
+	 *
+	 * </pre>
+	 * @memberOf tlc.Biz
+	 * @return
+	 */
+	_public.isFmCustPgmMngrRole = function(){
+		return "Y" === tlc.Biz.getLoginInfo().isFmCustPgmMngrRole;
+	}
+	
+	/**
+	 * <p> 로그인 사용자가 TA(FM)채널 고객관리 관리자 역할을 할수 있는지 여부를 반환한다. </p>
+	 * <pre>
+	 *
+	 * </pre>
+	 * @memberOf tlc.Biz
+	 * @return
+	 */
+	_public.isFMCustMgmtMngrRole = function(){
+		return "Y" === tlc.Biz.getLoginInfo().isFMCstMagMngrRole;
+	}
+
+	/**
+	 * <p> 로그인 사용자가 TA(FM)채널 가입설계청약 관리자 역할을 할수 있는지 여부를 반환한다. </p>
+	 * <pre>
+	 *
+	 * </pre>
+	 * @memberOf tlc.Biz
+	 * @return
+	 */
+	_public.isFMIllustAppMngrRole = function(){
+		return "Y" === tlc.Biz.getLoginInfo().isFMEtplSucoMngrRole;
+	}
+
+	/**
+	 * <p> 로그인 사용자가 TA(FM)채널 계약관리 관리자 역할을 할수 있는지 여부를 반환한다. </p>
+	 * <pre>
+	 *
+	 * </pre>
+	 * @memberOf tlc.Biz
+	 * @return
+	 */
+	_public.isFMPlcMgmtMngrRole = function(){
+		return "Y" === tlc.Biz.getLoginInfo().isFMConMagMngrRole;
+	}
+
+	/**
+	 * <p> 로그인 사용자가 TA(FM)채널 KC 관리자 역할을 할수 있는지 여부를 반환한다. </p>
+	 * <pre>
+	 *
+	 * </pre>
+	 * @memberOf tlc.Biz
+	 * @return
+	 */
+	_public.isFMKcMngrRole = function(){
+		return "Y" === tlc.Biz.getLoginInfo().isFMKcMngrRole;
+	}
+
+	/**
+	 * <p> 로그인 사용자가 가입설계청약 상품설명서관리자 역할을 할수 있는지 여부를 반환한다. </p>
+	 * <pre>
+	 *
+	 * </pre>
+	 * @memberOf tlc.Biz
+	 * @return
+	 */
+	_public.isIllustAppPiglMngr = function(){
+		return "Y" === tlc.Biz.getLoginInfo().isEtplSucoPiglMngr;
+	}
+
+	/**
+	 * <p> 로그인 사용자가 BOS(총무) 역할을 할수 있는지 여부를 반환한다. </p>
+	 * <pre>
+	 *
+	 * </pre>
+	 * @memberOf tlc.Biz
+	 * @return
+	 */
+	_public.isBOS = function(){
+		return "Y" === tlc.Biz.getLoginInfo().isFMBosRole;
+	}
+
+	/**
+	 * <p> 로그인 사용자가 TA(FM)채널 SM 역할을 할수 있는지 여부를 반환한다. </p>
+	 * <pre>
+	 *
+	 * </pre>
+	 * @memberOf tlc.Biz
+	 * @return
+	 */
+	_public.isSMRole = function(){
+		return "Y" === tlc.Biz.getLoginInfo().isSMRole;
+	}
+
+	/**
+	 * <p> 로그인 사용자가 TA(FM)채널 BOS 역할을 할수 있는지 여부를 반환한다. </p>
+	 * <pre>
+	 *
+	 * </pre>
+	 * @memberOf tlc.Biz
+	 * @return
+	 */
+	_public.isFMBosRole = function(){
+		return "Y" === tlc.Biz.getLoginInfo().isFMBosRole;
+	}
+	
+	/**
+	 * <p> 로그인 사용자가 RO(본부장) 신분인지 여부를 반환한다. </p>
+	 * <pre>
+	 *
+	 * </pre>
+	 * @memberOf tlc.Biz
+	 * @return
+	 */
+	_public.isRO = function(){
+		return "Y" === tlc.Biz.getLoginInfo().isRO;
+	}
+
+	/**
+	 * <p> 로그인 사용자가 FM채널 ROMA 역할을 할수 있는지 여부를 반환한다.  </p>
+	 * <pre>
+	 *
+	 * </pre>
+	 * @memberOf tlc.Biz
+	 * @return
+	 */
+	_public.isFMRomaRole = function(){
+		return "Y" === tlc.Biz.getLoginInfo().isFMRomaRole;
+	}
+	
+	/**
+	 * <p> 로그인 사용자가 LFC채널 ROMA 역할을 할수 있는지 여부를 반환한다.  </p>
+	 * <pre>
+	 *
+	 * </pre>
+	 * @memberOf tlc.Biz
+	 * @return
+	 */
+	_public.isFM2RomaRole = function(){
+		return "Y" === tlc.Biz.getLoginInfo().isFM2RomaRole;
+	}
+
+	/**
+	 * <p> 로그인 사용자가 교육생인지 있는지 여부를 반환한다. </p>
+	 * <pre>
+	 *
+	 * </pre>
+	 * @memberOf tlc.Biz
+	 * @return
+	 */
+	_public.isEdu= function(){
+		return "Y" === tlc.Biz.getLoginInfo().isEdu;
+	}
+
+	/**
+	 * <p> 로그인 사용자가 FC 여부를 반환한다. </p>
+	 * <pre>
+	 *
+	 * </pre>
+	 * @memberOf tlc.Biz
+	 * @return
+	 */
+	_public.isFC = function(){
+		return "Y" === tlc.Biz.getLoginInfo().isFC;
+	}
+	
+	/**
+	 * <p> 로그인 사용자가 SM 여부를 반환한다. </p>
+	 * <pre>
+	 *
+	 * </pre>
+	 * @memberOf tlc.Biz
+	 * @return
+	 */
+	_public.isSM = function(){
+		return "Y" === tlc.Biz.getLoginInfo().isSM;
+	}
+	
+	/**
+	 * <p> 로그인 사용자가 AM 여부를 반환한다. </p>
+	 * <pre>
+	 *
+	 * </pre>
+	 * @memberOf tlc.Biz
+	 * @return
+	 */
+	_public.isAM = function(){
+		return "Y" === tlc.Biz.getLoginInfo().isAM;
+	}
+	
+	/**
+	 * <p> 로그인 사용자가 BM 여부를 반환한다. </p>
+	 * <pre>
+	 *
+	 * </pre>
+	 * @memberOf tlc.Biz
+	 * @return
+	 */
+	_public.isBM = function(){
+		return "Y" === tlc.Biz.getLoginInfo().isBM;
+	}
+	
+//	/**
+//	 * <p> 로그인 사용자가 FC-팀장(VM-FM권한) 여부를 반환한다. </p>
+//	 * <pre>
+//	 *
+//	 * </pre>
+//	 * @memberOf tlc.Biz
+//	 * @return
+//	 */
+//	_public.isFcTmma = function(){
+//		return "Y" === tlc.Biz.getLoginInfo().isFcTmma;
+//	}
+
+	/**
+	 * <p> 로그인 사용자가 GSL 여부를 반환한다. </p>
+	 * <pre>
+	 *
+	 * </pre>
+	 * @memberOf tlc.Biz
+	 * @return
+	 */
+	_public.isGSL = function(){
+		return "Y" === tlc.Biz.getLoginInfo().isGSL;
+	}
+
+	/**
+	 * <p> 로그인 사용자가 SSL 여부를 반환한다. </p>
+	 * <pre>
+	 *
+	 * </pre>
+	 * @memberOf tlc.Biz
+	 * @return
+	 */
+	_public.isSSL = function(){
+		return "Y" === tlc.Biz.getLoginInfo().isSSL;
+	}
+
+	/**
+	 * <p> 로그인 사용자가 ESL 여부를 반환한다. </p>
+	 * <pre>
+	 *
+	 * </pre>
+	 * @memberOf tlc.Biz
+	 * @return
+	 */
+	_public.isESL = function(){
+		return "Y" === tlc.Biz.getLoginInfo().isESL;
+	}
+
+	/**
+	 * <p> 로그인 사용자가 FM채널 ESL 역할을 할수 있는지 여부를 반환한다. </p>
+	 * <pre>
+	 *
+	 * </pre>
+	 * @memberOf tlc.Biz
+	 * @return
+	 */
+	_public.isESLRole = function(){
+		return "Y" === tlc.Biz.getLoginInfo().isESLRole;
+	}
+	
+	/**
+	 * <p> 로그인 사용자가 FC사용자(HY_VM) 권한 역할을 할 수 있는지 여부를 반환한다. </p>
+	 * <pre>
+	 *
+	 * </pre>
+	 * @memberOf tlc.Biz
+	 * @return
+	 */
+	_public.isHyVmFcRole = function(){
+		return "Y" === tlc.Biz.getLoginInfo().isHyVmFcRole;
+	}
+	
+	/**
+	 * <p> 로그인 사용자가 FM사용자(HY_VM) 권한 역할을 할 수 있는지 여부를 반환한다. </p>
+	 * <pre>
+	 *
+	 * </pre>
+	 * @memberOf tlc.Biz
+	 * @return
+	 */
+	_public.isHyVmFmRole = function(){
+		return "Y" === tlc.Biz.getLoginInfo().isHyVmFmRole;
+	}
+	
+	/**
+	 * <p> 로그인 사용자가 BM사용자(HY_VM) 권한 역할을 할 수 있는지 여부를 반환한다. </p>
+	 * <pre>
+	 *
+	 * </pre>
+	 * @memberOf tlc.Biz
+	 * @return
+	 */
+	_public.isHyVmBmRole = function(){
+		return "Y" === tlc.Biz.getLoginInfo().isHyVmBmRole;
+	}
+	
+	/**
+	 * <p> 로그인 사용자가 AM사용자(HY_VM) 권한 역할을 할 수 있는지 여부를 반환한다. </p>
+	 * <pre>
+	 *
+	 * </pre>
+	 * @memberOf tlc.Biz
+	 * @return
+	 */
+	_public.isHyVmAmRole = function(){
+		return "Y" === tlc.Biz.getLoginInfo().isHyVmAmRole;
+	}
+	
+	/**
+	 * <p> 로그인 사용자가 FC사용자(HY_ACE) 권한 역할을 할 수 있는지 여부를 반환한다. </p>
+	 * <pre>
+	 *
+	 * </pre>
+	 * @memberOf tlc.Biz
+	 * @return
+	 */
+	_public.isHyAceFcRole = function(){
+		return "Y" === tlc.Biz.getLoginInfo().isHyAceFcRole;
+	}
+	
+	/**
+	 * <p> 로그인 사용자가 SM사용자(HY_ACE) 권한 역할을 할 수 있는지 여부를 반환한다. </p>
+	 * <pre>
+	 *
+	 * </pre>
+	 * @memberOf tlc.Biz
+	 * @return
+	 */
+	_public.isHyAceSmRole = function(){
+		return "Y" === tlc.Biz.getLoginInfo().isHyAceSmRole;
+	}
+	
+	/**
+	 * <p> 로그인 사용자가 SM사용자(HY_ACE) 권한 역할을 할 수 있는지 여부를 반환한다. </p>
+	 * <pre>
+	 *
+	 * </pre>
+	 * @memberOf tlc.Biz
+	 * @return
+	 */
+	_public.isHyAceBmRole = function(){
+		return "Y" === tlc.Biz.getLoginInfo().isHyAceBmRole;
+	}
+
+	/**
+	 * <p> 로그인 사용자가 팀장(SM 또는 ESL)인지 여부를 반환한다. </p>
+	 * <pre>
+	 *
+	 * </pre>
+	 * @memberOf tlc.Biz
+	 * @return
+	 */
+	_public.isTeamMngr = function(){
+		return (tlc.Constants.get("SfaScpsCd.SM") === tlc.Biz.getLoginInfo().sfaScpsCd || tlc.Constants.get("SfaScpsCd.ESL") === tlc.Biz.getLoginInfo().sfaScpsCd);
+	}
+
+	/**
+	 * <p> 로그인 사용자가 팀장 역할(SM 또는 ESL)을 할수 있는지 여부를 반환한다. </p>
+	 * <pre>
+	 *
+	 * </pre>
+	 * @memberOf tlc.Biz
+	 * @return
+	 */
+	_public.isTeamMngrRole = function(){
+		return ("Y" === tlc.Biz.getLoginInfo().isESLRole || "Y" === tlc.Biz.getLoginInfo().isSMRole || "Y" === tlc.Biz.getLoginInfo().isHyAceSmRole || "Y" === tlc.Biz.getLoginInfo().isHyVmAmRole);
+	}
+
+	/**
+	 * <p> 로그인 사용자가 NewSalesModel 조직인지 여부를 반환한다. </p>
+	 * <pre>
+	 *
+	 * </pre>
+	 * @memberOf tlc.Biz
+	 * @return
+	 */
+	_public.isNSM = function(){
+		return ("Y" === tlc.Biz.getLoginInfo().isNSM);
+	}
+
+
+	/**
+	 * 로그인 사용자의 FC 번호를 반환한다.
+	 * @memberOf tlc.Biz
+	 * @return {string} FC번호
+	 */
+	_public.getFcNo = function(){
+		return this.getLoginInfo().fcPrafNo;
+	}
+
+	/**
+	 * 로그인 사용자의 데이터원천회사코드를 반환한다.(OL/SL)
+	 * @memberOf tlc.Biz
+	 * @return {string} FC번호
+	 */
+	_public.getDataSourcCoCd = function(){
+		return this.getLoginInfo().dataSourcCoCd;
+	}
+	
+	/**
+	 * 로그인 사용자 내근직 여부를 반환한다.
+	 * @memberOf tlc.Biz
+	 */
+	_public.isDsjYn = function(){
+		return tlc.Biz.getLoginInfo().prafTypeCd == tlc.Constants.get("PrafTypeCd.IDJ");
+	}
+
+	/**
+	 * URL 기준 화면 ID 를 반환한다.
+	 * @memberOf tlc.Biz
+	 * @return {string} 화면ID
+	 */
+	_public.getScreenId = function(){
+		var screenId = location.href;
+		screenId = screenId.substr(screenId.lastIndexOf('/') +1);
+		screenId = screenId.split('.')[0];
+
+		return screenId;
+	}
+
+	/**
+	 * 현재 실제로 표시되고 있는 화면(팝업 제외)의 화면 ID를 반환한다.
+	 * @memberOf tlc.Biz
+	 * @return {string} 화면ID
+	 */
+	_public.getCurScreenId = function(){
+		if(tlc.Utils.isSmartPhone()) {
+		   // 스마트폰일때
+		    return this.getScreenId();
+		} else {
+			var $contentsTitl = $("#contents").children("h2").first();
+			
+			// 탭구조로 인한 분기처리
+			if($("#contents").find(".intgSrch").isExt()) {
+				$contentsTitl = $("#contents").find(".intgSrch").children("h2").first();
+			} else if($("#contents").find(".consultTop").isExt()) {
+				$contentsTitl = $("#contents").find(".consultTop").children("h2").first();
+			}
+			
+			var contentsTitlScreenId = $contentsTitl.data("screenId");
+			if(!!$contentsTitl.data("sppoScreenId")) {
+				contentsTitlScreenId =  $contentsTitl.data("sppoScreenId");
+			}
+			
+			if(!!!contentsTitlScreenId) {
+				// 메인/탭에 대해 화면ID를 못가져왔을때
+				if($(".ui-dialog").last().find(".ui-dialog-titlebar").find('.ui-dialog-title').isExt()) {
+					var contentsPopTitlScreenId = $(".ui-dialog").last().find(".ui-dialog-titlebar").find('.ui-dialog-title').data("screenId");
+					if(!!contentsPopTitlScreenId) {
+						contentsTitlScreenId = contentsPopTitlScreenId;
+					}
+				}
+			}
+			
+			return contentsTitlScreenId;
+		}
+	}
+
+	/**
+	 * 현재 활성화되어있는 화면 ID와 화면명을 반환한다.
+	 * @memberOf tlc.Biz
+	 * @return {string} 화면ID
+	 */
+	_public.getCurScreenInfo = function (scrnId, callbackFunc) {
+
+		var param = {
+			scrnId: (scrnId||'').toUpperCase(),
+			puseYn: 'Y'
+		};
+
+		var ajaxOption = {
+			trId : "COCOMSM000M55R"
+			, isLoadingShow : false
+			, jsonData : param
+			, successFunc : function(res){
+				if(!!callbackFunc){
+					callbackFunc(res);
+				}
+			}
+		};
+		tlc.Ajax.send(ajaxOption);
+
+	}
+	
+	/**
+	 * 현재 표시되고 있는 탭 ID를 반환한다.
+	 * @memberOf tlc.Biz
+	 * @return {string} 화면ID
+	 */
+	_public.getTabScreenId = function(){
+		if(!tlc.Utils.isSmartPhone()) {
+			var tabScrnId = '';
+			
+			// 스마트폰이 아닐때
+			var $tabLi = $('.tabArea').find('ul.tab').find('li.on');
+			if(!!$tabLi.data('scrnId')) {
+				tabScrnId = $tabLi.data('scrnId');
+			}
+			
+		    return tabScrnId;
+		} 
+	}
+
+	/**
+	 * 다중화면 정보 조회
+	 * @memberOf tlc.Biz
+	 * @return {object} 다중화면 정보 Object 
+	 */
+	_public.getMultiScreenInfo = function(scrId) {
+		var scrnInfo =  _private.MAIN_TAB_MLTT_SCR_LIST.find(function(data) {
+		    return data.scrnId == (scrId||'').toLowerCase();
+		});
+		
+		return scrnInfo;
+	}
+	
+	/**
+	 * 탭화면 신규오픈 가능 여부를 반환한다.
+	 */
+	_public.isNewTabOpenPos = function(scrnId) {
+		var scrnInfo = tlc.Biz.getMultiScreenInfo(scrId);
+		return !(tlc.isEmpty(scrnInfo) || $(".btnMenuTabArea").find(".menuTabWrap").find(">div.btnMenuTab[data-id=ifm"+scrnInfo.scrnId+"]").length >= scrnInfo.opencnt);
+	}
+	
+	/**
+	 * iframe일 경우 탭과 iframe을 추가하여 화면을 생성한다.
+	 *  기존에 열린 화면일 경우 포커스만 이동한다.
+	 *   - 화면 갱신여부는 호출 된 화면에 대해서만 적용하며
+	 *     화면의 extnlCall 함수가 있을 경우 extnlCall 함수를 실행한다.
+	 * @memberOf tlc.Biz
+	 * @return {string} 화면ID
+	 * @return {boolean} 메뉴 클릭 여부
+	 */
+	_public.addTabPage = function(scrId, isMenuClick) {
+		// 소문자로 설정
+		if(!!scrId) {
+
+			scrId = scrId.toLowerCase();
+		}
+
+		// iframe ID 설정
+		var dataId = "ifm" + scrId;
+		var $btnMenuTab = $(".btnMenuTabArea").find(".menuTabWrap").find(">[data-id='" + dataId + "']");
+		
+		var dataIdSeq = _private.MAIN_TAB_ID_IDX++;
+		
+		var isMlttScrYn = false;	// 다중화면여부
+		var scrnInfo = tlc.Biz.getMultiScreenInfo(scrId);
+		
+		if(tlc.Utils.isNotEmpty(scrnInfo)) {
+			$btnMenuTab = $(document);
+			isMlttScrYn = true;
+			
+		} else if($btnMenuTab.isExt()) {
+			
+			// 열어진 화면이 있을 경우 return
+			$btnMenuTab.data("isMenuClick", isMenuClick);
+			
+			if(tlc.Utils.isIOS() && tlc.App.isAppTablet()) {
+				$btnMenuTab.trigger("touchstart");
+			} else {
+				$btnMenuTab.trigger("click");
+			}
+			
+			var reloadScrFunc = function(){
+				var $contDiv = $(".mainTabArea").find(">div[data-id=ifm" + scrId + "]");
+				$contDiv.find(">iframe").addClass("none");
+				$contDiv.find(">iframe").attr("src", "/" + scrId + ".mfv");
+			}
+			
+			if(scrId == _private.MAIN_TAB_DPLC_NTFY_SCR){
+				tlc.UI.confirm('CST01960',function(isConfirm){
+					if(isConfirm){
+						reloadScrFunc();
+					}else{
+						return;
+					}
+				});
+			}else{
+				reloadScrFunc();
+			}
+			// 메인화면 visible false
+			_private.visibleMainscr(false);
+			return;
+
+			return;
+		}
+
+		// 교차 오픈 될 수 없는 화면 validate
+		tlc.Biz.crsExcpScrValidate(scrId, false, function(isOpen) {
+			if(!isOpen){
+				return;
+			}
+			
+			var mainTabOpenCnt = _private.MAIN_TAB_OPEN_CNT;
+			
+			if(tlc.Utils.isNotEmpty(scrnInfo) && $(".btnMenuTabArea").find(".menuTabWrap").find(">div.btnMenuTab[data-id=ifm"+scrnInfo.scrnId+"]").length >= scrnInfo.openCnt) {
+				// TODO 변경 예정 / "{0} 다중창은 " + {0} + "개까지만 호출 가능합니다."
+				tlc.UI.alert("CST00536", "(" + scrnInfo.scrnNm + ")" + scrnInfo.openCnt);
+				return;
+			}
+			
+			// 다중창은 _private.MAIN_TAB_OPEN_CNT 개까지만 호출 가능.
+			if($(".btnMenuTabArea").find(".menuTabWrap").find(">div.btnMenuTab").length >=  mainTabOpenCnt) {
+
+				// 다중창은 {0}개까지만 호출 가능합니다.
+				tlc.UI.alert("CST00536", mainTabOpenCnt);
+				return;
+			}
+
+			var $iframe = $(document.createElement("iframe"));
+			var $div = $(document.createElement("div"));
+			$btnMenuTab = $(document.createElement("div"));
+
+			// iframe 호출 후 height 설정
+			$iframe.on("load", function() {
+				// iframe 로드 이벤트
+				_private.iframeLoadEvent($iframe, $

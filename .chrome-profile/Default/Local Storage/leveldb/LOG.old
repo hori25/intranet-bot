@@ -1,0 +1,6 @@
+2026/02/05-11:25:38.273 1604 Reusing MANIFEST C:\Users\MASTER\Desktop\intranet-bot\.chrome-profile\Default\Local Storage\leveldb/MANIFEST-000001
+2026/02/05-11:25:38.277 1604 Recovering log #1202
+2026/02/05-11:25:38.309 1604 Reusing old log C:\Users\MASTER\Desktop\intranet-bot\.chrome-profile\Default\Local Storage\leveldb/001202.log 
+2026/02/05-11:26:30.179 57e8 Level-0 table #1206: started
+2026/02/05-11:26:30.210 57e8 Level-0 table #1206: 12084 bytes OK
+2026/02/05-11:26:30.220 57e8 Delete type=0 #1202

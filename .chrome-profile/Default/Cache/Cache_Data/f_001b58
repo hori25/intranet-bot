@@ -1,0 +1,2229 @@
+<!DOCTYPE html>
+<html >
+<head>
+	<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+	<meta http-equiv="X-UA-Compatible" content="IE=edge">
+	<title>신한라이프 SOL FC</title>
+	<link rel="icon" href="/resources/images/favicon.ico" type="image/x-icon"/>
+<link rel="stylesheet" type="text/css" href="/resources/css/spi/style.css?20260205113206841">
+<link rel="stylesheet" type="text/css" href="/resources/library/unfcAuth/shinhan-ux.css?20260205113206841">
+
+<script type="text/javascript" src="/resources/library/jquery/jquery-1.11.3.min.js"></script>
+		<script type="text/javascript" src="/resources/library/jquery/plugin/jquery.blockUI-2.39.js"></script>
+		<script type="text/javascript" src="/resources/library/jquery/plugin/jquery-ui.min.js"></script>
+	<script type="text/javascript" src="/resources/library/polyfill/polyfill.js"></script>
+
+<script type="text/javascript" src="/resources/library/realgrid/realgridjs-lic.js"></script>
+	<script type="text/javascript" src="/resources/library/realgrid/jszip.1.1.48.min.js"></script>
+<script type="text/javascript" src="/resources/library/realgrid/realgridjs.1.1.48.min.js"></script>
+<script type="text/javascript" src="/resources/library/realgrid/realgridjs-api.1.1.48.js"></script>
+
+<script type="text/javascript" src="/resources/library/ckeditor/ckeditor.js"></script>
+
+<script type="text/javascript" src="/resources/library/jquery/plugin/jquery.mask.js?20260205113206841"></script>
+<script type="text/javascript" src="/resources/library/jquery/plugin/jquery.extends.js?20260205113206841"></script>
+<script type="text/javascript" src="/resources/library/jquery/plugin/jquery.form.js"></script>
+<script type="text/javascript" src="/resources/library/tlc.common.js?20260205113206841"></script>
+<script type="text/javascript" src="/resources/library/tlc.constants.js?20260205113206841"></script>
+<script type="text/javascript" src="/resources/library/tlc.message.js?20260205113206841"></script>
+<script type="text/javascript" src="/resources/library/tlc.biz.js?20260205113206841"></script>
+<script type="text/javascript" src="/resources/library/recsee-api.js"></script>
+
+<script type="text/javascript" src="/resources/library/scwb/SCWBCon.js?20260205113206841"></script>
+	<script type="text/javascript">
+			SCWBCon_MULTI_SET_FramePage(window.location.host, document.title, "00110001","000010");
+			</script>
+		<script type="text/javascript" src="/resources/library/mTranskey/transkey/transkey.js"></script>	
+	<script type="text/javascript" src="/transkeyServlet?op=getToken&1770258726841"></script>
+	<script type="text/javascript">
+		var transkey_surl ="/transkeyServlet";
+	</script>
+	<link rel="stylesheet" type="text/css" href="/resources/library/mTranskey/transkey/transkey.css" /> 
+<script type="text/javascript" src="/resources/library/AOS2/include.js"></script>
+	<script type="text/javascript" src="/resources/library/tlc.e2e.js?20260205113206841"></script>
+<script>tlc.Message.putAll({CST00478:"첨부파일의 용량이 초과하였습니다.({0}/{1})",CST00479:"첨부 가능한 확장자가 아닙니다.",CST00484:"조회 결과가 없습니다.",CST00503:"첨부파일은 최대 {0}개 까지 업로드 가능합니다.",CST00393:"잘못된 요청입니다.",CST00515:"{0}은(는) 금칙어 입니다. \n 삭제 처리 되었습니다.",CST00516:"로그아웃 하시겠습니까?",CST00480:"{0}은(는) 필수입력입니다.",CST00523:"{0} 초 이후 세션이 종료됩니다.\n세션시간을 연장 하시겠습니까?",CST00524:"세션 연장 시간이 초과 하였습니다.\n로그아웃 합니다.",CST00536:"다중창은 {0}개까지만 호출 가능합니다.",CST00537:"{0} 화면과 {1} 화면은 동시에 호출할 수 없습니다.",CST00541:"Internet Explorer에서만 지원하는 기능입니다.",CST00436:"M-OTP 인증번호 생성 중 오류가 발생 하였습니다.\n{0}",CST00403:"{0}(은)는 {1}자 까지만 입력 가능합니다.",CST00550:"LSP앱이 설치되지 않았습니다. 설치하시겠습니까?",CST00560:"PC에서만 지원되는 기능입니다.",CST00726:"해당년월은 마감이 되지 않았습니다.",CST00463:"<span style='font-size:20px;font-weight:bold;'>PDF뷰어가 작동되지 않아 진행이 불가합니다. 확인 바랍니다.</span><br><br><span style='font-weight:bold;line-height:2'>1. PDF뷰어(PDFViewerX)가 실행되지 않을 경우</span><br>&nbsp;&nbsp;&nbsp;&nbsp;1) 바탕화면에 <font color='red'><b>PDF뷰어(PDFViewerX)아이콘</b></font>이 있는 지 확인합니다.<br>&nbsp;&nbsp;&nbsp;&nbsp;2) PDF뷰어(PDFViewerX)아이콘을 더블클릭 하여 PDF뷰어(PDFViewerX)를 실행합니다.<br><br><span style='font-weight:bold;line-height:2'>2. PDF뷰어(PDFViewerX)가 정상적으로 설치가 안되어 있을 경우</span><br>&nbsp;&nbsp;&nbsp;&nbsp;1) 바탕화면에 PDF뷰어(PDFViewerX) 아이콘이 없을 경우<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color='red'><b>로그인 페이지 하단의 프로그램 설치 버튼 클릭</b></font> 하여 설치 페이지로 이동 후 <br> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PDF뷰어(PDFViewerX)를 반드시 설치하신 뒤에 재접속하시기 바랍니다.",CST00587:"장시간 미사용 또는\n다른 기기에서 접속을 차단하여\n종료됩니다.\n(문의 전화 : {0})",CST00553:"S.ring App이 설치되지 않았습니다.\n신한모바일보안에서 설치 후 사용하시기 바랍니다.",CST00375:"FC님 휴대폰(알림톡)으로<br>연락금지(두낫콜) 해제 / 야간영업 동의를 위한<br>홈페이지 경로(URL)가 전송 되었습니다.",CST00377:"<span style='font-size:18px;font-weight:bold;'>연락금지(두낫콜) 해제 및 야간영업 동의가 필요한 고객입니다.</span><br><span style='text-align:left'>(야간 : 당일 21:00 ~ 익일 08:00)<br></span><br><br><font class='fl' style='text-align:left'>♣ 신청경로</font><br><font class='fl ml15 mb0' style='text-align:left'>신한라이프홈페이지 > 이용안내 및 신고센터 > 개인정보보호 > 연락금지(두낫콜) 및 야간영업금지 해제</font><br><br><font class='fl' style='text-align:left'>♣ [신청경로 URL받기]</font><br><font class='fl ml15 mb0' style='text-align:left'>FC님의 휴대폰(알림톡)으로 전송됩니다.</font>",CST00378:"{0}님은 야간영업 동의 신청 고객입니다.<br><br>신청일자 : {1}<br><br>신청경로 : 신한라이프 홈페이지",CST00379:"<span style='font-size:18px;font-weight:bold;'>연락금지(두낫콜) 해제가 필요한 고객입니다.</span><br><br><font class='fl' style='text-align:left'>♣ 신청경로</font><br><font class='fl ml15 mb0' style='text-align:left'>신한라이프홈페이지 > 이용안내 및 신고센터 > 개인정보보호 > 연락금지(두낫콜) 및 야간영업금지 해제</font><br><br><font class='fl' style='text-align:left'>♣ [신청경로 URL받기]</font><br><font class='fl ml15 mb0' style='text-align:left'>FC님의 휴대폰(알림톡)으로 전송됩니다.</font>",CST00380:"<span style='font-size:18px;font-weight:bold;'>야간영업 동의가 필요한 고객입니다.</span><br><span style='text-align:left'>(야간 : 당일 21:00 ~ 익일 08:00)<br></span><br><br><font class='fl' style='text-align:left'>♣ 신청경로</font><br><font class='fl ml15 mb0' style='text-align:left'>신한라이프홈페이지 > 이용안내 및 신고센터 > 개인정보보호 > 연락금지(두낫콜) 및 야간영업금지 해제</font><br><br><font class='fl' style='text-align:left'>♣ [신청 경로 URL받기]</font><br><font class='fl ml15 mb0' style='text-align:left'>FC님의 휴대폰(알림톡)으로 전송됩니다.</font>",CST00398:"세션이 만료되어 로그인화면으로 이동합니다.",CST00525:"{0}",CST01940:"{0}가 존재하지 않습니다.",CST01941:"{0}이 아닙니다.",CST01954:"{0} 지급부터 조회 가능합니다.",CST01955:"{0} 마감부터 조회 가능합니다.",CST01960:"기존 설계가 초기화됩니다. \n계속 진행하시겠습니까?",CST00392:"{0}에 실패하였습니다.",CST01654:"출력 요청이 완료 되었습니다.",CST00497:"{0}(은)는 최대 {1}까지 가능합니다.",CST00645:"{0} 입니다."});</script><script>tlc.Constants.set({SfaLogiMdiumCd:{SASM:"SASM",SATP:"SATP",OMNI:"OMNI",SSO:"SSO",WEB:"WEB",LNTP:"LNTP",LNSM:"LNSM",FCCTR:"FCCTR",ZZ:"ZZZZ"},SbsnChnnPopuBlltPsitCd:{MAIN_PP:"01",MENU_PP:"02",MAIN_BIG_PP:"03",ZZ:"ZZ"},ComsChnnCd:{CM:"CM",DM:"DM",GA:"GA",TA:"TA",FC:"FC",HD:"HD",SH:"SH",HY:"HY",ZZ:"ZZ"},OgnzAsrtCd:{INTG_CD_ID:"OGNZ_ASRT_CD",LFC:"01",GA:"02",COOP:"03",HBRD:"04",TEN_TO_FOUR:"05",FINC:"06",BNCS:"07",CST_SUO_CNTR:"08",DAEGU_DICTL:"09",SOHO:"10",FM:"11",SMART_ITRN:"12",WM:"13",EDCT_CNTR:"14",TFC:"15",DRC_SLN:"31",SBSN_1_DRTM:"32",SBSN_2_DRTM:"33",H_CB_CHNN:"34",SBSN_3_DRTM:"35",ETRP_ANN:"36",NEW_PRJC:"37",HDOF:"99",ZZ:"ZZ"},SbsnIptnHtTc:{START_TIME:"0801",DARK_SBSN_IPTN_STRT_HT_TC:"2100",DARK_SBSN_IPTN_END_HT_TC:"0800"},YesNoTyp:{YES:"Y",NO:"N",ZZ:"ZZ",Z:"Z"},SbsnOgnzTypeCd:{IN:"IN",RO:"RO",BO:"BO",LO:"LO",RM:"RM",TO:"TO",ZZ:"ZZ"},UnfcAhrzAhrzTypeCd:{SIMPLE:"simple",SIGN:"sign",IDENTITY:"identity",SSN:"ssn",MID:"mid"},UnfcAhrzSvcIdCd:{CST000000109:"CST000000109",CST000000112:"CST000000112",CST000000118:"CST000000118"},DuesMagOgnzNo:{CD_0993117:"0993117",CD_0993129:"0993129",CD_0993138:"0993138",CD_0995400:"0995400",CD_0980027:"0980027",CD_0993116:"0993116",CD_0993110:"0993110",CD_0993195:"0993195",CD_0993136:"0993136",CD_0995100:"0995100",CD_0993194:"0993194",CD_0995413:"0995413",CD_0993132:"0993132",CD_0993190:"0993190",CD_0993146:"0993146",ZZZZZZZ:"ZZZZZZZ"},SfaScpsCd:{INTG_CD_ID:"SFA_SCPS_CD",RO:"01",BM:"02",SM:"03",FC:"04",BOS:"05",STAFF:"06",STDN:"07",DSAPP:"08",GFC:"09",AGOF_RRSN:"10",BRHE:"11",BRMA:"12",GNRF:"13",GBM:"14",CDPE:"15",GA_BSGL:"16",GA_DSGN_MNGR:"17",GSL:"18",SSL:"19",ESL:"20",DSJ_BRMA:"21",EDU_SUO_MNGR:"22",EXQP:"23",AM:"25",FM:"26",ZZ:"ZZ"},PrafTypeCd:{INTG_CD_ID:"PRAF_TYPE_CD",IDJ:"01",PLNR:"02",AGMA:"03",CLC_USVT:"04",EXQP:"05",SAGB_PRSN:"06",SAGB_EMPL:"07",CROS_CLC_PLNR:"08",CPAG_DUTJ_OFCR:"91",SBCON_STF:"97",SUPS_EMPL:"99",ZZ:"ZZ"},OgnzAsrtDtptCd:{GEN_BROF:"111",RM_BO:"114",GN_BO:"151",WIN_CNTR:"152",FAM_CNTR:"153",PTNR_CNTR:"154",INCU_CNTR:"155",HYB_BO:"156",CA_BO:"157",GEN_HDOF:"990",VM:"461",ACE:"462",GEN_DV:"993",SRTG_DV:"994",CA_DV:"995",ZZZ:"ZZZ"},LicoSseEvntTyp:{GOOD:"GOOD",SENA:"SENA",STRQ:"STRQ",PROG:"PROG",SRIT:"SRIT",INTY:"INTY",ERIT:"ERIT",ERRO:"ERRO"}});</script><script type="text/javascript" src="/resources/library/components/tlc.tab.js?20260205113206842"></script>
+<script type="text/javascript" src="/resources/library/components/tlc.paging.js?20260205113206842"></script>
+<script type="text/javascript" src="/resources/library/components/tlc.table.js?20260205113206842"></script>
+<script type="text/javascript" src="/resources/library/components/tlc.calendar.js?20260205113206842"></script>
+<script type="text/javascript" src="/resources/library/components/tlc.popup.js?20260205113206842"></script>
+<script type="text/javascript" src="/resources/library/components/tlc.fileupload.js?20260205113206842"></script>
+<script type="text/javascript" src="/resources/library/components/tlc.org.js?20260205113206842"></script>
+<script type="text/javascript" src="/resources/library/components/tlc.ai.js?20260205113206842"></script>
+
+<script type="text/javascript" src="/resources/library/orchestra/es6-promise.auto.min.js?20260205113206842"></script>
+<script type="text/javascript" src="/resources/library/orchestra/html2canvas.js?20260205113206842"></script>
+
+<!-- AI Lico -->
+<script>
+$(function() {
+	//화면 meta scale 계산
+	tlc.UI.viewPortInit();
+	
+	// 로그인 사용자 확인
+	if(tlc.Biz.isLogin()) {
+		
+		// 로그인 사용자가 다를 경우 로그아웃 처리
+		if(tlc.Biz.getLoginInfo().fcPrafNo !== "00059005") {
+			
+			tlc.Biz.logout(true);
+		}
+	}
+	
+	// 서버 시간 설정
+	tlc.Utils.setSvrDttm("20260205113206");
+
+	// 상수 파라미터
+	var constants = {};
+	
+	// SYSTEM
+	constants.SYSTEM = {
+			SERVER_TYEP : "PROD",
+			OP_SYS_FLG : "Y",
+			IS_INTERNAL : "false",
+			KEYPAD_VITA_YN : "Y",
+			MDM_USE_FLG : "Y"
+	};
+	
+	// 동영상
+	constants.VID = {
+		vidUrl : "http://epassfn.hscdn.com/FKMS/Orangelife"
+	};
+	
+	// 리포트 호출 URL - RD 업체
+	constants.RD = {
+		reportUrl : "https://eform.shinhanlife.co.kr:10043/PreviewServer/html5/rptviewer.jsp"
+		, eappUrl : "https://eform.shinhanlife.co.kr:10043/PreviewServer/html5/signviewer.jsp"	
+		, eappUrl2 : "https://eform.shinhanlife.co.kr:10043/PreviewServer/html5/omni/mmlSave.jsp"
+		, eappUrl3 	: "https://eform.shinhanlife.co.kr:10043/PreviewServer/html5/omni/mmlViewer.jsp"
+		, pdfUrl : "https://eform.shinhanlife.co.kr:10043/PreviewServer/html5/pdfviewer/web/viewer.jsp"
+		, exeUrl : "https://localhost:19681/CxClientAgent/service/"
+	};
+	constants.Map = {
+			defaultLat : "37.560752013737016",
+			defaultLon : "126.97248786988496",
+			restKey : "ec8ae282ad830d4017f84e48a91193e3"
+	};
+
+	constants.KAKAO = {
+			javascriptKey : "ec8ae282ad830d4017f84e48a91193e3"
+	};
+	
+	constants.OMNIDOMAIN = {
+			url : "https://omni.shinhanlife.co.kr"
+	};
+	
+	// TSA
+	constants.TSA = {
+		caDn 	: "cn=KISA RootCA 4,ou=Korea Certification Authority Central,o=KISA,c=KR"	
+		, dirUrl 	: "ldap://dir.signkorea.com:389"
+		, skipDateCheckThisCN 	: "SignKoreaTS2048"
+	};
+	
+	// 모바일녹취
+	constants.MOBLVREC = {
+		moblVrecUrl 	: "https://mrec.shinhanlife.co.kr:15349"	
+		, moblVrecWssUrl 	: "wss://mrec.shinhanlife.co.kr:28882"
+	};
+	//내부망녹취
+	constants.INTRVREC = {
+		intrVrecUrl 	: "https://sring.shinhanlife.co.kr:28080"
+	};
+	
+	// 상수 등록
+	tlc.Constants.set(constants);
+}());
+$("document").ready(function(e){
+	// 메일팝업
+	$("[data-href='comanga003p']").on('click', function(){
+		var options ={
+			screenId : "comanga003p"
+			, width: 800
+			, height: 650
+			, title: "메일팝업"
+			, param : {
+				loginInfo : tlc.Biz.getLoginInfo()
+			}
+			, Event : {
+				result : function(data){
+					tlc.UI.alert("메일이 보내졌습니다.");
+				}
+			}
+		};
+		tlc.ui.Popup.open(options);
+	});	
+	//전달된 파라미터 있을시(보장분석 전달) 해당 파라미터 저장
+	//보장 분석 연동 임시
+	var _getParam = tlc.Utils.returnSearchObj(location.href)
+	if(!tlc.Utils.isEmpty(_getParam)){
+		//예시 etplNo - >보장 분석 설계 ID
+		if(_getParam.hasOwnProperty("etplNo")){
+			document.cookie = "bojangParam="+encodeURIComponent(JSON.stringify(_getParam))+"; max-age=300";
+		}
+	}
+	
+	// 로그인 사용자 확인
+	if(tlc.Biz.isLogin()) {
+		//SSO 토큰이 유효하지 않을 경우 로그아웃 처리
+		if(!tlc.Biz.isSSO() && "Y" !== "Y") {
+			var helpDeskTelno = "02-3455-4119";	//default
+			tlc.UI.alert("CST00587",helpDeskTelno,function() {
+				tlc.Biz.logout(true);	
+			});			
+		}
+		//미러링 관련 이벤트 수신 연결
+		tlc.Utils.addMirroringMessageEvent();
+		//외부 전달된 파라미터 메인화면(각메뉴 호출 부모창)에서만 처리
+		//보장 분석 연동 임시
+		var bojangParam =  decodeURIComponent(tlc.Utils.nvl(tlc.Utils.getCookie("bojangParam")));
+		if(location.href.indexOf("comansm001m") > -1 && !tlc.Utils.isEmpty(bojangParam)){
+			document.cookie = "bojangParam=; max-age=-1";
+			//추후 이동 화면 확정시 다시 주석 풀기
+			tlc.UI.goTabPage("qmiltsm002m", JSON.parse(bojangParam));
+		}
+	}
+})
+</script><script type="text/javascript" src="../../../resources/biz/am/itm/sm/amitmsm001m.js?20260205113206"></script>
+</head>
+
+<body class="iframe" oncontextmenu="return false" >
+	<h2 id="h2IfrmTitl" class="none">활동 계획</h2>
+	<script>tlc.Message.putAll({CST00474:"{0}(을)를 입력해주세요.",CST00476:"{0}(을)를 선택해주세요.",CST00496:"{0} 형식이 올바르지 않습니다.",CST00499:"{0}(은)는 {1} 보다 클 수 없습니다.",CST00525:"{0}",CST00050:"캠페인정보가 존재하지 않습니다.",CST00476:"{0}(을)를 선택해주세요.",CST00052:"1건만 선택해주세요.",CST00498:"{0}(은)는 유효한 날짜가 아닙니다.",CST00065:"동의고객 중 중복 고객이 존재합니다. 등록 하시겠습니까?",CST00505:"조회기간을 최대 {0} 이내로 설정하여 주세요.",CST00124:"해당일정은 이미 방문완료된 일정입니다.",CST00125:"본인의 고객만 활동계획 입력 가능합니다.",CST00470:"삭제할 {0}(을)를 선택해 주세요.",CST00504:"데이터가 없습니다.",CST00134:"선택한 고객은 통합된 고객입니다. 통합고객 정보로 진행됩니다.",CST00055:"활동계획을 입력할 수 없는 고객입니다.",CST00293:"사전에 마케팅동의 안내를 하셨나요? \n고객이 동의를 원할 경우  휴대폰인증 처리방법을 SMS로 안내드립니다.",CST00302:"선택한 고객의 휴대전화번호가 없습니다.",CST00294:"마케팅동의 제안 문자 발송 되었습니다.",CST00247:"고객을 선택해주세요.",CST00149:"{0} 은(는) {1} 초과하여 조회 할 수 없습니다.",CST00602:"{0} 없습니다.",CST00646:"{0} 확인하세요.",CST00173:"리크루팅 후보자 등록이 완료되었습니다.\nURL발송은 후보자도입 메뉴에서 진행해 주세요.",CST00175:"등록한 후보자 휴대폰으로 URL을 발송하시겠습니까?",CST00111:"본인의 후보자 등록만 가능합니다.",CST00160:"SMS전송이 완료되었습니다.",CST00392:"{0}에 실패하였습니다.",CST00159:"마케팅동의 또는 SMS수신동의 여부가 N입니다. 동의가 Y인건만 발송가능합니다.",CST00183:"FC가 확인한 고객은 회수 할 수 없습니다.",CST00186:"활동 결과를 입력하셔야 설문 발송이 가능합니다.",CST00187:"이미 설문조사에 참여한 고객입니다.",CST00575:"{0} 처리되었습니다.",CST00502:"{0} 발송 하시겠습니까?",CST00202:"{0} 대상이 아닙니다.",CST01893:"해당고객은 FC님이 관리하는 고객이 아님으로\n활동결과 입력을 하실 수 없습니다.",CST01894:"선택한 고객은 FC님 관리하는 고객이 아님으로\n설문문자 발송을 하실 수 없습니다. {0}",CST00642:"{0} 가능합니다.",CST01948:"{0} Y인 값만 확인 가능합니다.",CST00248:"올바른 휴대폰번호가 아닙니다.",CST01949:"본인 고객만 상세 조회 가능합니다.",CST01950:"{0} 발송 가능한 건수가 없습니다.",CST00270:"1명의 고객만을 선택해주세요."});</script><script>tlc.Constants.set({CmpgLrclCd:{GOOD_SVC_NOTI:"A",CST_MKTN_INV:"B",CST_EVNT_NOTI:"C",ANX_SVC_NOTI:"D",CON_SVC_NOTI:"E",CON_OB:"K",AGR_OB:"L",CON_ACT:"N",AGR_ACT:"O",CON_CTTR_ACT:"P",BROF_ONSL_ACT:"Q",MOT_CMPG:"R",HOT_CMPG:"S",ZZZ:"Z"},CmpgMdclCd:{THCO_GOOD_SVC_NOTI:"A01",ALCO_GOOD_SVC_NOTI:"A02",AFON_GOOD_SVC_NOTI:"A03",CST_STDE_INV:"B01",EVNT_NOTI:"C01",ANX_SVC_COOP_BETR_OFE:"D01",CON_SVC_NOTI_STDE:"E01",CON_CST_NOTI:"K01",CON_CST_ACT:"K02",PCST_NOTI:"L01",PCST_ACT:"L02",WHPP:"N01",SMILE_ON:"N02",SOS_PRGR:"N03",CON_MAG:"N04",SPRR_CSTM:"N05",ARGE_INC_EMCL_CSTM:"N06",HEALTHTALK:"N07",CON_CST_UPSELL_ACT:"O01",PCST_CNSL_ACT:"O02",TODA:"O03",DSN_PCTY_CMPG:"R01",DSAP_FC_CST_ASSG:"P01",HDOF_CCRN_CST_ASSG:"P02",CST_REQ_FC_CHG:"P03",UNCNT_GBK:"P04",CCRN_CST_OHRS:"P05",ZZZ:"ZZZ"},CmpgSmclCd:{A0101:"A0101",A0102:"A0102",A0103:"A0103",A0104:"A0104",A0201:"A0201",A0202:"A0202",A0203:"A0203",A0301:"A0301",A0302:"A0302",B0101:"B0101",B0102:"B0102",B0103:"B0103",C0101:"C0101",D0101:"D0101",E0101:"E0101",E0102:"E0102",E0103:"E0103",E0104:"E0104",N0101:"N0101",N0102:"N0102",N0103:"N0103",N0104:"N0104",N0201:"N0201",N0202:"N0202",N0301:"N0301",N0302:"N0302",N0303:"N0303",N0304:"N0304",N0305:"N0305",N0401:"N0401",N0402:"N0402",N0403:"N0403",N0404:"N0404",N0405:"N0405",N0406:"N0406",N0407:"N0407",N0501:"N0501",N0502:"N0502",N0503:"N0503",N0504:"N0504",N0601:"N0601",N0602:"N0602",N0701:"N0701",O0101:"O0101",O0102:"O0102",O0103:"O0103",O0201:"O0201",O0202:"O0202",O0203:"O0203",O0204:"O0204",O0207:"O0207",O0208:"O0208",O0209:"O0209",O0210:"O0210",O0211:"O0211",O0212:"O0212",O0213:"O0213",O0219:"O0219",O0220:"O0220",O0221:"O0221",O0222:"O0222",O0301:"O0301",O0302:"O0302",R0108:"R0108"},LeadTypCd:{LEAD:"01",PTNR:"02",ZZ:"ZZ"},SfaUnfcAstrNoTypeCd:{SFA_CS_NO:"01",SUPS_CST_SRIA_NO:"02",CS_NO:"03",LEAD_ID:"04",FCRCD_NO:"05",FC_PRAF_NO:"06",ETPL_NO:"07",PPNU_NO:"08",PRJU_RIPL_NO:"09",GA_FC_ITRO_INFO_ID:"10",ETPL_AGR_NO:"11",PNDN_CMPM_ID:"12",VARI_SUTBTYC_PATI_ID:"13",CRM_CS_NO:"14",CON_PET_ID:"15",NTC_ID:"16",INON_NO:"17",SCRT_PLGE_DCMN_ID:"18",BD_RCNM_PLN:"19",CSTMZ_ETPL_ID:"20",ZZ:"ZZ"},SapgmCstInflTypeCd:{CMPAIN_CUST:"011",SFA_CUST:"012",EXPLC_CUST:"013",LEAD_CUST:"014",PTNR_CUST:"015",VTUAL_CUST:"016",TODAY_CUST:"017",LIFE_PLUS:"018",LIFE_PLUS_DB_COOP:"019",LIFE_PLUS_DB_OHRS:"020",ZZZ:"ZZZ"},CustOtInfoTypCd:{CUST_OT_INFO_TYP_CD_UPP_THEMA:"01",CUST_OT_INFO_TYP_CD_UPP_STAT:"02",PYMT_MRT_CMUP_PLD:"101",CHD_RID_CNVN:"102",PYMT_PRD_WLIFE:"103",FNBNF_RID_SUGSN:"104",DOUBLEPOST_RID_SEP:"105",CI_WLIFE_UPSEL:"106",JTBF_WT6MM_FUND_CHG_FLG:"201",JTBF_WT6MM_CTPNT_CHG_FLG:"202",JTBF_WT6MM_TPLC_REISS_FLG:"203",JTBF_WT6MM_INSBF_PYM_FLG:"204",VR_PROD_FLG:"206",ASET_LNK_PROD_FLG:"207",RGLR_RID_FLG:"208",ZZ:"ZZ"},YesNoTyp:{YES:"Y",NO:"N",ZZ:"ZZ",Z:"Z"},SfaScpsCd:{INTG_CD_ID:"SFA_SCPS_CD",RO:"01",BM:"02",SM:"03",FC:"04",BOS:"05",STAFF:"06",STDN:"07",DSAPP:"08",GFC:"09",AGOF_RRSN:"10",BRHE:"11",BRMA:"12",GNRF:"13",GBM:"14",CDPE:"15",GA_BSGL:"16",GA_DSGN_MNGR:"17",GSL:"18",SSL:"19",ESL:"20",DSJ_BRMA:"21",EDU_SUO_MNGR:"22",EXQP:"23",AM:"25",FM:"26",ZZ:"ZZ"},CstSrchType:{SBSN_CST:"SBSN_CST",CON_CST:"CON_CST",CON_DTPT:"CON_DTPT",PLC_ETPL_AGR:"PLC_ETPL_AGR",ETPL_AGR:"ETPL_AGR",ACT:"ACT",SUCO:"SUCO",ETPL:"ETPL",BNFC:"BNFC",SPGM:"SPGM",FAMY_CHCK:"FAMY_CHCK",ZZ:"ZZ"},ActvPlanTabTypCd:{HOT:"HOT",SALS:"SALS",PLC:"PLC",CMPGM:"CMPGM",WHPP:"WHPP",LEAD:"LEAD",TODA:"TODA",PTNR:"PTNR",VTUAL:"VTUAL",SELF:"SELF",CTTR_CST:"CTTR_CST",PMSN:"PMSN",ZZ:"ZZ"},JobStatCd:{Error:"E",Running:"R",Success:"S",Duplication:"D"},FcCstCtctTypeCd:{AM0001:"AM0001",AM0002:"AM0002",AM0003:"AM0003",AM0004:"AM0004",AM0005:"AM0005",AM0006:"AM0006",AM0007:"AM0007",AM0008:"AM0008",AM0009:"AM0009",CU0001:"CU0001",CU0002:"CU0002",CU0003:"CU0003",CU0004:"CU0004",CU0005:"CU0005",CU0018:"CU0018",CU0019:"CU0019",CU0030:"CU0030",CU0:"CU0",CU0020:"CU0020",FP0001:"FP0001",FP0002:"FP0002",OT0001:"OT0001",QM0001:"QM0001",QM0002:"QM0002",QM0003:"QM0003",QM0004:"QM0004",QM0005:"QM0005",QM0006:"QM0006",ZZZZZZ:"ZZZZZZ"},CmpgStatCd:{CMPG_EXE_CPL:"4100",CMPG_EXE_OGNG:"3100"},CtctRsltDtptCd:{MSNU:"11",NRSP:"12",CST_DENY_CVAP:"13",ADDR_IDST:"14",CST_DENY_VISI_PRMS_PTPN:"15",OHRS:"16",NO_DFSM:"17",PMRR_SPNS:"18",FGCO_ROA:"19",SMS:"20",FGCO_ISND_RESI:"21",CST_DENY_TLPH_MAG:"22",GBK_ECPT_CST:"23",SUPS_CST:"98",CCY_CPL:"99",ZZ:"ZZ"},CmpgCtctStatCd:{IACT:"11",VISI_PRMS:"12",VISI_CPL:"13",QSTN_PML:"14",QSTN_RSPN_CPL:"15",COUP_PML_CPL:"16",ZZ:"ZZ"},CmpgExctCstDalTypeCd:{NRML:"0",ADIX:"1",ECPT:"2",Z:"Z"}});</script><div id="contents">
+	<div class="intgSrch">
+<!-- 	<h2 id="caleActTitl">활동</h2> -->
+	<!-- 검색영역 : s -->
+	<div class="srchArea">
+		<div class="inputArea none" id="amitmsm001m00SearchDiv">
+			<input type="text" id="txtAmitmsm001m00Fnm" placeholder="FC검색">
+			<a href="javascript:;" class="btnIcoSrch" id="btnAmitmsm001m00FcSearch">검색</a>
+		</div>
+		<a href="javascript:;" class="btnAitom" id="btnAitomSctryPopu"><span>AiTOM 활동현황</span></a>
+		<!-- <a href="javascript:;" class="btnType02 btnCol07 icoGoogle none" id="btnAmitmsm001m00Google"><span>연동</span></a> -->
+		<div class="btnLinkArea ty03">
+			<ul id="tabAmitmsm001m00">
+				<li id="tabAmitmsm001m00Month"><a href="javascript:;" data-href="AMITMSM008M">월</a></li>
+				<li id="tabAmitmsm001m00Week"><a href="javascript:;" data-href="AMITMSM009M">주</a></li>
+				<li id="tabAmitmsm001m00Day"><a href="javascript:;" data-href="AMITMSM010M">일</a></li>
+				<li id="tabAmitmsm001m00ActvPlan"><a href="javascript:;" data-href="AMITMSM001M">활동계획</a></li>
+				<li id="tabAmitmsm001m00ActvAnasis"><a href="javascript:;" data-href="AMITMSM019M">활동리포트</a></li>
+				<li id="tabAmitmsm001m00Cocg" style="display: none;"><a href="javascript:;" data-href="AMITMSM020M">코칭면담</a></li>
+				<li id="tabAmitmsm001m00Simba"><a href="javascript:;" data-href="AMITMSM027M">코칭플래너</a></li>
+			</ul>
+		</div>
+	</div>
+	<!-- 검색영역 : e -->
+</div>
+
+<script type="text/javascript" src="/resources/biz/am/itm/sm/amitmsm001m00.js?20260205113206843"></script>
+
+<script>tlc.Constants.set({SfaScpsCd:{INTG_CD_ID:"SFA_SCPS_CD",RO:"01",BM:"02",SM:"03",FC:"04",BOS:"05",STAFF:"06",STDN:"07",DSAPP:"08",GFC:"09",AGOF_RRSN:"10",BRHE:"11",BRMA:"12",GNRF:"13",GBM:"14",CDPE:"15",GA_BSGL:"16",GA_DSGN_MNGR:"17",GSL:"18",SSL:"19",ESL:"20",DSJ_BRMA:"21",EDU_SUO_MNGR:"22",EXQP:"23",AM:"25",FM:"26",ZZ:"ZZ"}});</script><!-- tabGroup : s -->
+	<div class="tabArea" data-ui-tab="selectIdx:0">
+		<ul class="tab">
+			<li data-scrn-id="AMITMSM001M02"><a href="#none">가입설계 동의고객</a></li>
+			<li data-scrn-id="AMITMSM001M03"><a href="#none">계약고객</a></li>
+			<li data-scrn-id="AMITMSM001M14"><a href="#none">따뜻한행복</a></li>
+			<li data-scrn-id="AMITMSM001M15"><a href="#none">이관고객캠페인</a></li>
+			<li data-scrn-id="AMITMSM001M05"><a href="#none">계약고객캠페인</a></li>
+			<li data-scrn-id="AMITMSM001M12"><a href="#none">가망고객캠페인</a></li>
+			<li data-scrn-id="AMITMSM001M16"><a href="#none">밸류업DB</a></li>
+			<li data-scrn-id="AMITMSM001M04"><a href="#none">미등록</a></li>
+			<li data-scrn-id="AMITMSM001M11"><a href="#none">오늘고객</a></li>
+			<!-- <li data-scrn-id="AMITMSM001M09"><a href="#none">내맘대로</a></li> -->
+			<!-- <li data-scrn-id="AMITMSM001M17"><a href="#none">계약제도안내</a></li> -->
+		</ul>
+
+		<!-- 영업고객 : s -->
+		<div class="tabCont">
+			<!-- searchBoxArea : s -->
+<div class="searchBoxArea on">
+	<div class="searchBox">
+		<ul>
+			<li>
+				<dl>
+					<dt class="col04">FC</dt>
+					<dd>
+						<div id="amitmsm001m02Org" data-default-value="선택" data-default-code="" data-inqr-athr-tkn="QIX88f3fzzMXCoXpnPHtHiqM5fQzfz1EZAWooZxRY/5uDtISpaqrKoY+0t7M5s6b3y8HvVXVja2ROnt927Efh6inrqLOamzrodQk8OFp18A=" data-default-scr-id="PQ6MoKwTkw0B/GtVrwdIlg==" class="orgFamArea"><select class="select" style="width:105px; min-width:105px;" data-org-fam-group="amitmsm001m02Org" data-org-fam-itm-typ="CHNL" data-mobile-yn="N" data-org-fam-usr-channel="/HwIT0GpZqmYcN3kWChdvQ==" data-org-fam-usr-dv-cd-enc="YXgAUqYfYV2L4ngAMZiD2g==" data-org-fam-usr-dv-nm="강남그룹" data-org-fam-usr-bo-cd-enc="CUR1mLQxHM+QX5rtsqLgcA==" data-org-fam-usr-bo-nm="BEST지점" data-org-fam-usr-to-cd-enc="LJ11kq8YUssscVy918Jm4w==" data-org-fam-usr-to-nm="BEST3팀" data-org-fam-usr-fc-no-enc="ni5K8mOC6XXJKq7ZA1XmqQ==" data-org-fam-usr-fc-nm="조영민" data-aprd-lsst-cd="01"><option value="/HwIT0GpZqmYcN3kWChdvQ==" data-sale-chnl-cd="15" selected>TFC</option></select><select class="select" style="width:168px;" data-org-fam-group="amitmsm001m02Org" data-org-fam-itm-typ="RO" data-org-fam-default-code="" data-mobile-yn="N" data-clsn-org-yn="null" data-aprd-lsst-cd="01" data-rm-brof-info-n-icl-yn="null" data-dtpt-srch-bttn-yn="null"><option value="YXgAUqYfYV2L4ngAMZiD2g==" data-inst-info-id="YXgAUqYfYV2L4ngAMZiD2g==" data-ognz-no="2110417" selected>강남그룹</option></select><select class="select" style="width:168px;" data-org-fam-group="amitmsm001m02Org" data-org-fam-itm-typ="BO" data-org-fam-default-code="" data-mobile-yn="N" data-clsn-org-yn="null" data-aprd-lsst-cd="01" data-rm-brof-info-n-icl-yn="null" data-dtpt-srch-bttn-yn="null"><option value="CUR1mLQxHM+QX5rtsqLgcA==" data-inst-info-id="CUR1mLQxHM+QX5rtsqLgcA==" data-ognz-asrt-dtpt-cd="ZZZ" data-ognz-asrt-dtpt-cd-encr="/Rgf48kbeJuWpUzkvOTowA==" data-ognz-no="2110337" selected>BEST지점</option></select><select class="select none" style="width:145px;" data-org-fam-group="amitmsm001m02Org" data-org-fam-itm-typ="RM" data-org-fam-default-code="" data-mobile-yn="N" data-clsn-org-yn="null" data-aprd-lsst-cd="01" data-rm-brof-info-n-icl-yn="null" data-dtpt-srch-bttn-yn="null"><option value="" data-inst-info-id="" data-ognz-no="" selected></option></select><select class="select" style="width:208px;" data-org-fam-group="amitmsm001m02Org" data-org-fam-itm-typ="TO" data-org-fam-default-code="" data-mobile-yn="N" data-clsn-org-yn="null" data-aprd-lsst-cd="01" data-rm-brof-info-n-icl-yn="null" data-dtpt-srch-bttn-yn="null"><option value="LJ11kq8YUssscVy918Jm4w==" data-inst-info-id="LJ11kq8YUssscVy918Jm4w==" data-ognz-no="2211338" selected>BEST3팀</option></select><select class="select" style="width:228px;" data-org-fam-group="amitmsm001m02Org" data-org-fam-itm-typ="FC" data-org-fam-default-code="" data-mobile-yn="N" data-clsn-org-yn="null" data-aprd-lsst-cd="01" data-rm-brof-info-n-icl-yn="null" data-dtpt-srch-bttn-yn="null"><option value="">선택</option><option value="JTTLFySQI2VFPn3B5h9lpA=="data-fc-nm="권오민">권오민(52056417)</option><option value="Swjwyg9C4ZJ1//5Mv+MaEg=="data-fc-nm="김기문">김기문(52064862)</option><option value="2QiwknpYR0rFER4bD9aUNw=="data-fc-nm="김병곤">김병곤(52060472)</option><option value="IUB7vqEMH4RVd+BmEzOiKg=="data-fc-nm="김중겸">김중겸(52066137)</option><option value="t3PRoArrHZSTut9zYGVolQ=="data-fc-nm="박진환">박진환(52061878)</option><option value="FK5h6bVdYoCnTFuVfB2sZA=="data-fc-nm="서영철">서영철(52066669)</option><option value="7DAU29eCailNyGFAPOeKVA=="data-fc-nm="신봉기">신봉기(00062102)</option><option value="ad60dUkJTQD/MF+s5wpWuw=="data-fc-nm="심지훈">심지훈(52058400)</option><option value="QgW8sUGb4vzSRRrmcIJSdA=="data-fc-nm="오대건">오대건(52053972)</option><option value="JdCIFcLBrvdO9u9QO99YMw=="data-fc-nm="이상건">이상건(52026257)</option><option value="NEhaZkQuD2qCWw8ZmNoXOQ=="data-fc-nm="이영곤">이영곤(52066959)</option><option value="2bR5BUYWl43tbCD0JYga3w=="data-fc-nm="이종미">이종미(52057318)</option><option value="ni5K8mOC6XXJKq7ZA1XmqQ=="data-fc-nm="조영민" selected>조영민(00059005)</option><option value="mPrU7q8sh6gCNW5ioRRfog=="data-fc-nm="한성혜">한성혜(52051761)</option></select></div></dd>
+				</dl>
+			</li>
+		</ul>
+		<div class="btn">
+			<a href="javascript:void(0);" class="btnDetail"><span>상세검색</span></a>
+			<a href="javascript:void(0);" class="btnTypeSearch" id="btnSearchSals" ><span>조회</span></a>
+		</div>
+	</div>
+	<div class="sub">
+		<ul>
+			<li>
+				<dl>
+					<dt class="col04">고객명</dt>
+					<dd>
+						<div class="inputArea" style="width:168px;">
+							<input type="text" id="txtCstNmSals" class="imeKor">
+							<a href="javascript:void(0);" class="btnInputReset"><span>삭제</span></a>
+						</div>
+					</dd>
+				</dl>
+				<dl>
+					<dt class="col02">성별</dt>
+					<dd>
+						<select id="selGndrCdSals" class="select " style="width:168px;"><option value="">전체</option><option value="1">남</option><option value="2">여</option></select></dd>
+				</dl>
+				<dl>
+					<dt class="col06">연령</dt>
+					<dd>
+						<select class="select" id="selAgSals" style="width:168px;">
+							<option value="">전체</option>
+						</select>
+					</dd>
+				</dl>
+				<dl>
+					<dt class="col06">상령월</dt>
+					<dd>
+						<select class="select" id="selCmmrtMmSals" style="width:168px;">
+							<option value="">전체</option>
+						</select>
+					</dd>
+				</dl>
+			</li>
+			<li>
+				<dl>
+					<dt class="col04">생년월일</dt>
+					<dd>
+						<div class="inputArea" style="width:168px;">
+							<input type="text" id="txtBirymd" data-ui-mask="number" maxlength="6" placeholder="ex)800101" title="생년월일"  autocomplete="off">
+							<a href="javascript:void(0);" class="btnInputReset"><span>삭제</span></a>
+						</div>
+					</dd>
+				</dl>
+				<dl>
+					<dt class="col02">지역</dt>
+					<dd>
+						<select id="selAreaCdSals" class="select " style="width:168px;"><option value="">전체</option><option value="11">서울</option><option value="26">부산</option><option value="27">대구</option><option value="28">인천</option><option value="29">광주</option><option value="30">대전</option><option value="31">울산</option><option value="36">세종</option><option value="41">경기</option><option value="42">강원</option><option value="43">충북</option><option value="44">충남</option><option value="45">전북</option><option value="46">전남</option><option value="47">경북</option><option value="48">경남</option><option value="50">제주</option><option value="ZZ">불명</option></select></dd>
+				</dl>
+				<dl>
+					<dt class="col06">시군구</dt>
+					<dd>
+						<div class="inputArea" style="width:168px;">
+							<input type="text" id="txtAddrc" maxlength="200" placeholder="">
+							<a href="javascript:void(0);" class="btnInputReset"><span>삭제</span></a>
+						</div>
+					</dd>
+				</dl>
+				<dl>
+					<dt class="col06">휴대전화번호</dt>
+					<dd>
+						<div class="inputArea" style="width:248px;">
+							<input type="text" id="txtCephNo" data-ui-mask="number" maxlength="12" placeholder="ex)01012345678" autocomplete="off">
+							<a href="javascript:void(0);" class="btnInputReset"><span>삭제</span></a>
+						</div>
+					</dd>
+				</dl>
+			</li>
+			<li>
+				<dl>
+					<dt class="col04">구분</dt>
+					<dd>
+						<select id="selSfaCstAsrtCd" class="select " style="width:168px;"><option value="">전체</option><option value="01">잠재</option><option value="02">가망</option><option value="03">유망</option><option value="04">계약</option><option value="99">기타</option></select></dd>
+				</dl>
+				<dl>
+					<dt class="col02">그룹</dt>
+					<dd>
+						<select class="select" id="selPerfcCstGrouSals" style="width:168px;">
+							<option value="">전체</option>
+						</select>
+					</dd>
+				</dl>
+				<dl>
+					<dt class="col06">최종활동단계</dt>
+					<dd>
+						<select id="selLstSapgmStagCd" class="select " style="width:168px;"><option value="">전체</option><option value="011">고객관리</option><option value="012">방문약속</option><option value="013">고객상담</option></select></dd>
+				</dl>
+				<dl>
+					<dt class="col06">최종활동일자</dt>
+					<dd>
+						<div class="calendar">
+							<input type="text" id="txtLstSapgmStagYmd" data-ui-calendar="">
+						</div>
+					</dd>
+				</dl>
+			</li>
+			<li>
+				<dl>
+					<dt class="col04">등록일</dt>
+					<dd>
+						<div class="calendarWrap">
+							<div class="calendar">
+								<input type="text" id="txtStrtYmdSals" data-ui-calendar="">
+							</div>
+							<span class="dash">-</span>
+							<div class="calendar">
+								<input type="text" id="txtEndYmdSals" data-ui-calendar="">
+							</div>
+						</div>
+					</dd>
+				</dl>
+			</li>
+		</ul>
+	</div>
+</div>
+<!-- searchBoxArea : e -->
+
+<!-- searchResultWrap : s -->
+<div class="searchResultWrap">
+	<!-- tblList01 -->
+	<div class="tblList01" id="salsCustDivSals" style="min-height: 488px;">
+		<table>
+			<caption>동의고객 리스트</caption>
+			<colgroup>
+				<col style="width:5%;">
+				<col style="width:16%;">
+				<col style="width:13%;">
+				<col style="width:15%;">
+				<col style="width:14%;">
+				<col style="width:13%;">
+				<col style="width:13%;">
+				<col style="width:11%;">
+			</colgroup>
+			<thead>
+				<tr>
+					<th>선택</th>
+					<th>성명</th>
+	<!-- 				<th>성별</th> -->
+	<!-- 				<th>연령</th> -->
+	<!-- 				<th>생년월일</th> -->
+					<th>상령일</th>
+					<th>휴대전화번호</th>
+					<th>지역</th>
+					<th>최종활동단계</th>
+					<th>최종활동일자</th>
+					<th>미접촉 기간</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr class="_template">
+					<td>
+						<div class="checkboxWrap">
+							<span class="checkStyle">
+								<input type="checkbox" data-id="chk" name="chkItemSals" class="inputCheckbox">
+							</span>
+						</div>
+					</td>
+					<td><a href="javascript:;" class="link" data-id="cstNm"></a></td>
+	<!-- 				<td data-id="gndrNm"></td> -->
+	<!-- 				<td data-id="insAg"></td> -->
+	<!-- 				<td data-id="birymd"></td> -->
+					<td data-id="inpgDy"></td>
+					<td data-id="cephNo"></td>
+					<td data-id="areaNm"></td>
+					<td data-id="lstSapgmStagNm"></td>
+					<td data-id="lstSbsnActYmd"></td>
+					<td data-id="uncntPeri" data-column="suffix:일;"></td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+	<!-- //tblList01 -->
+
+</div>
+<!-- searchResultWrap : e -->
+
+<div class="btnArea right">
+	<a href="javascript:;" class="btnType01 btnCol02" id="btnSmsSngSals"><span>SMS발송</span></a>
+	<a href="javascript:;" class="btnType01 btnCol02" id="btnRecruitSals"><span>리크루팅 후보자등록</span></a>
+	<a href="javascript:;" class="btnType01 btnCol01" id="btnActvPlanSals"><span>활동계획 입력</span></a>
+</div>
+
+<script type="text/javascript" src="/resources/biz/am/itm/sm/amitmsm001m02.js?20260205113206961"></script></div>
+		<!-- 영업고객 : e -->
+		<!-- ELIS : s -->
+		<div class="tabCont">
+			<!-- searchBoxArea : s -->
+<div class="searchBoxArea on">
+	<div class="searchBox">
+		<ul>
+			<li>
+				<dl>
+					<dt class="col04">FC</dt>
+					<dd>
+						<div id="amitmsm001m03Org" data-default-value="선택" data-default-code="" data-inqr-athr-tkn="QIX88f3fzzMXCoXpnPHtHiqM5fQzfz1EZAWooZxRY/5uDtISpaqrKoY+0t7M5s6b3y8HvVXVja2ROnt927Efh6inrqLOamzrodQk8OFp18A=" data-default-scr-id="PQ6MoKwTkw0B/GtVrwdIlg==" class="orgFamArea"><select class="select" style="width:105px; min-width:105px;" data-org-fam-group="amitmsm001m03Org" data-org-fam-itm-typ="CHNL" data-mobile-yn="N" data-org-fam-usr-channel="/HwIT0GpZqmYcN3kWChdvQ==" data-org-fam-usr-dv-cd-enc="YXgAUqYfYV2L4ngAMZiD2g==" data-org-fam-usr-dv-nm="강남그룹" data-org-fam-usr-bo-cd-enc="CUR1mLQxHM+QX5rtsqLgcA==" data-org-fam-usr-bo-nm="BEST지점" data-org-fam-usr-to-cd-enc="LJ11kq8YUssscVy918Jm4w==" data-org-fam-usr-to-nm="BEST3팀" data-org-fam-usr-fc-no-enc="ni5K8mOC6XXJKq7ZA1XmqQ==" data-org-fam-usr-fc-nm="조영민" data-aprd-lsst-cd="01"><option value="/HwIT0GpZqmYcN3kWChdvQ==" data-sale-chnl-cd="15" selected>TFC</option></select><select class="select" style="width:168px;" data-org-fam-group="amitmsm001m03Org" data-org-fam-itm-typ="RO" data-org-fam-default-code="" data-mobile-yn="N" data-clsn-org-yn="null" data-aprd-lsst-cd="01" data-rm-brof-info-n-icl-yn="null" data-dtpt-srch-bttn-yn="null"><option value="YXgAUqYfYV2L4ngAMZiD2g==" data-inst-info-id="YXgAUqYfYV2L4ngAMZiD2g==" data-ognz-no="2110417" selected>강남그룹</option></select><select class="select" style="width:168px;" data-org-fam-group="amitmsm001m03Org" data-org-fam-itm-typ="BO" data-org-fam-default-code="" data-mobile-yn="N" data-clsn-org-yn="null" data-aprd-lsst-cd="01" data-rm-brof-info-n-icl-yn="null" data-dtpt-srch-bttn-yn="null"><option value="CUR1mLQxHM+QX5rtsqLgcA==" data-inst-info-id="CUR1mLQxHM+QX5rtsqLgcA==" data-ognz-asrt-dtpt-cd="ZZZ" data-ognz-asrt-dtpt-cd-encr="/Rgf48kbeJuWpUzkvOTowA==" data-ognz-no="2110337" selected>BEST지점</option></select><select class="select none" style="width:145px;" data-org-fam-group="amitmsm001m03Org" data-org-fam-itm-typ="RM" data-org-fam-default-code="" data-mobile-yn="N" data-clsn-org-yn="null" data-aprd-lsst-cd="01" data-rm-brof-info-n-icl-yn="null" data-dtpt-srch-bttn-yn="null"><option value="" data-inst-info-id="" data-ognz-no="" selected></option></select><select class="select" style="width:208px;" data-org-fam-group="amitmsm001m03Org" data-org-fam-itm-typ="TO" data-org-fam-default-code="" data-mobile-yn="N" data-clsn-org-yn="null" data-aprd-lsst-cd="01" data-rm-brof-info-n-icl-yn="null" data-dtpt-srch-bttn-yn="null"><option value="LJ11kq8YUssscVy918Jm4w==" data-inst-info-id="LJ11kq8YUssscVy918Jm4w==" data-ognz-no="2211338" selected>BEST3팀</option></select><select class="select" style="width:228px;" data-org-fam-group="amitmsm001m03Org" data-org-fam-itm-typ="FC" data-org-fam-default-code="" data-mobile-yn="N" data-clsn-org-yn="null" data-aprd-lsst-cd="01" data-rm-brof-info-n-icl-yn="null" data-dtpt-srch-bttn-yn="null"><option value="">선택</option><option value="JTTLFySQI2VFPn3B5h9lpA=="data-fc-nm="권오민">권오민(52056417)</option><option value="Swjwyg9C4ZJ1//5Mv+MaEg=="data-fc-nm="김기문">김기문(52064862)</option><option value="2QiwknpYR0rFER4bD9aUNw=="data-fc-nm="김병곤">김병곤(52060472)</option><option value="IUB7vqEMH4RVd+BmEzOiKg=="data-fc-nm="김중겸">김중겸(52066137)</option><option value="t3PRoArrHZSTut9zYGVolQ=="data-fc-nm="박진환">박진환(52061878)</option><option value="FK5h6bVdYoCnTFuVfB2sZA=="data-fc-nm="서영철">서영철(52066669)</option><option value="7DAU29eCailNyGFAPOeKVA=="data-fc-nm="신봉기">신봉기(00062102)</option><option value="ad60dUkJTQD/MF+s5wpWuw=="data-fc-nm="심지훈">심지훈(52058400)</option><option value="QgW8sUGb4vzSRRrmcIJSdA=="data-fc-nm="오대건">오대건(52053972)</option><option value="JdCIFcLBrvdO9u9QO99YMw=="data-fc-nm="이상건">이상건(52026257)</option><option value="NEhaZkQuD2qCWw8ZmNoXOQ=="data-fc-nm="이영곤">이영곤(52066959)</option><option value="2bR5BUYWl43tbCD0JYga3w=="data-fc-nm="이종미">이종미(52057318)</option><option value="ni5K8mOC6XXJKq7ZA1XmqQ=="data-fc-nm="조영민" selected>조영민(00059005)</option><option value="mPrU7q8sh6gCNW5ioRRfog=="data-fc-nm="한성혜">한성혜(52051761)</option></select></div></dd>
+				</dl>
+			</li>
+		</ul>
+		<div class="btn">
+			<a href="javascript:void(0);" class="btnDetail"><span>상세검색</span></a>
+			<a href="javascript:void(0);" class="btnTypeSearch" id="btnSearchPlc"><span>조회</span></a>
+		</div>
+	</div>
+	<div class="sub">
+		<ul>
+			<li>
+				<dl>
+					<dt class="col04">고객명</dt>
+					<dd>
+						<div class="inputArea" style="width:168px;">
+							<input type="text" class="imeKor" id="txtCstNmPlc">
+							<a href="javascript:void(0);" class="btnInputReset"><span>삭제</span></a>
+						</div>
+					</dd>
+				</dl>
+				<dl>
+					<dt class="col02">지역</dt>
+					<dd>
+						<select class="select" id="selMagCstAreaCd" style="width:168px;">
+							<option value="">전체</option>
+						</select>
+					</dd>
+				</dl>
+				<dl>
+					<dt class="col03">시군구</dt>
+					<dd>
+						<div class="inputArea" style="width:168px;">
+							<input type="text" id="txtMagCstAddrc" maxlength="200" placeholder="" title="시군구">
+							<a href="javascript:void(0);" class="btnInputReset"><span>삭제</span></a>
+						</div>
+					</dd>
+				</dl>
+				<dl>
+					<dt class="col04 wide">생년월일</dt>
+					<dd>
+						<div class="inputArea" style="width:168px;">
+							<input type="text" id="txtBirymdPlc" data-ui-mask="number" maxlength="6" placeholder="ex)800101" title="생년월일"  data-unit-nm=" "> <a class="btnInputReset"><span>삭제</span></a>
+						</div>
+					</dd>
+				</dl>
+			</li>
+			<li>
+				<dl>
+					<dt class="col04">연령</dt>
+					<dd>
+						<select class="select" id="selAgPlc" style="width:168px;">
+							<option value="">전체</option>
+						</select>
+					</dd>
+				</dl>
+				<dl>
+					<dt class="col02">성별</dt>
+					<dd>
+						<select id="selGndrCdPlc" class="select " style="width:168px;"><option value="">전체</option><option value="1">남</option><option value="2">여</option></select></dd>
+				</dl>
+				<dl>
+					<dt class="col03">상령월</dt>
+					<dd>
+						<select class="select" id="selInpgMmPlc" style="width:168px;">
+							<option value="">전체</option>
+						</select>
+					</dd>
+				</dl>
+				<dl>
+					<dt class="col04 wide">고객구분</dt>
+					<dd>
+						<ul class="labelHorizental">
+							<li>
+								<div class="radioWrap">
+									<span class="radioStyle">
+										<input type="radio" class="inputRadio" id="rdoPlhd" name="rdoPlcCustTypPlc" value="01" checked>
+									</span>
+									<label for="rdoPlhd">계약자</label>
+								</div>
+							</li>
+							<li>
+								<div class="radioWrap">
+									<span class="radioStyle">
+										<input type="radio" class="inputRadio" id="rdoInsd" name="rdoPlcCustTypPlc" value="02">
+									</span>
+									<label for="rdoInsd">피보험자</label>
+								</div>
+							</li>
+							<li>
+								<div class="radioWrap">
+									<span class="radioStyle">
+										<input type="radio" class="inputRadio" id="rdoBnfc" name="rdoPlcCustTypPlc" value="03">
+									</span>
+									<label for="rdoBnfc">수익자</label>
+								</div>
+							</li>
+						</ul>
+					</dd>
+				</dl>
+			</li>
+			<li>
+				<dl>
+					<dt class="col04">계약일자</dt>
+					<dd>
+						<div class="calendarWrap">
+							<div class="calendar">
+								<input type="text" id="txtPlcStDatePlc" data-ui-calendar="">
+							</div>
+							<span class="dash">-</span>
+							<div class="calendar">
+								<input type="text" id="txtPlcEndDatePlc" data-ui-calendar="">
+							</div>
+						</div>
+					</dd>
+				</dl>
+			</li>
+		</ul>
+	</div>
+</div>
+<!-- searchBoxArea : e -->
+
+<div class="searchResultWrap">
+	<!-- tblList01 -->
+	<div class="tblList01" id="gridDivPlc" style="height:600px;">
+		<table>
+			<caption>관리고객리스트</caption>
+			<colgroup>
+				<col style="width:21%;">
+				<col style="width:13%;">
+				<col style="width:15%;">
+				<col style="width:13%;">
+				<col style="width:14%;">
+				<col style="width:13%;">
+				<col style="width:11%;">
+				<col style="width:0%;">
+				<col style="width:0%;">
+				<col style="width:0%;">
+				<col style="width:0%;">
+			</colgroup>
+			<thead>
+				<tr>
+					<!-- <th data-id="inonNo">선택</th> -->
+					<th data-id="cstNm" data-column="align:ac;underline:true;foreground:#445FE6;">성명</th>
+					<!-- <th data-id="birymd" data-column="align:ac;">생년월일</th>
+					<th data-id="insAg" data-column="align:ac;">연령</th>
+					<th data-id="gndrNm" data-column="align:ac;">성별</th> -->
+					<th data-id="inpgDy" data-column="align:ac;">상령일</th>
+					<th data-id="cephNo" data-column="align:ac;">휴대전화번호</th>
+					<th data-id="conCc" data-column="align:ac;">계약건수</th>
+					<th data-id="lstSapgmStagNm" data-column="align:ac;">최근활동단계</th>
+					<th data-id="lstSbsnActYmd" data-column="align:ac;">최근활동일자</th>
+					<th data-id="uncntPeri" data-column="align:ac">미접촉 기간</th>
+					<th data-id="fcPrafNoEncr"></th>
+					<th data-id="sfaUnfcAstrNoTypeCd"></th>
+					<th data-id="sfaUnfcAstrNo"></th>
+					<th data-id="csNoEncr"></th>
+				</tr>
+			</thead>
+			<!-- <tbody>
+				<tr class="_template">
+					<td>
+						<div class="formArea">
+							<div class="checkboxWrap">
+								<span class="checkStyle">
+									<input type="checkbox" data-id="chk" name="chkItemPlc" class="inputCheckbox">
+								</span>
+							</div>
+						</div>
+					</td>
+					<td class="underline"><a href="javascript:;" data-id="cstNm"></a></td>
+					<td data-id="birymd" data-column="format:date;"></td>
+					<td data-id="insAg"></td>
+					<td data-id="gndrNm"></td>
+					<td data-id="inpgDy"></td>
+					<td data-id="cephNo"></td>
+					<td data-id="lstSapgmStagNm"></td>
+					<td data-id="lstSbsnActYmd"></td>
+					<td data-id="uncntPeri" data-column="suffix:일;"></td>
+				</tr>
+			</tbody> -->
+		</table>
+	</div>
+	<!-- //tblList01 -->
+</div>
+<div class="btnArea right">
+	<a href="javascript:;" class="btnType01 btnCol02" id="btnSmsSngPlc"><span>SMS발송</span></a>
+	<a href="javascript:;" class="btnType01 btnCol02" id="btnRecruitPlc"><span>리크루팅 후보자등록</span></a>
+	<a href="javascript:;" class="btnType01 btnCol01" id="btnActvPlanPlc"><span>활동계획 입력</span></a>
+</div>
+
+<script type="text/javascript" src="/resources/biz/am/itm/sm/amitmsm001m03.js?20260205113207076"></script></div>
+		<!-- ELIS : e -->
+		<!-- 따뜻한행복 : s -->
+		<div class="tabCont">
+			<script>tlc.Message.putAll({CST01963:"마케팅 동의 미완료 고객 입니다.\n동의 시 추가 혜택이 있으니 확인 부탁 드립니다."});</script><!-- searchBoxArea : s -->
+<div class="searchBoxArea">
+	<div class="searchBox">
+		<ul>
+			<li>
+				<dl>
+					<dt class="col02">FC</dt>
+					<dd>
+						<div id="amitmsm001m14Org" data-default-value="선택" data-default-code="" data-inqr-athr-tkn="QIX88f3fzzMXCoXpnPHtHiqM5fQzfz1EZAWooZxRY/5uDtISpaqrKoY+0t7M5s6b3y8HvVXVja2ROnt927Efh6inrqLOamzrodQk8OFp18A=" data-default-scr-id="PQ6MoKwTkw0B/GtVrwdIlg==" class="orgFamArea"><select class="select" style="width:105px; min-width:105px;" data-org-fam-group="amitmsm001m14Org" data-org-fam-itm-typ="CHNL" data-mobile-yn="N" data-org-fam-usr-channel="/HwIT0GpZqmYcN3kWChdvQ==" data-org-fam-usr-dv-cd-enc="YXgAUqYfYV2L4ngAMZiD2g==" data-org-fam-usr-dv-nm="강남그룹" data-org-fam-usr-bo-cd-enc="CUR1mLQxHM+QX5rtsqLgcA==" data-org-fam-usr-bo-nm="BEST지점" data-org-fam-usr-to-cd-enc="LJ11kq8YUssscVy918Jm4w==" data-org-fam-usr-to-nm="BEST3팀" data-org-fam-usr-fc-no-enc="ni5K8mOC6XXJKq7ZA1XmqQ==" data-org-fam-usr-fc-nm="조영민" data-aprd-lsst-cd="01"><option value="/HwIT0GpZqmYcN3kWChdvQ==" data-sale-chnl-cd="15" selected>TFC</option></select><select class="select" style="width:168px;" data-org-fam-group="amitmsm001m14Org" data-org-fam-itm-typ="RO" data-org-fam-default-code="" data-mobile-yn="N" data-clsn-org-yn="null" data-aprd-lsst-cd="01" data-rm-brof-info-n-icl-yn="null" data-dtpt-srch-bttn-yn="null"><option value="YXgAUqYfYV2L4ngAMZiD2g==" data-inst-info-id="YXgAUqYfYV2L4ngAMZiD2g==" data-ognz-no="2110417" selected>강남그룹</option></select><select class="select" style="width:168px;" data-org-fam-group="amitmsm001m14Org" data-org-fam-itm-typ="BO" data-org-fam-default-code="" data-mobile-yn="N" data-clsn-org-yn="null" data-aprd-lsst-cd="01" data-rm-brof-info-n-icl-yn="null" data-dtpt-srch-bttn-yn="null"><option value="CUR1mLQxHM+QX5rtsqLgcA==" data-inst-info-id="CUR1mLQxHM+QX5rtsqLgcA==" data-ognz-asrt-dtpt-cd="ZZZ" data-ognz-asrt-dtpt-cd-encr="/Rgf48kbeJuWpUzkvOTowA==" data-ognz-no="2110337" selected>BEST지점</option></select><select class="select none" style="width:145px;" data-org-fam-group="amitmsm001m14Org" data-org-fam-itm-typ="RM" data-org-fam-default-code="" data-mobile-yn="N" data-clsn-org-yn="null" data-aprd-lsst-cd="01" data-rm-brof-info-n-icl-yn="null" data-dtpt-srch-bttn-yn="null"><option value="" data-inst-info-id="" data-ognz-no="" selected></option></select><select class="select" style="width:208px;" data-org-fam-group="amitmsm001m14Org" data-org-fam-itm-typ="TO" data-org-fam-default-code="" data-mobile-yn="N" data-clsn-org-yn="null" data-aprd-lsst-cd="01" data-rm-brof-info-n-icl-yn="null" data-dtpt-srch-bttn-yn="null"><option value="LJ11kq8YUssscVy918Jm4w==" data-inst-info-id="LJ11kq8YUssscVy918Jm4w==" data-ognz-no="2211338" selected>BEST3팀</option></select><select class="select" style="width:228px;" data-org-fam-group="amitmsm001m14Org" data-org-fam-itm-typ="FC" data-org-fam-default-code="" data-mobile-yn="N" data-clsn-org-yn="null" data-aprd-lsst-cd="01" data-rm-brof-info-n-icl-yn="null" data-dtpt-srch-bttn-yn="null"><option value="">선택</option><option value="JTTLFySQI2VFPn3B5h9lpA=="data-fc-nm="권오민">권오민(52056417)</option><option value="Swjwyg9C4ZJ1//5Mv+MaEg=="data-fc-nm="김기문">김기문(52064862)</option><option value="2QiwknpYR0rFER4bD9aUNw=="data-fc-nm="김병곤">김병곤(52060472)</option><option value="IUB7vqEMH4RVd+BmEzOiKg=="data-fc-nm="김중겸">김중겸(52066137)</option><option value="t3PRoArrHZSTut9zYGVolQ=="data-fc-nm="박진환">박진환(52061878)</option><option value="FK5h6bVdYoCnTFuVfB2sZA=="data-fc-nm="서영철">서영철(52066669)</option><option value="7DAU29eCailNyGFAPOeKVA=="data-fc-nm="신봉기">신봉기(00062102)</option><option value="ad60dUkJTQD/MF+s5wpWuw=="data-fc-nm="심지훈">심지훈(52058400)</option><option value="QgW8sUGb4vzSRRrmcIJSdA=="data-fc-nm="오대건">오대건(52053972)</option><option value="JdCIFcLBrvdO9u9QO99YMw=="data-fc-nm="이상건">이상건(52026257)</option><option value="NEhaZkQuD2qCWw8ZmNoXOQ=="data-fc-nm="이영곤">이영곤(52066959)</option><option value="2bR5BUYWl43tbCD0JYga3w=="data-fc-nm="이종미">이종미(52057318)</option><option value="ni5K8mOC6XXJKq7ZA1XmqQ=="data-fc-nm="조영민" selected>조영민(00059005)</option><option value="mPrU7q8sh6gCNW5ioRRfog=="data-fc-nm="한성혜">한성혜(52051761)</option></select></div></dd>
+				</dl>
+			</li>
+		</ul>
+		<div class="btn">
+			<a href="javascript:void(0);" class="btnDetail"><span>상세검색</span></a>
+			<a href="javascript:void(0);" class="btnTypeSearch" id="btnWhppCstInqr"><span>조회</span></a>
+		</div>
+	</div>
+	<div class="sub">
+		<ul>
+			<li>
+				<dl>
+					<dt class="col07">따행분류</dt>
+					<dd>
+						<select id="selWhppCmpgSmclCd" class="select " style="width:344px;"><option value="A0101">보험상품 안내</option><option value="A0102">대출상품 안내</option><option value="A0104">기타서비스 안내</option><option value="A0105">이벤트 안내</option><option value="A0106">우수고객 서비스 안내</option><option value="A0201">금융상품 안내</option><option value="A0203">기타서비스안내</option><option value="A0301">상품 안내/이용권유</option><option value="A0302">서비스 안내/이용권유</option><option value="B0101">BottomUp NPS</option><option value="B0102">TopDown NPS</option><option value="B0103">기타만족도 조사</option><option value="C0101">디지털창구 설치 이벤트</option><option value="C0102">WM고객이벤트</option><option value="C0103">디지털보험 이벤트</option><option value="C0104">신한 슈퍼SOL이벤트(마동기반)</option><option value="D0101">건강검진 할인서비스 안내</option><option value="E0101">따뜻한행복 설문 만족도 조사</option><option value="E0102">스마일ON서비스 안내</option><option value="E0103">담당FC 변경 안내</option><option value="E0104">웰컴 설문 만족도 조사</option><option value="E0105">계약관련 안내</option><option value="F0101">공통 서비스 안내</option><option value="F0102">라이프 서비스 안내</option><option value="F0201">공통 이벤트</option><option value="F0202">라이프 이벤트</option><option value="F0301">신한 슈퍼SOL 가입안내</option><option value="L0101">마동유입통지</option><option value="L0102">마동철회통지</option><option value="L0201">제3자유입통지</option><option value="M0101">고객경험 만족도 조사</option><option value="M0102">따뜻한행복 만족도 조사</option><option value="M0201">이벤트참여고객 경품발송안내</option><option value="N0101">계약월도 도래고객</option><option value="N0105">썸머지원(관심고객)</option><option value="N0201">스마일ON 서비스대상고객</option><option value="N0202">스마일ON 서비스이용고객</option><option value="N0301">자동이체해지</option><option value="N0302">증권재발행</option><option value="N0303">청약서류재발행</option><option value="N0304">월대체</option><option value="N0305">오렌지케어고객</option><option value="N0401">당월 계약월도 도래 계약 보유고객</option><option value="N0402">당월 만기 계약 보유고객</option><option value="N0403">전월 납입완료 계약 보유고객</option><option value="N0404">3개월 내 보험료 납입카드의 유효년월 도래 고객</option><option value="N0405">당월 생일고객</option><option value="N0406">익월 갱신 계약(주/특) 보유고객</option><option value="N0407">실효예정고객</option><option value="N0501">프리미어 등급고객</option><option value="N0502">에이스 등급고객</option><option value="N0503">베스트 등급고객</option><option value="N0504">클래식 등급고객</option><option value="N0505">기타 우수고객</option><option value="N0508">TOPS 승급이벤트</option><option value="N0509">WM고객 스페셜 이벤트</option><option value="N0510">인디비쥬얼언더 최우수고객</option><option value="N0511">인디비쥬얼언더 우수고객</option><option value="N0512">S등급 후보군</option><option value="N0513">SS등급 후보군</option><option value="N0601">의사</option><option value="N0602">CEO</option><option value="N0603">법인</option><option value="N0604">교육학자</option><option value="N0605">법인_웰쓰온생애주기서비스</option><option value="N0606">고소득</option><option value="N0607">TOPS고객</option><option value="N0801">계약기반 기타활동</option><option value="N0813">고객정보 정비대상 고객</option><option value="N0823">[슈퍼SOL]신한슈퍼SOL설치권유대상고객</option><option value="N0824">숨은보험금 찾아주기</option><option value="N0825">[슈퍼SOL]신한슈퍼SOL기설치고객</option><option value="N0902">웰컴고객</option><option value="O0126">계약고객 업셀활동(유효마동전용)</option><option value="O0127">계약고객 업셀활동(전화마동전용)</option><option value="O0201">상담신청동의고객</option><option value="O0202">마케팅동의고객</option><option value="O0203">제3자동의고객</option><option value="O0204">제3자동의고객(상담)</option><option value="O0207">방문퍼미션(FC지정)-상담동의</option><option value="O0208">방문퍼미션(허브플러스_일반)</option><option value="O0209">방문퍼미션(상담사용)-상담동의</option><option value="O0210">방문퍼미션(허브플러스_전용)</option><option value="O0211">방문퍼미션(허브플러스_전용_1)</option><option value="O0212">방문퍼미션(허브플러스_도입L)</option><option value="O0213">방문퍼미션(허브플러스_도입T)</option><option value="O0214">방문퍼미션(FC지정)-마동</option><option value="O0215">방문퍼미션(FC지정)-3자동의</option><option value="O0216">방문퍼미션(상담사용)-마동</option><option value="O0217">방문퍼미션(상담사용)-3자동의</option><option value="O0218">제3자동의고객(직영제휴)</option><option value="O0219">방문퍼미션(허브플러스_전용_마동)</option><option value="O0220">방문퍼미션(허브플러스_전용_상담동의)</option><option value="O0221">방문퍼미션(허브플러스_전용_1_마동)</option><option value="O0222">방문퍼미션(허브플러스_전용_1_상담동의)</option><option value="O0301">마케팅동의고객(오늘)</option><option value="O0302">상담신청동의고객(오늘)</option><option value="P0101">해촉FC고객배정(최초FC변경)</option><option value="P0102">해촉FC고객배정(일반)</option><option value="P0103">해촉FC고객배정(허브)</option><option value="P0201">본사관심고객배정(정기배정)</option><option value="P0202">본사관심고객배정(지점요청)</option><option value="P0203">본사관심고객배정(프로모션)</option><option value="P0204">허브플러스_일반</option><option value="P0205">허브플러스_공동청약필수</option><option value="P0206">허브플러스_FC해촉</option><option value="P0207">리프레시(DB교차)</option><option value="P0208">본사관심고객배정(미성과DB회수)</option><option value="P0209">본사관심고객배정(6개월미성과DB회수)</option><option value="P0210">본사관심고객배정(WM)</option><option value="P0301">고객요청 FC변경</option><option value="P0302">FC만족도 설문 FC변경</option><option value="P0401">미접촉 회수 예정 고객</option><option value="P0402">미계약 회수 예정 고객</option><option value="P0403">미접촉 회수 예정 고객_실효</option><option value="P0501">관심고객 기타</option><option value="P0502">심야시간 문의고객</option><option value="Q0101">지점생성 캠페인</option><option value="R0101">테마1</option><option value="R0102">테마2</option><option value="R0103">테마3</option><option value="R0104">테마4</option><option value="R0105">테마5</option><option value="R0106">테마기타</option><option value="R0107">법인고객</option><option value="R0108">마케팅동의 만료도래 고객</option><option value="S0101">업셀추천</option><option value="T0101">계약제도 안내</option></select></dd>
+				</dl>
+				<dl>
+					<dt class="col04">대상년월</dt>
+					<dd>
+						<div class="calendar">
+							<input type="text" id="txtWhppTrgtYm" data-ui-calendar="type:monthInp;isToday:true;">
+						</div>
+					</dd>
+				</dl>
+			</li>
+			<li>
+				<dl>
+					<dt class="col07">구분</dt>
+					<dd>
+						<div class="formArea">
+							<select id="selWhppSc" class="select" style="width:168px;">
+								<option value="COOR_NM">계약자명</option>
+								<option value="NINS_CS_NO">처리계고객번호</option>
+								<option value="CRM_CS_NO">CRM고객번호</option>
+								<option value="CEPH_NO">휴대전화번호</option>
+							</select>
+							<div class="inputArea" style="width:168px;" >
+								<input type="text" id="txtWhppScCt">
+								<a class="btnInputReset"><span>삭제</span></a>
+							</div>
+						</div>
+					</dd>
+				</dl>
+				<dl>
+					<dt class="col04">성별</dt>
+					<dd>
+						<select id="selWhppGndrCd" class="select " style="width:168px;"><option value="">전체</option><option value="1">남</option><option value="2">여</option></select></dd>
+				</dl>
+				<dl>
+					<dt>연령</dt>
+					<dd>
+						<select id="selWhppAg" class="select" style="width:168px;">
+							<option value="">전체</option>
+						</select>
+					</dd>
+				</dl>
+				<dl>
+					<dt>마케팅동의</dt>
+					<dd>
+						<select id="selWhppMkcns" class="select " style="width:168px;"><option value="">전체</option><option value="21">SMS수신동의</option><option value="22">전화수신동의</option></select></dd>
+				</dl>
+			</li>
+			<li>
+				<dl>
+					<dt class="col07">접촉현황</dt>
+					<dd>
+						<select id="selWhppCmpgCtctStatCd" class="select " style="width:168px;"><option value="">전체</option><option value="11">미활동</option><option value="12">방문약속</option><option value="13">방문완료</option><option value="14">설문발송</option><option value="15">설문응답완료</option><option value="16">쿠폰발송완료</option></select></dd>
+				</dl>
+				<dl>
+					<dt class="col09">모집구분</dt>
+					<dd>
+						<select id="selWhppSlsfcYn" class="select" style="width:168px;">
+							<option value="">전체</option>
+							<option value="Y">모집고객</option>
+							<option value="N">관심고객</option>
+						</select>
+					</dd>
+				</dl>
+				<dl>
+					<dt class="col07">캠페인중복여부</dt>
+					<dd>
+						<select class="select" id="selWhppCmpgDplcYn" style="width:168px;">
+							<option value="">전체</option>
+							<option value="Y">Y</option>
+							<option value="N">N</option>
+						</select>
+					</dd>
+				</dl>
+				<dl>
+					<dt>고객만족도</dt>
+					<dd>
+						<select id="selWhppCstStde" class="select" style="width:168px;">
+							<option value="">전체</option>
+							<option value="만족">만족</option>
+							<option value="보통">보통</option>
+							<option value="불만">불만</option>
+						</select>
+					</dd>
+				</dl>
+			</li>
+			<li>
+				<dl>
+					<dt class="col07">캠페인대상여부</dt>
+					<dd>
+						<select id="selWhppCmptgtYn" class="select" style="width:168px;">
+							<option value="">전체</option>
+							<option value="Y" selected="selected">활동대상</option>
+							<option value="N">대상제외</option>
+						</select>
+					</dd>
+				</dl>
+				<dl>
+					<dt class="col09">캠페인대상제외사유</dt>
+					<dd>
+						<select id="selCmpgCstEcptRsCd" class="select " style="width:498px"><option value="">전체</option><option value="01">(마케팅)수집이용동의 N</option><option value="02">(마케팅)광고성 전화 N</option><option value="03">(마케팅)광고성 SMS N</option><option value="04">(마케팅)광고성 E-mail N</option><option value="15">(마케팅)광고성 우편 N</option><option value="14">(마케팅)광고성 SMS N & 전화 N</option><option value="16">(마케팅)제공동의 N</option><option value="20">(상담동의)수집이용동의 N</option><option value="21">(제3자동의)수집이용동의 N</option><option value="25">(제3자동의)SMS N</option><option value="26">(제3자동의)전화 N</option><option value="27">(제3자동의)SMS N & 전화 N</option><option value="56">(푸쉬동의)혜택/이벤트푸쉬 N</option><option value="57">(푸쉬동의)계약관리안내푸쉬 N</option><option value="07">(계약관리)SMS N</option><option value="09">(계약관리)알림톡 N</option><option value="31">금융정보보호</option><option value="13">안내특별거부</option><option value="59">CRM고객 대표 N</option><option value="41">두낫콜</option><option value="43">영업고객상담배려</option><option value="44">마케팅유의</option><option value="34">외국인고객</option><option value="35">기업고객</option><option value="36">위촉 설계사</option><option value="37">해촉 설계사</option><option value="38">재직 임직원</option><option value="39">퇴직 임직원</option><option value="50">채널고객중복제외</option><option value="51">채널FC중복제외</option><option value="52">채널 미대상 고객제외</option><option value="53">파기예정고객제외</option><option value="54">관리자제외</option><option value="55">이메일주소 NULL</option><option value="58">처리계고객번호 미존재 고객제외</option></select></dd>
+				</dl>
+			</li>
+		</ul>
+	</div>
+</div>
+<!-- searchBoxArea : e -->
+
+<div class="searchResultWrap">
+	<div class="titArea right">
+		<div class="btn">
+			<a href="#none" id="btnQstnInfoInqr" class="btnType03 btnCol07"><span>설문정보재조회</span></a>
+		</div>
+	</div>
+	<!-- tblList01 -->
+	<div class="tblList01 scrollX" id="divWhppCstList">
+		<table>
+			<caption>따뜻한행복 조회 목록</caption>
+			<colgroup>
+				<col style="width:50px;"> <!-- 선택 -->
+				<col style="width:120px;"> <!-- 계약자명 -->
+				<col style="width:180px;"> <!-- 따행분류 -->
+				<col style="width:120px;"> <!-- 접촉현황 -->
+				<col style="width:200px;"> <!-- 따행분류 -->
+				<col style="width:100px;"> <!-- 성별 -->
+				<col style="width:100px;"> <!-- 연령 -->
+				<col style="width:80px;"> <!-- 마케팅동의 SMS-->
+				<col style="width:80px;"> <!-- 마케팅동의 전화-->
+				<col style="width:150px;"> <!-- 캠페인중복여부 -->
+				<col style="width:120px;"> <!-- 고객만족도 -->
+				<col style="width:150px;"> <!-- 캠페인대상여부 -->
+				<col style="width:180px;"> <!-- 캠페인대상제외사유 -->
+				<col style="width:120px;"> <!-- 모집구분 -->
+				<col style="width:160px;"> <!-- 증권번호 -->
+				<col style="width:150px;"> <!-- 활동기한시작일 -->
+				<col style="width:150px;"> <!-- 활동기한종료일 -->
+				<col style="width:150px;"> <!-- 방문약속일 -->
+				<col style="width:150px;"> <!-- 방문완료일 -->
+				<col style="width:150px;"> <!-- 설문발송일 -->
+				<col style="width:150px;"> <!-- 설문응답일 -->
+				<col style="width:130px;"> <!-- 쿠폰발송 -->
+				<col style="width:150px;"> <!-- 쿠폰발송일 -->
+				<col style="width:90px;"> <!-- 완료여부 -->
+			</colgroup>
+			<thead>
+				<tr>
+					<th rowspan="2">선택</th>
+					<th rowspan="2">계약자명</th>
+					<th rowspan="2">처리계<br>고객번호</th>
+					<th rowspan="2">접촉현황</th>
+					<th rowspan="2">따행분류</th>
+					<th rowspan="2">성별</th>
+					<th rowspan="2">연령</th>
+					<th colspan="2">마케팅동의</th>
+					<th rowspan="2">캠페인중복여부</th>
+					<th rowspan="2">고객만족도</th>
+					<th rowspan="2">캠페인대상여부</th>
+					<th rowspan="2">캠페인대상제외사유</th>
+					<th rowspan="2">모집구분</th>
+					<th rowspan="2">증권번호</th>
+					<th rowspan="2">활동기한시작일</th>
+					<th rowspan="2">활동기한종료일</th>
+					<th rowspan="2">방문약속일</th>
+					<th rowspan="2">방문완료일</th>
+					<th rowspan="2">설문발송일</th>
+					<th rowspan="2">설문응답일</th>
+					<th rowspan="2">쿠폰발송</th>
+					<th rowspan="2">쿠폰발송일</th>
+					<th rowspan="2">완료여부</th>
+				</tr>
+				<tr>
+					<th>SMS</th>
+					<th>전화</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr class="_template">
+					<td>
+						<div class="formArea">
+							<div class="checkboxWrap">
+								<span class="checkStyle">
+									<input data-id="chk" type="checkbox" name="chkWhppCstItem" class="inputCheckbox">
+								</span>
+							</div>
+						</div>
+					</td>
+					<!--
+					<td data-id="csNo" class=""></td>
+					<td data-id="inonNo" class=""></td>
+					<td data-id="trgtYm" data-column="format:datemonth" class=""></td>
+					<td data-id="deg2CtctDdlnEndDt" data-column="format:date" class=""></td>
+					<td data-id="deg1CtctDtNm" data-column="format:date" class=""></td>
+					<td data-id="deg2CtctDt" data-column="format:date" class=""></td>
+					<td data-id="qstnRspnCplYn"></td>
+					<td data-id="qstnAnswCt"></td> -->
+					<td><a href="#none" class="link" data-id="cstNm"></a></td> <!-- 계약자명 -->
+					<td data-id="csNo"></td> <!-- 처리계 고객번호 -->
+					<td data-id="cmpgCtctStatNm"></td> <!-- 접촉현황 -->
+					<td data-id="cmpgSmclNm"></td> <!-- 따행분류 -->
+					<td data-id="gndrNm"></td> <!-- 성별 -->
+					<td data-id="cstInsAg"></td> <!-- 연령 -->
+					<td data-id="shmsRcvAgrYn"></td> <!-- 마케팅동의 SMS-->
+					<td data-id="tlphRcvAgrYn"></td> <!-- 마케팅동의 전화-->
+					<td data-id="cmpgDplcYn"></td> <!-- 캠페인중복여부 -->
+					<td data-id="qstnAnswValu1"></td> <!-- 고객만족도 -->
+					<td data-id="cmpgTrgtYn"></td> <!-- 캠페인대상여부 -->
+					<td data-id="cmpgCstEcptRsNm"></td> <!-- 캠페인대상제외사유 -->
+					<td data-id="clcSc"></td> <!-- 모집구분 -->
+					<td data-id="inonNo"></td> <!-- 증권번호 -->
+					<td data-id="cmpgStrtYmd" data-column="format:date"></td> <!-- 활동기한시작일 -->
+					<td data-id="cmpgEndYmd" data-column="format:date"></td> <!-- 활동기한종료일 -->
+					<td data-id="deg1CtctDt" data-column="format:date"></td> <!-- 방문약속일 -->
+					<td data-id="deg2CtctDt" data-column="format:date"></td> <!-- 방문완료일 -->
+					<td data-id="qstnPmlReqDt" data-column="format:date"></td> <!-- 설문발송일 -->
+					<td data-id="qstnRspnEndDt" data-column="format:date"></td> <!-- 설문응답일 -->
+					<td><a href="#none" class="btnType04 btnCol07" name="btnCoupPml"><span>쿠폰발송</span></a></td> <!-- 쿠폰발송 -->
+					<td data-id="whppCoupPmlDt" data-column="format:date"></td> <!-- 쿠폰발송일 -->
+					<td data-id="cplYn"></td> <!-- 완료여부 -->
+				</tr>
+			</tbody>
+		</table>
+	</div>
+	<!-- //tblList01 -->
+</div>
+
+<div class="btnArea right">
+	<a href="javascript:;" class="btnType01 btnCol02" id="btnWhppCstShmsPml"><span>SMS발송</span></a>
+	<a href="javascript:;" class="btnType01 btnCol02" id="btnQstnPml"><span>고객설문발송</span></a>
+	<a href="javascript:;" class="btnType01 btnCol02" id="btnWhppCstRcrtCdpeRgi"><span>리크루팅 후보자등록</span></a>
+	<a href="javascript:;" class="btnType01 btnCol01" id="btnWhppCstActPlan"><span>활동계획 입력</span></a>
+</div>
+
+<script type="text/javascript" src="/resources/biz/am/itm/sm/amitmsm001m14.js?20260205113207190"></script></div>
+		<!-- 따뜻한행복 : e -->
+		<!-- 이관 : s -->
+		<div class="tabCont">
+			<script>tlc.Message.putAll({CST00642:"{0} 가능합니다."});</script><!-- searchBoxArea : s -->
+<div class="searchBoxArea on">
+	<div class="searchBox">
+		<ul>
+			<li>
+				<dl>
+					<dt class="col04">FC</dt>
+					<dd>
+						<div id="amitmsm001m15Org" data-default-value="전체" data-default-code="" data-inqr-athr-tkn="QIX88f3fzzMXCoXpnPHtHiqM5fQzfz1EZAWooZxRY/5uDtISpaqrKoY+0t7M5s6b3y8HvVXVja2ROnt927Efh6inrqLOamzrodQk8OFp18A=" data-dsml-iclu-mm-cnt="3" data-default-scr-id="PQ6MoKwTkw0B/GtVrwdIlg==" class="orgFamArea"><select class="select" style="width:105px; min-width:105px;" data-org-fam-group="amitmsm001m15Org" data-org-fam-itm-typ="CHNL" data-mobile-yn="N" data-org-fam-usr-channel="/HwIT0GpZqmYcN3kWChdvQ==" data-org-fam-usr-dv-cd-enc="YXgAUqYfYV2L4ngAMZiD2g==" data-org-fam-usr-dv-nm="강남그룹" data-org-fam-usr-bo-cd-enc="CUR1mLQxHM+QX5rtsqLgcA==" data-org-fam-usr-bo-nm="BEST지점" data-org-fam-usr-to-cd-enc="LJ11kq8YUssscVy918Jm4w==" data-org-fam-usr-to-nm="BEST3팀" data-org-fam-usr-fc-no-enc="ni5K8mOC6XXJKq7ZA1XmqQ==" data-org-fam-usr-fc-nm="조영민" data-aprd-lsst-cd="01"><option value="/HwIT0GpZqmYcN3kWChdvQ==" data-sale-chnl-cd="15" selected>TFC</option></select><select class="select" style="width:168px;" data-org-fam-group="amitmsm001m15Org" data-org-fam-itm-typ="RO" data-org-fam-default-code="" data-mobile-yn="N" data-clsn-org-yn="null" data-aprd-lsst-cd="01" data-rm-brof-info-n-icl-yn="null" data-dtpt-srch-bttn-yn="null"><option value="YXgAUqYfYV2L4ngAMZiD2g==" data-inst-info-id="YXgAUqYfYV2L4ngAMZiD2g==" data-ognz-no="2110417" selected>강남그룹</option></select><select class="select" style="width:168px;" data-org-fam-group="amitmsm001m15Org" data-org-fam-itm-typ="BO" data-org-fam-default-code="" data-mobile-yn="N" data-clsn-org-yn="null" data-aprd-lsst-cd="01" data-rm-brof-info-n-icl-yn="null" data-dtpt-srch-bttn-yn="null"><option value="CUR1mLQxHM+QX5rtsqLgcA==" data-inst-info-id="CUR1mLQxHM+QX5rtsqLgcA==" data-ognz-asrt-dtpt-cd="ZZZ" data-ognz-asrt-dtpt-cd-encr="/Rgf48kbeJuWpUzkvOTowA==" data-ognz-no="2110337" selected>BEST지점</option></select><select class="select none" style="width:145px;" data-org-fam-group="amitmsm001m15Org" data-org-fam-itm-typ="RM" data-org-fam-default-code="" data-mobile-yn="N" data-clsn-org-yn="null" data-aprd-lsst-cd="01" data-rm-brof-info-n-icl-yn="null" data-dtpt-srch-bttn-yn="null"><option value="" data-inst-info-id="" data-ognz-no="" selected></option></select><select class="select" style="width:208px;" data-org-fam-group="amitmsm001m15Org" data-org-fam-itm-typ="TO" data-org-fam-default-code="" data-mobile-yn="N" data-clsn-org-yn="null" data-aprd-lsst-cd="01" data-rm-brof-info-n-icl-yn="null" data-dtpt-srch-bttn-yn="null"><option value="LJ11kq8YUssscVy918Jm4w==" data-inst-info-id="LJ11kq8YUssscVy918Jm4w==" data-ognz-no="2211338" selected>BEST3팀</option></select><select class="select" style="width:228px;" data-org-fam-group="amitmsm001m15Org" data-org-fam-itm-typ="FC" data-org-fam-default-code="" data-mobile-yn="N" data-clsn-org-yn="null" data-aprd-lsst-cd="01" data-rm-brof-info-n-icl-yn="null" data-dtpt-srch-bttn-yn="null"><option value="">전체</option><option value="JTTLFySQI2VFPn3B5h9lpA=="data-fc-nm="권오민">권오민(52056417)</option><option value="Swjwyg9C4ZJ1//5Mv+MaEg=="data-fc-nm="김기문">김기문(52064862)</option><option value="2QiwknpYR0rFER4bD9aUNw=="data-fc-nm="김병곤">김병곤(52060472)</option><option value="IUB7vqEMH4RVd+BmEzOiKg=="data-fc-nm="김중겸">김중겸(52066137)</option><option value="t3PRoArrHZSTut9zYGVolQ=="data-fc-nm="박진환">박진환(52061878)</option><option value="FK5h6bVdYoCnTFuVfB2sZA=="data-fc-nm="서영철">서영철(52066669)</option><option value="7DAU29eCailNyGFAPOeKVA=="data-fc-nm="신봉기">신봉기(00062102)</option><option value="ad60dUkJTQD/MF+s5wpWuw=="data-fc-nm="심지훈">심지훈(52058400)</option><option value="QgW8sUGb4vzSRRrmcIJSdA=="data-fc-nm="오대건">오대건(52053972)</option><option value="JdCIFcLBrvdO9u9QO99YMw=="data-fc-nm="이상건">이상건(52026257)</option><option value="NEhaZkQuD2qCWw8ZmNoXOQ=="data-fc-nm="이영곤">이영곤(52066959)</option><option value="2bR5BUYWl43tbCD0JYga3w=="data-fc-nm="이종미">이종미(52057318)</option><option value="ni5K8mOC6XXJKq7ZA1XmqQ=="data-fc-nm="조영민" selected>조영민(00059005)</option><option value="mPrU7q8sh6gCNW5ioRRfog=="data-fc-nm="한성혜">한성혜(52051761)</option></select></div></dd>
+				</dl>
+			</li>
+		</ul>
+		<div class="btn">
+			<a href="javascript:void(0);" class="btnDetail"><span>상세검색</span></a>
+			<a href="javascript:void(0);" class="btnTypeSearch" id="btnCttrCstInqr"><span>조회</span></a>
+		</div>
+	</div>
+	<div class="sub">
+		<ul>
+			<li>
+				<dl>
+					<dt class="col08">고객명</dt>
+					<dd>
+						<div class="formArea">
+							<div class="inputArea" style="width:200px;">
+								<input type="text" class="imeKor" id="txtCttrCstNm">
+								<a href="javascript:void(0);" class="btnInputReset"><span>삭제</span></a>
+							</div>
+						</div>
+					</dd>
+				</dl>
+				<dl>
+					<dt class="col04">지역</dt>
+					<dd>
+						<select class="select" id="selCttrCstAreaCd" style="width:200px;">
+							<option value="">전체</option>
+						</select>
+					</dd>
+				</dl>
+				<dl>
+					<dt class="col05">시군구</dt>
+					<dd>
+						<div class="inputArea" style="width:168px;">
+							<input type="text" id="txtCttrCstAddrc" maxlength="200" placeholder="" title="시군구"> <a class="btnInputReset"><span>삭제</span></a>
+						</div>
+					</dd>
+				</dl>
+				<dl>
+					<dt class="col04">활동인증</dt>
+					<dd>
+						<select class="select" id="selActAhrzDtInfoYn" style="width:165px;">
+							<option value="ALL" selected>전체</option>
+							<option value="N">미인증</option>
+							<option value="Y">인증</option>
+						</select>
+					</dd>
+				</dl>
+			</li>
+			<li>
+				<dl>
+					<dt class="col08">대분류</dt>
+					<dd>
+						<select id="selCttrCstCmpgLrclCd" class="select " style="width:200px;"><option value="P">이관계약 캠페인</option></select></dd>
+				</dl>
+				<dl>
+					<dt class="col04">중분류</dt>
+					<dd>
+						<select id="selCttrCstCmpgMdclCd" class="select " style="width:200px;"><option value="A01">당사 상품/서비스 안내</option><option value="A02">계열사 상품/서비스 안내</option><option value="A03">제휴사 상품/서비스 안내</option><option value="B01">고객만족도조사</option><option value="C01">이벤트안내</option><option value="D01">부가서비스/제휴업체편의제공</option><option value="E01">계약서비스 안내 및 만족도</option><option value="F01">신한 슈퍼SOL 서비스안내</option><option value="F02">신한 슈퍼SOL 이벤트안내</option><option value="F03">신한 슈퍼SOL 가입안내</option><option value="L01">마케팅동의법정안내</option><option value="L02">제3자동의법정안내</option><option value="M01">고객표준서비스안내</option><option value="M02">고객경품안내</option><option value="O01">계약고객 업셀활동</option><option value="P01">해촉FC고객배정</option><option value="P02">본사관심고객배정</option><option value="P03">고객요청 FC변경</option><option value="P04">미접촉/미계약 회수</option><option value="P05">관심고객 기타</option><option value="Q01">지점생성 캠페인</option><option value="R01">지점참여형 캠페인</option><option value="S01">FC주도형 캠페인</option><option value="T01">계약제도 안내</option><option value="N09">신계약 고객관리</option><option value="N02">스마일ON</option><option value="N03">SOS프로그램</option><option value="N04">계약여정관리</option><option value="N05">우수고객관리</option><option value="N06">고소득직종고객관리</option><option value="N08">계약기반활동 기타</option></select></dd>
+				</dl>
+				<dl >
+					<dt class="col05">소분류</dt>
+					<dd>
+						<select id="selCttrCstCmpgSmclCd" class="select " style="width:446px;"><option value="A0101">보험상품 안내</option><option value="A0102">대출상품 안내</option><option value="A0104">기타서비스 안내</option><option value="A0105">이벤트 안내</option><option value="A0106">우수고객 서비스 안내</option><option value="A0201">금융상품 안내</option><option value="A0203">기타서비스안내</option><option value="A0301">상품 안내/이용권유</option><option value="A0302">서비스 안내/이용권유</option><option value="B0101">BottomUp NPS</option><option value="B0102">TopDown NPS</option><option value="B0103">기타만족도 조사</option><option value="C0101">디지털창구 설치 이벤트</option><option value="C0102">WM고객이벤트</option><option value="C0103">디지털보험 이벤트</option><option value="C0104">신한 슈퍼SOL이벤트(마동기반)</option><option value="D0101">건강검진 할인서비스 안내</option><option value="E0101">따뜻한행복 설문 만족도 조사</option><option value="E0102">스마일ON서비스 안내</option><option value="E0103">담당FC 변경 안내</option><option value="E0104">웰컴 설문 만족도 조사</option><option value="E0105">계약관련 안내</option><option value="F0101">공통 서비스 안내</option><option value="F0102">라이프 서비스 안내</option><option value="F0201">공통 이벤트</option><option value="F0202">라이프 이벤트</option><option value="F0301">신한 슈퍼SOL 가입안내</option><option value="L0101">마동유입통지</option><option value="L0102">마동철회통지</option><option value="L0201">제3자유입통지</option><option value="M0101">고객경험 만족도 조사</option><option value="M0102">따뜻한행복 만족도 조사</option><option value="M0201">이벤트참여고객 경품발송안내</option><option value="N0101">계약월도 도래고객</option><option value="N0105">썸머지원(관심고객)</option><option value="N0201">스마일ON 서비스대상고객</option><option value="N0202">스마일ON 서비스이용고객</option><option value="N0301">자동이체해지</option><option value="N0302">증권재발행</option><option value="N0303">청약서류재발행</option><option value="N0304">월대체</option><option value="N0305">오렌지케어고객</option><option value="N0401">당월 계약월도 도래 계약 보유고객</option><option value="N0402">당월 만기 계약 보유고객</option><option value="N0403">전월 납입완료 계약 보유고객</option><option value="N0404">3개월 내 보험료 납입카드의 유효년월 도래 고객</option><option value="N0405">당월 생일고객</option><option value="N0406">익월 갱신 계약(주/특) 보유고객</option><option value="N0407">실효예정고객</option><option value="N0501">프리미어 등급고객</option><option value="N0502">에이스 등급고객</option><option value="N0503">베스트 등급고객</option><option value="N0504">클래식 등급고객</option><option value="N0505">기타 우수고객</option><option value="N0508">TOPS 승급이벤트</option><option value="N0509">WM고객 스페셜 이벤트</option><option value="N0510">인디비쥬얼언더 최우수고객</option><option value="N0511">인디비쥬얼언더 우수고객</option><option value="N0512">S등급 후보군</option><option value="N0513">SS등급 후보군</option><option value="N0601">의사</option><option value="N0602">CEO</option><option value="N0603">법인</option><option value="N0604">교육학자</option><option value="N0605">법인_웰쓰온생애주기서비스</option><option value="N0606">고소득</option><option value="N0607">TOPS고객</option><option value="N0801">계약기반 기타활동</option><option value="N0813">고객정보 정비대상 고객</option><option value="N0823">[슈퍼SOL]신한슈퍼SOL설치권유대상고객</option><option value="N0824">숨은보험금 찾아주기</option><option value="N0825">[슈퍼SOL]신한슈퍼SOL기설치고객</option><option value="N0902">웰컴고객</option><option value="O0126">계약고객 업셀활동(유효마동전용)</option><option value="O0127">계약고객 업셀활동(전화마동전용)</option><option value="O0201">상담신청동의고객</option><option value="O0202">마케팅동의고객</option><option value="O0203">제3자동의고객</option><option value="O0204">제3자동의고객(상담)</option><option value="O0207">방문퍼미션(FC지정)-상담동의</option><option value="O0208">방문퍼미션(허브플러스_일반)</option><option value="O0209">방문퍼미션(상담사용)-상담동의</option><option value="O0210">방문퍼미션(허브플러스_전용)</option><option value="O0211">방문퍼미션(허브플러스_전용_1)</option><option value="O0212">방문퍼미션(허브플러스_도입L)</option><option value="O0213">방문퍼미션(허브플러스_도입T)</option><option value="O0214">방문퍼미션(FC지정)-마동</option><option value="O0215">방문퍼미션(FC지정)-3자동의</option><option value="O0216">방문퍼미션(상담사용)-마동</option><option value="O0217">방문퍼미션(상담사용)-3자동의</option><option value="O0218">제3자동의고객(직영제휴)</option><option value="O0219">방문퍼미션(허브플러스_전용_마동)</option><option value="O0220">방문퍼미션(허브플러스_전용_상담동의)</option><option value="O0221">방문퍼미션(허브플러스_전용_1_마동)</option><option value="O0222">방문퍼미션(허브플러스_전용_1_상담동의)</option><option value="O0301">마케팅동의고객(오늘)</option><option value="O0302">상담신청동의고객(오늘)</option><option value="P0101">해촉FC고객배정(최초FC변경)</option><option value="P0102">해촉FC고객배정(일반)</option><option value="P0103">해촉FC고객배정(허브)</option><option value="P0201">본사관심고객배정(정기배정)</option><option value="P0202">본사관심고객배정(지점요청)</option><option value="P0203">본사관심고객배정(프로모션)</option><option value="P0204">허브플러스_일반</option><option value="P0205">허브플러스_공동청약필수</option><option value="P0206">허브플러스_FC해촉</option><option value="P0207">리프레시(DB교차)</option><option value="P0208">본사관심고객배정(미성과DB회수)</option><option value="P0209">본사관심고객배정(6개월미성과DB회수)</option><option value="P0210">본사관심고객배정(WM)</option><option value="P0301">고객요청 FC변경</option><option value="P0302">FC만족도 설문 FC변경</option><option value="P0401">미접촉 회수 예정 고객</option><option value="P0402">미계약 회수 예정 고객</option><option value="P0403">미접촉 회수 예정 고객_실효</option><option value="P0501">관심고객 기타</option><option value="P0502">심야시간 문의고객</option><option value="Q0101">지점생성 캠페인</option><option value="R0101">테마1</option><option value="R0102">테마2</option><option value="R0103">테마3</option><option value="R0104">테마4</option><option value="R0105">테마5</option><option value="R0106">테마기타</option><option value="R0107">법인고객</option><option value="R0108">마케팅동의 만료도래 고객</option><option value="S0101">업셀추천</option><option value="T0101">계약제도 안내</option></select></dd>
+				</dl>
+			</li>
+			<li>
+				<dl>
+					<dt class="col08">방문대상</dt>
+					<dd>
+						<select id="selCttrCstVisiTrgtYn" class="select" style="width:200px;">
+							<option value="ALL">전체</option>
+							<option value="Y" selected="selected">방문대상</option>
+							<option value="N">대상제외</option>
+						</select>
+					</dd>
+				</dl>
+				<dl>
+					<dt class="col04">접촉현황</dt>
+					<dd>
+						<select id="selCttrCstCmpgCtctStatCd" class="select " style="width:200px;"><option value="">전체</option><option value="11">미활동</option><option value="12">방문약속</option><option value="13">방문완료</option><option value="14">설문발송</option><option value="15">설문응답완료</option><option value="16">쿠폰발송완료</option></select></dd>
+				</dl>
+				<dl>
+					<dt class="col05">방문약속월</dt>
+					<dd>
+						<div class="calendar">
+							<input type="text" id="txtCttrCstDeg1CtctDt" data-ui-calendar="type:monthInp;">
+						</div>
+					</dd>
+				</dl>
+				<dl>
+					<dt class="col04">대상년월</dt>
+					<dd>
+						<div class="calendarWrap">
+							<div class="calendar">
+								<input type="text" id="txtCttrCstStrtTrgtYm" data-ui-calendar="minDate:#txtCttrCstEndTrgtYm;type:monthInp;addMonth:-2;">
+							</div>
+							<span class="dash">-</span>
+							<div class="calendar">
+								<input type="text" id="txtCttrCstEndTrgtYm" data-ui-calendar="maxDate:#txtCttrCstStrtTrgtYm;type:monthInp;isToday:true;">
+							</div>
+						</div>
+					</dd>
+				</dl>
+			</li>
+			<li>
+				<dl>
+					<dt class="col08">방문대상제외사유</dt>
+					<dd>
+						<select id="selCttrCstEcptRsCd" class="select " style="width:200px;"><option value="">전체</option><option value="01">(마케팅)수집이용동의 N</option><option value="02">(마케팅)광고성 전화 N</option><option value="03">(마케팅)광고성 SMS N</option><option value="04">(마케팅)광고성 E-mail N</option><option value="15">(마케팅)광고성 우편 N</option><option value="14">(마케팅)광고성 SMS N & 전화 N</option><option value="16">(마케팅)제공동의 N</option><option value="20">(상담동의)수집이용동의 N</option><option value="21">(제3자동의)수집이용동의 N</option><option value="25">(제3자동의)SMS N</option><option value="26">(제3자동의)전화 N</option><option value="27">(제3자동의)SMS N & 전화 N</option><option value="56">(푸쉬동의)혜택/이벤트푸쉬 N</option><option value="57">(푸쉬동의)계약관리안내푸쉬 N</option><option value="07">(계약관리)SMS N</option><option value="09">(계약관리)알림톡 N</option><option value="31">금융정보보호</option><option value="13">안내특별거부</option><option value="59">CRM고객 대표 N</option><option value="41">두낫콜</option><option value="43">영업고객상담배려</option><option value="44">마케팅유의</option><option value="34">외국인고객</option><option value="35">기업고객</option><option value="36">위촉 설계사</option><option value="37">해촉 설계사</option><option value="38">재직 임직원</option><option value="39">퇴직 임직원</option><option value="50">채널고객중복제외</option><option value="51">채널FC중복제외</option><option value="52">채널 미대상 고객제외</option><option value="53">파기예정고객제외</option><option value="54">관리자제외</option><option value="55">이메일주소 NULL</option><option value="58">처리계고객번호 미존재 고객제외</option></select></dd>
+				</dl>
+				<dl>
+					<dt class="col04">모집구분</dt>
+					<dd>
+						<select class="select" id="selCttrCstSlsfcYn" style="width:200px;">
+							<option value="">전체</option>
+							<option value="Y">모집고객</option>
+							<option value="N">관심고객</option>
+						</select>
+					</dd>
+				</dl>
+				<dl>
+					<dt class="col05">캠페인내용</dt>
+					<dd>
+						<div class="formArea">
+							<select class="select" id="selCttrCstCmpgNm" style="width:446px;">
+								<option value="">전체</option>
+							</select>
+						</div>
+						<a href="javascript:void(0);" class="btnType03 btnCol07" id="btnCttrCstCmpgInfo"><span>정보</span></a>
+					</dd>
+				</dl>
+			</li>
+			<li>
+				<dl class="none" id="dlCttrGbkEcptCstInpt">
+					<dt class="col08">회수제외고객</dt>
+					<dd>
+						<select class="select" id="selCttrGbkEcptCstInpt" style="width:170px;">
+							<option value="" selected="selected">전체</option>
+							<option value="Y">Y</option>
+							<option value="N">N</option>
+						</select>
+					</dd>
+				</dl>
+			</li>
+		</ul>
+	</div>
+</div>
+<!-- searchBoxArea : e -->
+
+<div class="searchResultWrap">
+	<!-- tblList01 -->
+	<div id="divCttrCstList" class="tblList01 scrollX">
+		<table>
+			<caption>캠페인 조회 리스트</caption>
+			<colgroup>
+				<col style="width:70px;">	<!--선택-->
+				<col style="width:240px;">	<!--고객분류-->
+				<col style="width:100px;">	<!--캠페인대상월-->
+				<col style="width:130px;">	<!--캠페인진행기간-->
+				<col style="width:160px;">	<!--고객번호-->
+				<col style="width:120px;">	<!--고객명-->
+				<col style="width:100px;">	<!--모집구분-->
+				<col class="none" data-id="trgtCstAnxInfoCtN10" style="width:120px;">	<!-- 테마정보 -->
+				<col style="width:120px;">	<!--따뜻한행복 대상고객-->
+				<col style="width:160px;">	<!--증권번호-->
+				<col style="width:150px;">	<!--활동인증-->
+				<col style="width:100px;">	<!--접촉현황-->
+				<col style="width:150px;">	<!--방문 약속-->
+				<col style="width:150px;">	<!--방문 완료 일시-->
+				<col style="width:150px;">	<!--DM-->
+				<col style="width:150px;">	<!--택배-->
+				<col style="width:150px;">	<!--따행-->
+				<col style="width:100px;">	<!--미방문 사유-->
+				<col style="width:100px;">	<!--마케팅 동의-->
+			</colgroup>
+			<thead>
+				<tr>
+					<th rowspan="2">선택</th>
+					<th rowspan="2">고객분류</th>
+					<th rowspan="2">캠페인<br>대상월</th>
+					<th rowspan="2">캠페인<br>진행기간</th>
+					<th rowspan="2">고객번호</th>
+					<th rowspan="2">고객명</th>
+					<th rowspan="2">모집구분</th>
+					<th rowspan="2" class="none" data-id="trgtCstAnxInfoCtN10">테마정보</th>
+					<th rowspan="2">따뜻한행복<br>대상고객</th>
+					<th rowspan="2">증권번호</th>
+					<th rowspan="2">활동인증</th>
+					<th rowspan="2">접촉현황</th>
+					<th colspan="5">접촉일자</th>
+					<th rowspan="2">미방문<br>사유</th>
+					<th rowspan="2">마케팅<br>동의</th>
+				</tr>
+				<tr>
+					<th>방문약속</th>
+					<th>방문완료</th>
+					<th>DM</th>
+					<th>택배</th>
+					<th>따행</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr class="_template">
+					<td><!-- 선택 -->
+						<div class="formArea">
+							<div class="checkboxWrap">
+								<span class="checkStyle">
+									<input type="checkbox" class="inputCheckbox" name="chkCttrCstItem" data-id="chk">
+								</span>
+							</div>
+						</div>
+					</td>
+					<td data-id="cmpgSmclNm"></td>										<!-- 고객분류 = 캠페인소분류명 -->
+					<td data-id="trgtYm" data-column="format:datemonth"></td>			<!-- 캠페인대상월 -->
+					<td data-id="cmpgEndYmd" data-column="format:date"></td>			<!-- 캠페인진행기간 (캠페인 종료일) -->
+					<td data-id="csNo"></td>											<!-- 고객번호 -->
+					<td><a href="javascript:;" class="link" data-id="cstNm"></a></td>	<!-- 고객명 -->
+					<td data-id="slsfcYn"></td>											<!-- 모집구분 -->
+					<td class="none" data-id="trgtCstAnxInfoCtN10"></td>				<!-- 캠페인메모 -->
+					<td data-id="whppTrgtCstYn"></td>									<!-- 따뜻한행복 대상 고객 여부 -->
+					<td data-id="inonNo"></td>											<!-- 증권번호 -->
+					<td data-id="actAhrzDtInfo" data-column="format:date"></td>			<!-- 활동인증 -->
+					<td data-id="cmpgCtctStatNm"></td>									<!-- 접촉현황 -->
+					<td data-id="deg1CtctDt" data-column="format:date"></td>			<!-- 방문약속 -->
+					<td data-id="deg2CtctDt" data-column="format:date"></td>			<!-- 방문완료일시 -->
+					<td data-id="dmCtctYmd" data-column="format:date"></td>				<!-- DM-->
+					<td data-id="dodeCtctYmd" data-column="format:date"></td>			<!-- 택배-->
+					<td data-id="qstnRspnEndDt" data-column="format:date"></td>			<!-- 따행-->
+					<td data-id="deg2UncntRsNm"></td>									<!-- 방문 미방문 사유 -->
+					<td data-id="mkcnsYn"></td>											<!-- 마케팅 활용 동의 -->
+				</tr>
+			</tbody>
+		</table>
+	</div>
+	<!-- //tblList01 -->
+	
+	<div class="notiBoxArea">
+		<ul class="">
+			<li>DM, 택배 접촉일자는 발송일자 기준입니다.</li>
+		</ul>
+	</div>
+</div>
+
+<div class="btnArea right">
+	<a href="javascript:;" id="btnCttrGbkEcptCstInpt" class="btnType01 btnCol02 none"><span>회수제외고객입력</span></a>
+	<a href="javascript:;" id="btnCttrShmsPml" class="btnType01 btnCol02 none"><span>SMS발송</span></a>
+	<a href="javascript:;" id="btnCttrRcrtCdpe" class="btnType01 btnCol02"><span>리크루팅 후보자등록</span></a>
+	<a href="javascript:;" id="btnCttrActPlan" class="btnType01 btnCol01"><span>활동계획 입력</span></a>
+</div>
+
+<script type="text/javascript" src="/resources/biz/am/itm/sm/amitmsm001m15.js?20260205113207304"></script>
+</div>
+		<!-- 이관 : e -->
+		<!-- 캠페인 : s -->
+		<div class="tabCont">
+			<!-- searchBoxArea : s -->
+<div class="searchBoxArea on">
+	<div class="searchBox">
+		<ul>
+			<li>
+				<dl>
+					<dt class="col04">FC</dt>
+					<dd>
+						<div id="tab04Org" data-default-value="전체" data-default-code="" data-inqr-athr-tkn="QIX88f3fzzMXCoXpnPHtHiqM5fQzfz1EZAWooZxRY/5uDtISpaqrKoY+0t7M5s6b3y8HvVXVja2ROnt927Efh6inrqLOamzrodQk8OFp18A=" data-dsml-iclu-mm-cnt="3" data-default-scr-id="PQ6MoKwTkw0B/GtVrwdIlg==" class="orgFamArea"><select class="select" style="width:105px; min-width:105px;" data-org-fam-group="tab04Org" data-org-fam-itm-typ="CHNL" data-mobile-yn="N" data-org-fam-usr-channel="/HwIT0GpZqmYcN3kWChdvQ==" data-org-fam-usr-dv-cd-enc="YXgAUqYfYV2L4ngAMZiD2g==" data-org-fam-usr-dv-nm="강남그룹" data-org-fam-usr-bo-cd-enc="CUR1mLQxHM+QX5rtsqLgcA==" data-org-fam-usr-bo-nm="BEST지점" data-org-fam-usr-to-cd-enc="LJ11kq8YUssscVy918Jm4w==" data-org-fam-usr-to-nm="BEST3팀" data-org-fam-usr-fc-no-enc="ni5K8mOC6XXJKq7ZA1XmqQ==" data-org-fam-usr-fc-nm="조영민" data-aprd-lsst-cd="01"><option value="/HwIT0GpZqmYcN3kWChdvQ==" data-sale-chnl-cd="15" selected>TFC</option></select><select class="select" style="width:168px;" data-org-fam-group="tab04Org" data-org-fam-itm-typ="RO" data-org-fam-default-code="" data-mobile-yn="N" data-clsn-org-yn="null" data-aprd-lsst-cd="01" data-rm-brof-info-n-icl-yn="null" data-dtpt-srch-bttn-yn="null"><option value="YXgAUqYfYV2L4ngAMZiD2g==" data-inst-info-id="YXgAUqYfYV2L4ngAMZiD2g==" data-ognz-no="2110417" selected>강남그룹</option></select><select class="select" style="width:168px;" data-org-fam-group="tab04Org" data-org-fam-itm-typ="BO" data-org-fam-default-code="" data-mobile-yn="N" data-clsn-org-yn="null" data-aprd-lsst-cd="01" data-rm-brof-info-n-icl-yn="null" data-dtpt-srch-bttn-yn="null"><option value="CUR1mLQxHM+QX5rtsqLgcA==" data-inst-info-id="CUR1mLQxHM+QX5rtsqLgcA==" data-ognz-asrt-dtpt-cd="ZZZ" data-ognz-asrt-dtpt-cd-encr="/Rgf48kbeJuWpUzkvOTowA==" data-ognz-no="2110337" selected>BEST지점</option></select><select class="select none" style="width:145px;" data-org-fam-group="tab04Org" data-org-fam-itm-typ="RM" data-org-fam-default-code="" data-mobile-yn="N" data-clsn-org-yn="null" data-aprd-lsst-cd="01" data-rm-brof-info-n-icl-yn="null" data-dtpt-srch-bttn-yn="null"><option value="" data-inst-info-id="" data-ognz-no="" selected></option></select><select class="select" style="width:208px;" data-org-fam-group="tab04Org" data-org-fam-itm-typ="TO" data-org-fam-default-code="" data-mobile-yn="N" data-clsn-org-yn="null" data-aprd-lsst-cd="01" data-rm-brof-info-n-icl-yn="null" data-dtpt-srch-bttn-yn="null"><option value="LJ11kq8YUssscVy918Jm4w==" data-inst-info-id="LJ11kq8YUssscVy918Jm4w==" data-ognz-no="2211338" selected>BEST3팀</option></select><select class="select" style="width:228px;" data-org-fam-group="tab04Org" data-org-fam-itm-typ="FC" data-org-fam-default-code="" data-mobile-yn="N" data-clsn-org-yn="null" data-aprd-lsst-cd="01" data-rm-brof-info-n-icl-yn="null" data-dtpt-srch-bttn-yn="null"><option value="">전체</option><option value="JTTLFySQI2VFPn3B5h9lpA=="data-fc-nm="권오민">권오민(52056417)</option><option value="Swjwyg9C4ZJ1//5Mv+MaEg=="data-fc-nm="김기문">김기문(52064862)</option><option value="2QiwknpYR0rFER4bD9aUNw=="data-fc-nm="김병곤">김병곤(52060472)</option><option value="IUB7vqEMH4RVd+BmEzOiKg=="data-fc-nm="김중겸">김중겸(52066137)</option><option value="t3PRoArrHZSTut9zYGVolQ=="data-fc-nm="박진환">박진환(52061878)</option><option value="FK5h6bVdYoCnTFuVfB2sZA=="data-fc-nm="서영철">서영철(52066669)</option><option value="7DAU29eCailNyGFAPOeKVA=="data-fc-nm="신봉기">신봉기(00062102)</option><option value="ad60dUkJTQD/MF+s5wpWuw=="data-fc-nm="심지훈">심지훈(52058400)</option><option value="QgW8sUGb4vzSRRrmcIJSdA=="data-fc-nm="오대건">오대건(52053972)</option><option value="JdCIFcLBrvdO9u9QO99YMw=="data-fc-nm="이상건">이상건(52026257)</option><option value="NEhaZkQuD2qCWw8ZmNoXOQ=="data-fc-nm="이영곤">이영곤(52066959)</option><option value="2bR5BUYWl43tbCD0JYga3w=="data-fc-nm="이종미">이종미(52057318)</option><option value="ni5K8mOC6XXJKq7ZA1XmqQ=="data-fc-nm="조영민" selected>조영민(00059005)</option><option value="mPrU7q8sh6gCNW5ioRRfog=="data-fc-nm="한성혜">한성혜(52051761)</option></select></div></dd>
+				</dl>
+			</li>
+		</ul>
+		<div class="btn">
+			<a href="javascript:void(0);" class="btnDetail"><span>상세검색</span></a>
+			<a href="javascript:void(0);" class="btnTypeSearch" id="btnCmpgCstInqr"><span>조회</span></a>
+		</div>
+	</div>
+	<div class="sub">
+		<ul>
+			<li>
+				<dl>
+					<dt class="col04">대분류</dt>
+					<dd>
+						<select id="selCmpgCstCmpgLrclCd" class="select " style="width:360px;"><option value="">전체</option><option value="N">계약기반 캠페인</option><option value="O">동의기반 캠페인</option><option value="R">MOT 캠페인</option></select></dd>
+				</dl>
+				<dl>
+					<dt class="col04">중분류</dt>
+					<dd>
+						<select id="selCmpgCstCmpgMdclCd" class="select " style="width:388px;"><option value="A01">당사 상품/서비스 안내</option><option value="A02">계열사 상품/서비스 안내</option><option value="A03">제휴사 상품/서비스 안내</option><option value="B01">고객만족도조사</option><option value="C01">이벤트안내</option><option value="D01">부가서비스/제휴업체편의제공</option><option value="E01">계약서비스 안내 및 만족도</option><option value="F01">신한 슈퍼SOL 서비스안내</option><option value="F02">신한 슈퍼SOL 이벤트안내</option><option value="F03">신한 슈퍼SOL 가입안내</option><option value="L01">마케팅동의법정안내</option><option value="L02">제3자동의법정안내</option><option value="M01">고객표준서비스안내</option><option value="M02">고객경품안내</option><option value="O01">계약고객 업셀활동</option><option value="P01">해촉FC고객배정</option><option value="P02">본사관심고객배정</option><option value="P03">고객요청 FC변경</option><option value="P04">미접촉/미계약 회수</option><option value="P05">관심고객 기타</option><option value="Q01">지점생성 캠페인</option><option value="R01">지점참여형 캠페인</option><option value="S01">FC주도형 캠페인</option><option value="T01">계약제도 안내</option><option value="N09">신계약 고객관리</option><option value="N02">스마일ON</option><option value="N03">SOS프로그램</option><option value="N04">계약여정관리</option><option value="N05">우수고객관리</option><option value="N06">고소득직종고객관리</option><option value="N08">계약기반활동 기타</option></select></dd>
+				</dl>
+				<dl>
+					<dt class="col05">소분류</dt>
+					<dd>
+						<select id="selCmpgCstCmpgSmclCd" class="select " style="width:377px;"><option value="A0101">보험상품 안내</option><option value="A0102">대출상품 안내</option><option value="A0104">기타서비스 안내</option><option value="A0105">이벤트 안내</option><option value="A0106">우수고객 서비스 안내</option><option value="A0201">금융상품 안내</option><option value="A0203">기타서비스안내</option><option value="A0301">상품 안내/이용권유</option><option value="A0302">서비스 안내/이용권유</option><option value="B0101">BottomUp NPS</option><option value="B0102">TopDown NPS</option><option value="B0103">기타만족도 조사</option><option value="C0101">디지털창구 설치 이벤트</option><option value="C0102">WM고객이벤트</option><option value="C0103">디지털보험 이벤트</option><option value="C0104">신한 슈퍼SOL이벤트(마동기반)</option><option value="D0101">건강검진 할인서비스 안내</option><option value="E0101">따뜻한행복 설문 만족도 조사</option><option value="E0102">스마일ON서비스 안내</option><option value="E0103">담당FC 변경 안내</option><option value="E0104">웰컴 설문 만족도 조사</option><option value="E0105">계약관련 안내</option><option value="F0101">공통 서비스 안내</option><option value="F0102">라이프 서비스 안내</option><option value="F0201">공통 이벤트</option><option value="F0202">라이프 이벤트</option><option value="F0301">신한 슈퍼SOL 가입안내</option><option value="L0101">마동유입통지</option><option value="L0102">마동철회통지</option><option value="L0201">제3자유입통지</option><option value="M0101">고객경험 만족도 조사</option><option value="M0102">따뜻한행복 만족도 조사</option><option value="M0201">이벤트참여고객 경품발송안내</option><option value="N0101">계약월도 도래고객</option><option value="N0105">썸머지원(관심고객)</option><option value="N0201">스마일ON 서비스대상고객</option><option value="N0202">스마일ON 서비스이용고객</option><option value="N0301">자동이체해지</option><option value="N0302">증권재발행</option><option value="N0303">청약서류재발행</option><option value="N0304">월대체</option><option value="N0305">오렌지케어고객</option><option value="N0401">당월 계약월도 도래 계약 보유고객</option><option value="N0402">당월 만기 계약 보유고객</option><option value="N0403">전월 납입완료 계약 보유고객</option><option value="N0404">3개월 내 보험료 납입카드의 유효년월 도래 고객</option><option value="N0405">당월 생일고객</option><option value="N0406">익월 갱신 계약(주/특) 보유고객</option><option value="N0407">실효예정고객</option><option value="N0501">프리미어 등급고객</option><option value="N0502">에이스 등급고객</option><option value="N0503">베스트 등급고객</option><option value="N0504">클래식 등급고객</option><option value="N0505">기타 우수고객</option><option value="N0508">TOPS 승급이벤트</option><option value="N0509">WM고객 스페셜 이벤트</option><option value="N0510">인디비쥬얼언더 최우수고객</option><option value="N0511">인디비쥬얼언더 우수고객</option><option value="N0512">S등급 후보군</option><option value="N0513">SS등급 후보군</option><option value="N0601">의사</option><option value="N0602">CEO</option><option value="N0603">법인</option><option value="N0604">교육학자</option><option value="N0605">법인_웰쓰온생애주기서비스</option><option value="N0606">고소득</option><option value="N0607">TOPS고객</option><option value="N0801">계약기반 기타활동</option><option value="N0813">고객정보 정비대상 고객</option><option value="N0823">[슈퍼SOL]신한슈퍼SOL설치권유대상고객</option><option value="N0824">숨은보험금 찾아주기</option><option value="N0825">[슈퍼SOL]신한슈퍼SOL기설치고객</option><option value="N0902">웰컴고객</option><option value="O0126">계약고객 업셀활동(유효마동전용)</option><option value="O0127">계약고객 업셀활동(전화마동전용)</option><option value="O0201">상담신청동의고객</option><option value="O0202">마케팅동의고객</option><option value="O0203">제3자동의고객</option><option value="O0204">제3자동의고객(상담)</option><option value="O0207">방문퍼미션(FC지정)-상담동의</option><option value="O0208">방문퍼미션(허브플러스_일반)</option><option value="O0209">방문퍼미션(상담사용)-상담동의</option><option value="O0210">방문퍼미션(허브플러스_전용)</option><option value="O0211">방문퍼미션(허브플러스_전용_1)</option><option value="O0212">방문퍼미션(허브플러스_도입L)</option><option value="O0213">방문퍼미션(허브플러스_도입T)</option><option value="O0214">방문퍼미션(FC지정)-마동</option><option value="O0215">방문퍼미션(FC지정)-3자동의</option><option value="O0216">방문퍼미션(상담사용)-마동</option><option value="O0217">방문퍼미션(상담사용)-3자동의</option><option value="O0218">제3자동의고객(직영제휴)</option><option value="O0219">방문퍼미션(허브플러스_전용_마동)</option><option value="O0220">방문퍼미션(허브플러스_전용_상담동의)</option><option value="O0221">방문퍼미션(허브플러스_전용_1_마동)</option><option value="O0222">방문퍼미션(허브플러스_전용_1_상담동의)</option><option value="O0301">마케팅동의고객(오늘)</option><option value="O0302">상담신청동의고객(오늘)</option><option value="P0101">해촉FC고객배정(최초FC변경)</option><option value="P0102">해촉FC고객배정(일반)</option><option value="P0103">해촉FC고객배정(허브)</option><option value="P0201">본사관심고객배정(정기배정)</option><option value="P0202">본사관심고객배정(지점요청)</option><option value="P0203">본사관심고객배정(프로모션)</option><option value="P0204">허브플러스_일반</option><option value="P0205">허브플러스_공동청약필수</option><option value="P0206">허브플러스_FC해촉</option><option value="P0207">리프레시(DB교차)</option><option value="P0208">본사관심고객배정(미성과DB회수)</option><option value="P0209">본사관심고객배정(6개월미성과DB회수)</option><option value="P0210">본사관심고객배정(WM)</option><option value="P0301">고객요청 FC변경</option><option value="P0302">FC만족도 설문 FC변경</option><option value="P0401">미접촉 회수 예정 고객</option><option value="P0402">미계약 회수 예정 고객</option><option value="P0403">미접촉 회수 예정 고객_실효</option><option value="P0501">관심고객 기타</option><option value="P0502">심야시간 문의고객</option><option value="Q0101">지점생성 캠페인</option><option value="R0101">테마1</option><option value="R0102">테마2</option><option value="R0103">테마3</option><option value="R0104">테마4</option><option value="R0105">테마5</option><option value="R0106">테마기타</option><option value="R0107">법인고객</option><option value="R0108">마케팅동의 만료도래 고객</option><option value="S0101">업셀추천</option><option value="T0101">계약제도 안내</option></select></dd>
+				</dl>
+			</li>
+			<li>
+				<dl>
+					<dt class="col04">대상년월</dt>
+					<dd>
+						<!-- <div class="calendar">
+							<input type="text" id="txtTrgtYm" data-ui-calendar="type:monthInp;isToday:true;">
+						</div> -->
+						<div class="calendarWrap">
+							<div class="calendar">
+								<input type="text" id="txtConCstStrtTrgtYm" data-ui-calendar="minDate:#txtConCstEndTrgtYm;type:monthInp;addMonth:-2;">
+							</div>
+							<span class="dash">-</span>
+							<div class="calendar">
+								<input type="text" id="txtConCstEndTrgtYm" data-ui-calendar="maxDate:#txtConCstStrtTrgtYm;type:monthInp;isToday:true;">
+							</div>
+						</div>
+					</dd>
+				</dl>
+				<dl>
+					<dt class="col04">캠페인명</dt>
+					<dd>
+						<div class="formArea">
+							<select class="select" id="selConCstCmpgNm" style="width:200px;">
+								<option value="">전체</option>
+							</select>
+							<div class="inputArea" style="width:180px;">
+								<input type="text" id="txtConCstCmpgNm">
+								<a href="javascript:void(0);" class="btnInputReset"><span>삭제</span></a>
+							</div>
+						</div>
+					</dd>
+				</dl>
+				<dl>
+					<dt class="col05">구분</dt>
+					<dd>
+						<div class="formArea">
+							<select class="select" id="selConCstCmpgSc" style="width:170px;">
+								<option value="COOR_NM">계약자명</option>
+								<option value="NINS_CS_NO">신보험고객번호</option>
+								<option value="CRM_CS_NO">CRM고객번호</option>
+								<option value="CEPH_NO">휴대전화번호</option>
+							</select>
+							<div class="inputArea" style="width:200px;">
+								<input type="text" id="txtConCstCmpgScCt">
+								<a href="javascript:void(0);" class="btnInputReset"><span>삭제</span></a>
+							</div>
+						</div>
+					</dd>
+				</dl>
+			</li>
+			<li>
+				<dl>
+					<dt class="col04">모집구분</dt>
+					<dd>
+						<select class="select" id="selCmpgCstSlsfcYn" style="width:126px;">
+							<option value="">전체</option>
+							<option value="Y">모집고객</option>
+							<option value="N">관심고객</option>
+						</select>
+					</dd>
+				</dl>
+				<dl>
+					<dt>접촉현황</dt>
+					<dd>
+						<select id="selCmpgCstCmpgCtctStatCd" class="select " style="width:126px;"><option value="">전체</option><option value="11">미활동</option><option value="12">방문약속</option><option value="13">방문완료</option></select></dd>
+				</dl>
+				<dl>
+					<dt class="col04">지역</dt>
+					<dd>
+						<select class="select" id="selCmpgCstAreaCd" style="width:181px;">
+							<option value="">전체</option>
+						</select>
+					</dd>
+				</dl>
+				<dl>
+					<dt>따행중복</dt>
+					<dd>
+						<select class="select" id="selWhppDplcYn" style="width:100px;">
+							<option value="" selected="selected">전체</option>
+							<option value="Y">Y</option>
+						</select>
+					</dd>
+				</dl>
+				<dl>
+					<dt class="col05">캠페인대상</dt>
+					<dd>
+						<select class="select" id="selCmpgCstVisiTrgtYn" style="width:170px;">
+							<option value="ALL">전체</option>
+							<option value="Y" selected="selected">활동대상</option>
+							<option value="N">대상제외</option>
+						</select>
+					</dd>
+				</dl>
+			</li>
+		</ul>
+	</div>
+<!-- 	<a href="#none" class="btnDetail"><span>상세검색</span></a> -->
+</div>
+<!-- searchBoxArea : e -->
+
+<div class="searchResultWrap">
+	<!-- tblList01 -->
+	<div id="divCmpgCstList" class="tblList01 scrollX">
+		<table>
+			<caption>캠페인 조회 리스트</caption>
+			<colgroup>
+				<col style="width:60px;"><!--선택-->
+				<col style="width:110px;"><!--대상년월-->
+				<col style="width:100px;"><!--모집구분-->
+				<col style="width:150px;"><!--고객명-->
+				<col style="width:60px;"><!--성별-->
+				<col style="width:65px;"><!--연령-->
+				<col style="width:180px;"><!--대분류-->
+				<col style="width:180px;"><!--중분류-->
+				<col style="width:200px;"><!--소분류-->
+				<col style="width:80px;"><!--마동SMS-->
+				<col style="width:80px;"><!--마동전화-->
+				<col style="width:100px;"><!--접촉현황-->
+				<col style="width:300px;"><!--캠페인명-->
+				<col style="width:140px;"><!--캠페인시작일-->
+				<col style="width:140px;"><!--캠페인종료일-->
+				<col style="width:130px;"><!--따행중복여부-->
+				<col style="width:145px;"><!--캠페인중복여부-->
+				<col style="width:140px;"><!--방문 약속-->
+				<col style="width:140px;"><!--방문 완료 일시-->
+				<col style="width:140px;"><!--지역-->
+
+				<col name="priCustMgmt" style="width:100px;"><!--추출일자-->
+				<col style="width:90px;"><!--메모 : 상세보기-->
+				<col style="width:120px;"><!--배분설계사명-->
+				<col style="width:140px;"><!--캠페인대상여부-->
+				<col style="width:180px;"><!--캠페인대상제외사유-->
+			</colgroup>
+			<thead>
+				<tr>
+					<th>선택</th>
+					<th>대상년월</th>
+					<th>모집구분</th>
+					<th>계약자명</th>
+					<th>성별</th>
+					<th>연령</th>
+					<th>대분류</th>
+					<th>중분류</th>
+					<th>소분류</th>
+					<th>마동<br>SMS</th>
+					<th>마동<br>전화</th>
+					<th>접촉현황</th>
+					<th>캠페인명</th>
+					<th>캠페인시작일</th>
+					<th>캠페인종료일</th>
+					<th>따행중복여부</th>
+					<th>캠페인중복여부</th>
+					<th>방문약속일</th>
+					<th>방문완료일</th>
+					<th>지역</th>
+
+					<th name="priCustMgmt">추출일자</th>
+					<th>메모</th>
+					<th>배분설계사명</th>
+					<th>캠페인대상여부</th>
+					<th>캠페인대상제외사유</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr class="_template">
+					<td><!--선택-->
+						<div class="formArea">
+							<div class="checkboxWrap">
+								<span class="checkStyle">
+									<input data-id="chk" type="checkbox" name="chkCmpgCstItem" class="inputCheckbox">
+								</span>
+							</div>
+						</div>
+					</td>
+					<td data-id="trgtYm" data-column="format:datemonth"></td><!--대상년월-->
+					<td data-id="slsfcYn" class="fontSet"></td><!--모집구분-->
+					<td><a href="javascript:;" class="link" data-id="cstNm"></a></td><!--고객명-->
+					<td data-id="gndrNm"></td><!--성별-->
+					<td data-id="cstInsAg"></td><!--연령-->
+					<td data-id="cmpgLrclNm"></td><!--대분류-->
+					<td data-id="cmpgMdclNm"></td><!--중분류-->
+					<td data-id="cmpgSmclNm"></td><!--소분류-->
+					<td data-id="shmsRcvAgrYn"></td><!--마동SMS-->
+					<td data-id="tlphRcvAgrYn"></td><!--마동전화-->
+					<td data-id="cmpgCtctStatNm"></td><!--접촉현황-->
+
+					<td class="al"><a href="javascript:;" class="link" data-id="cmpgNm"></a></td><!--캠페인명-->
+					<td data-id="cmpgStrtYmd" data-column="format:date"></td><!--캠페인시작일-->
+					<td data-id="cmpgEndYmd" data-column="format:date"></td><!--캠페인종료일-->
+					<td data-id="whppDplcYn"></td><!--따행중복여부-->
+					<td data-id="cmpgDplcYn"></td><!--캠페인중복여부-->
+					<td data-id="deg1CtctDt" data-column="format:date"></td><!--방문약속-->
+					<td data-id="deg2CtctDt" data-column="format:date"></td><!--방문완료일시-->
+					<td data-id="areaNm"></td><!--지역-->
+
+					<td name="priCustMgmt" data-id="systRgiDt" data-column="format:date"></td><!--추출일자-->
+					<td><a href="javascript:;" class="link" data-id="memo">상세보기</a></td><!--메모 : 상세보기-->
+					<td data-id="fcNm"></td><!--배분설계사명-->
+					<td data-id="cmpgTrgtYn"></td><!--캠페인대상여부-->
+					<td data-id="cmpgCstEcptRsNm"></td><!--캠페인고객제외사유-->
+				</tr>
+			</tbody>
+		</table>
+	</div>
+	<!-- //tblList01 -->
+
+	<div id="divSprrCstm" class="notiBoxArea none">
+		<dl>
+			<dt>[VIP 고객 조회 방법]</dt>
+			<dd>
+				<ul class="blList">
+					<li>고객분류는 전체 또는 고객등급별로 조회 가능합니다.</li>
+					<li>대상년월은 분기별로 조정하여 조회하시면 편리합니다.(예, 2017년 01월 ~ 2017년 03월)</li>
+					<li>VIP 고객만을 위한 화환서비스는 1600-0113(현진시닝)으로 문의하시기 바랍니다.</li>
+				</ul>
+			</dd>
+		</dl>
+	</div>
+
+</div>
+<div class="btnArea right">
+<!-- 	<a href="javascript:;" id="tab04backListBtn" class="btnType01 btnCol02 none"><span>통계 돌아가기</span></a> 20240611 강수림 프로님 요청으로 주석-->
+	<a href="javascript:;" id="btnCmpgmTgtCmpain" class="btnType01 btnCol02"><span>My캠페인</span></a>
+	<a href="javascript:;" id="btnCmpgShmsPml" class="btnType01 btnCol02"><span>SMS발송</span></a>
+	<a href="javascript:;" id="btnCmpgRcrtCdpe" class="btnType01 btnCol02"><span>리크루팅 후보자등록</span></a>
+	<a href="javascript:;" id="btnCmpgActPlan" class="btnType01 btnCol01"><span>활동계획 입력</span></a>
+</div>
+</div>
+		<!-- 캠페인 : e -->
+		<!-- 리드 : s -->
+		<!-- 리드 : e -->
+		<!-- 제휴 : s -->
+		<!-- 제휴 : e -->
+		<!-- 리드/제휴 : s -->
+		<div class="tabCont">
+			<script>tlc.Message.putAll({CST00773:"{0} 권한이 없습니다."});</script><!-- searchBoxArea : s -->
+<div class="searchBoxArea on">
+	<div class="searchBox">
+		<ul>
+			<li>
+				<dl>
+					<dt class="col04">FC</dt>
+					<dd>
+						<div id="leadCustOrg" data-default-value="전체" data-default-code="" data-inqr-athr-tkn="QIX88f3fzzMXCoXpnPHtHiqM5fQzfz1EZAWooZxRY/5uDtISpaqrKoY+0t7M5s6b3y8HvVXVja2ROnt927Efh6inrqLOamzrodQk8OFp18A=" data-default-scr-id="PQ6MoKwTkw0B/GtVrwdIlg==" class="orgFamArea"><select class="select" style="width:105px; min-width:105px;" data-org-fam-group="leadCustOrg" data-org-fam-itm-typ="CHNL" data-mobile-yn="N" data-org-fam-usr-channel="/HwIT0GpZqmYcN3kWChdvQ==" data-org-fam-usr-dv-cd-enc="YXgAUqYfYV2L4ngAMZiD2g==" data-org-fam-usr-dv-nm="강남그룹" data-org-fam-usr-bo-cd-enc="CUR1mLQxHM+QX5rtsqLgcA==" data-org-fam-usr-bo-nm="BEST지점" data-org-fam-usr-to-cd-enc="LJ11kq8YUssscVy918Jm4w==" data-org-fam-usr-to-nm="BEST3팀" data-org-fam-usr-fc-no-enc="ni5K8mOC6XXJKq7ZA1XmqQ==" data-org-fam-usr-fc-nm="조영민" data-aprd-lsst-cd="01"><option value="/HwIT0GpZqmYcN3kWChdvQ==" data-sale-chnl-cd="15" selected>TFC</option></select><select class="select" style="width:168px;" data-org-fam-group="leadCustOrg" data-org-fam-itm-typ="RO" data-org-fam-default-code="" data-mobile-yn="N" data-clsn-org-yn="null" data-aprd-lsst-cd="01" data-rm-brof-info-n-icl-yn="null" data-dtpt-srch-bttn-yn="null"><option value="YXgAUqYfYV2L4ngAMZiD2g==" data-inst-info-id="YXgAUqYfYV2L4ngAMZiD2g==" data-ognz-no="2110417" selected>강남그룹</option></select><select class="select" style="width:168px;" data-org-fam-group="leadCustOrg" data-org-fam-itm-typ="BO" data-org-fam-default-code="" data-mobile-yn="N" data-clsn-org-yn="null" data-aprd-lsst-cd="01" data-rm-brof-info-n-icl-yn="null" data-dtpt-srch-bttn-yn="null"><option value="CUR1mLQxHM+QX5rtsqLgcA==" data-inst-info-id="CUR1mLQxHM+QX5rtsqLgcA==" data-ognz-asrt-dtpt-cd="ZZZ" data-ognz-asrt-dtpt-cd-encr="/Rgf48kbeJuWpUzkvOTowA==" data-ognz-no="2110337" selected>BEST지점</option></select><select class="select none" style="width:145px;" data-org-fam-group="leadCustOrg" data-org-fam-itm-typ="RM" data-org-fam-default-code="" data-mobile-yn="N" data-clsn-org-yn="null" data-aprd-lsst-cd="01" data-rm-brof-info-n-icl-yn="null" data-dtpt-srch-bttn-yn="null"><option value="" data-inst-info-id="" data-ognz-no="" selected></option></select><select class="select" style="width:208px;" data-org-fam-group="leadCustOrg" data-org-fam-itm-typ="TO" data-org-fam-default-code="" data-mobile-yn="N" data-clsn-org-yn="null" data-aprd-lsst-cd="01" data-rm-brof-info-n-icl-yn="null" data-dtpt-srch-bttn-yn="null"><option value="LJ11kq8YUssscVy918Jm4w==" data-inst-info-id="LJ11kq8YUssscVy918Jm4w==" data-ognz-no="2211338" selected>BEST3팀</option></select><select class="select" style="width:228px;" data-org-fam-group="leadCustOrg" data-org-fam-itm-typ="FC" data-org-fam-default-code="" data-mobile-yn="N" data-clsn-org-yn="null" data-aprd-lsst-cd="01" data-rm-brof-info-n-icl-yn="null" data-dtpt-srch-bttn-yn="null"><option value="">전체</option><option value="JTTLFySQI2VFPn3B5h9lpA=="data-fc-nm="권오민">권오민(52056417)</option><option value="Swjwyg9C4ZJ1//5Mv+MaEg=="data-fc-nm="김기문">김기문(52064862)</option><option value="2QiwknpYR0rFER4bD9aUNw=="data-fc-nm="김병곤">김병곤(52060472)</option><option value="IUB7vqEMH4RVd+BmEzOiKg=="data-fc-nm="김중겸">김중겸(52066137)</option><option value="t3PRoArrHZSTut9zYGVolQ=="data-fc-nm="박진환">박진환(52061878)</option><option value="FK5h6bVdYoCnTFuVfB2sZA=="data-fc-nm="서영철">서영철(52066669)</option><option value="7DAU29eCailNyGFAPOeKVA=="data-fc-nm="신봉기">신봉기(00062102)</option><option value="ad60dUkJTQD/MF+s5wpWuw=="data-fc-nm="심지훈">심지훈(52058400)</option><option value="QgW8sUGb4vzSRRrmcIJSdA=="data-fc-nm="오대건">오대건(52053972)</option><option value="JdCIFcLBrvdO9u9QO99YMw=="data-fc-nm="이상건">이상건(52026257)</option><option value="NEhaZkQuD2qCWw8ZmNoXOQ=="data-fc-nm="이영곤">이영곤(52066959)</option><option value="2bR5BUYWl43tbCD0JYga3w=="data-fc-nm="이종미">이종미(52057318)</option><option value="ni5K8mOC6XXJKq7ZA1XmqQ=="data-fc-nm="조영민" selected>조영민(00059005)</option><option value="mPrU7q8sh6gCNW5ioRRfog=="data-fc-nm="한성혜">한성혜(52051761)</option></select></div></dd>
+				</dl>
+			</li>
+		</ul>
+		<div class="btn">
+			<a href="javascript:void(0);" class="btnDetail"><span>상세검색</span></a>
+			<a href="javascript:void(0);" id="btnLeadCustInq" class="btnTypeSearch"><span>조회</span></a>
+		</div>
+	</div>
+	<div class="sub">
+		<ul>
+			<li>
+				<dl>
+					<dt class="col05">고객분류</dt>
+					<dd>
+						<select class="select" id="selLeadCstAsrt" style="width:338px;">
+							<option value="">전체</option>
+						</select>
+					</dd>
+				</dl>
+				<dl>
+					<dt class="col06">관심보장보험</dt>
+					<dd>
+						<select id="selPcstCcrnEnsInsKdCd" class="select " style="width:168px;"><option value="">전체</option><option value="01">사망보장</option><option value="02">질병보장</option><option value="03">상해보장</option><option value="04">암보장</option><option value="05">중대질병보장</option><option value="06">치아보장</option><option value="07">자녀보장</option><option value="08">치매보장</option><option value="09">간병보장</option><option value="10">저축(목돈마련)</option><option value="11">연금(노후보장)</option><option value="12">변액(투자)</option><option value="13">기타</option><option value="21">종신보험</option><option value="22">정기보험</option><option value="23">연금보험</option><option value="24">저축보험</option><option value="25">변액보험</option><option value="26">건강보험</option><option value="27">간편가입보험</option><option value="28">디지털보험</option></select></dd>
+				</dl>
+				<dl>
+					<dt class="col06">관심서비스</dt>
+					<dd>
+						<!-- <select class="select" id="" style="width:168px;">
+							<option value="">전체</option>
+						</select> -->
+						<select id="selPcstCcrnSvcCd" class="select " style="width:248px;"><option value="">전체</option><option value="01">신규상품설명</option><option value="02">가입보험점검</option><option value="03">보험리모델링</option><option value="04">월급관리</option><option value="05">상속/증여</option><option value="06">금융세미나</option><option value="21">업무처리현황조회</option><option value="22">변액(펀드)관리솔루션</option><option value="23">보장여부확인</option><option value="24">보험관련기타문의</option><option value="25">헬스톡문의</option><option value="26">KMI건강검진</option></select></dd>
+				</dl>
+				<dl>
+					<dt>지역</dt>
+					<dd>
+						<select id="selGenLeadAreaCd" class="select " style="width:158px;"><option value="">전체</option><option value="11">서울</option><option value="26">부산</option><option value="27">대구</option><option value="28">인천</option><option value="29">광주</option><option value="30">대전</option><option value="31">울산</option><option value="36">세종</option><option value="41">경기</option><option value="42">강원</option><option value="43">충북</option><option value="44">충남</option><option value="45">전북</option><option value="46">전남</option><option value="47">경북</option><option value="48">경남</option><option value="50">제주</option></select></dd>
+				</dl>
+			</li>
+			<li>
+				<dl>
+					<dt class="col05">구분</dt>
+					<dd>
+						<div class="formArea">
+							<select class="select" id="selPcstSc" style="width:168px;">
+								<option value="CST_NM">고객명</option>
+								<option value="CRM_CS_NO">CRM고객번호</option>
+								<option value="CEPH_NO">휴대전화번호</option>
+							</select>
+							<div class="inputArea" style="width:162px;">
+								<input type="text" id="txtPcstScCt">
+								<a href="#none" class="btnInputReset"><span>삭제</span></a>
+							</div>
+						</div>
+					</dd>
+				</dl>
+				<dl>
+					<dt class="col06">성별</dt>
+					<dd>
+						<select id="selPcstGndrCd" class="select " style="width:168px;"><option value="">전체</option><option value="1">남</option><option value="2">여</option></select></dd>
+				</dl>
+				<dl>
+					<dt class="col06">연령</dt>
+					<dd>
+						<select class="select" id="selPcstAg" style="width:168px;">
+							<option value="">전체</option>
+						</select>
+					</dd>
+				</dl>
+				<dl>
+					<dt class="col06">접촉현황</dt>
+					<dd>
+						<select id="selPcstCtctPnco" class="select " style="width:168px;"><option value="">전체</option><option value="11">미활동</option><option value="12">방문약속</option><option value="13">방문완료</option></select></dd>
+				</dl>
+			</li>
+			<li>
+				<dl>
+					<dt class="col05">캠페인명</dt>
+					<dd>
+						<div class="formArea">
+							<select class="select" id="selPcstCmpgNm" style="width:474px;">
+								<option value="">전체</option>
+							</select>
+							<div class="inputArea" style="width:168px;">
+								<input type="text" id="txtPcstCmpgNm">
+								<a href="javascript:void(0);" class="btnInputReset"><span>삭제</span></a>
+							</div>
+						</div>
+					</dd>
+				</dl>
+				<dl>
+					<dt class="col06">필수접촉고객</dt>
+					<dd>
+						<select class="select" id="selPcstEssCtctYn" style="width:168px;">
+							<option value="">전체</option>
+							<option value="Y">Y</option>
+							<option value="N">N</option>
+						</select>
+					</dd>
+				</dl>
+				<dl>
+					<dt class="col06">가입설계동의</dt>
+					<dd>
+						<select id="selGenLeadEtplAgrYn" class="select" style="width:168px;">
+							<option value="">전체</option>
+							<option value="Y">Y</option>
+							<option value="N">N</option>
+						</select>
+					</dd>
+				</dl>
+			</li>
+			<li>
+				<dl>
+					<dt class="col05">캠페인대상</dt>
+					<dd>
+						<select class="select" id="selPcstCmpgTrgtYn" style="width:182px;">
+							<option value="ALL">전체</option>
+							<option value="Y" selected="selected">활동대상</option>
+							<option value="N">대상제외</option>
+						</select>
+					</dd>
+				</dl>
+				<dl>
+					<dt>유입일시</dt>
+					<dd>
+						<div class="calendarWrap">
+							<div class="calendar">
+								<input type="text" id="txtPcstStrtInflYmd" data-ui-calendar="minDate:#txtPcstEndInflYmd;">
+							</div>
+							<span class="dash">-</span>
+							<div class="calendar">
+								<input type="text" id="txtPcstEndInflYmd" data-ui-calendar="maxDate:#txtPcstStrtInflYmd;">
+							</div>
+						</div>
+					</dd>
+				</dl>
+			</li>
+		</ul>
+	</div>
+</div>
+<!-- searchBoxArea : e -->
+
+<div class="searchResultWrap">
+	<!-- <div class="titArea top">
+		<ul class="blList">
+			<li>계약체결 건수는 기여율에 상관없이 1건</li>
+		</ul>
+		<div class="btn">
+			<a href="#none" class="btnType03 btnCol07" id="btnExl" name="btnExl"><span>엑셀다운로드</span></a>
+		</div>
+	</div> -->
+
+	<!-- tblList01 -->
+	<div class="tblList01 scrollX" id="divGnLeadList">
+		<table style="min-width:3150px">
+			<caption>나의 리드 리스트</caption>
+			<colgroup>
+				<col style="width:40px;"><!--체크박스-->
+				<col style="width:55px;"> <!--필수접촉고객-->
+				<col style="width:130px;"><!--배분일자-->
+				<col style="width:215px;"> <!--유입일시-->
+				<col style="width:215px;"><!--FC확인일시--> 
+				<col style="width:85px;"><!--접촉현황-->
+				<col style="width:190px;"><!--고객분류-->
+				<col style="width:85px;"><!--고객명-->
+				<col style="width:55px;"><!--성별-->
+				<col style="width:55px;"><!--연령-->
+				<col style="width:280px;"><!--캠페인명-->
+				<col style="width:105px;"><!--지역-->
+				<col style="width:120px;"> <!--관심보장보험-->
+				<col style="width:130px;"> <!--관심서비스-->
+				<col style="width:215px;"><!--상담희망일시1-->
+				<!-- <col style="width:140px;"> 상담희망일시2 -->
+				<col style="width:85px;"><!--메모-->
+				<col style="width:130px;"><!--방문약속일자-->
+				<col style="width:130px;"><!--방문완료일-->
+				<col style="width:140px;"><!--가입설계동의일자-->
+				<col style="width:120px;"><!--배분지점장명-->
+				<col style="width:120px;"><!--배분설계사명-->
+				<col style="width:140px;"><!--캠페인세부자료-->
+				<col style="width:140px;"><!--캠페인대상여부-->
+				<col style="width:180px;"><!--캠페인대상제외사유-->
+			</colgroup>
+			<thead>
+				<tr>
+					<th>
+						<div class="formArea">
+							<div class="checkboxWrap">
+								<span class="checkStyle">
+									<input type="checkbox" class="inputCheckbox" id="leadCustChkAll">
+								</span>
+							</div>
+						</div>
+					</th>
+					<th>필수</th>
+					<th>배분일자</th>
+					<th>유입일시</th>
+					<th>FC확인일시</th>
+					<th>접촉현황</th>
+					<th>고객분류</th>
+					<th>고객명</th>
+					<th>성별</th>
+					<th>연령</th>
+					<th>캠페인명</th>
+					<th>지역</th>
+					<th>관심보장보험</th>
+					<th>관심서비스</th>
+					<th>상담희망일시</th>
+					<!-- <th>상담희망일시2</th> -->
+					<th>메모</th>
+					<th>방문약속일</th>
+					<th>방문완료일</th>
+					<th>가입설계동의일</th>
+					<th>배분지점장명</th>
+					<th>배분설계사명</th>
+					<th>캠페인세부자료</th>
+					<th>캠페인대상여부</th>
+					<th>캠페인대상제외사유</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr class="_template">
+					<td>
+						<div class="formArea">
+							<div class="checkboxWrap">
+								<span class="checkStyle">
+									<input type="checkbox" class="inputCheckbox" name="leadCustChkItem">
+								</span>
+							</div>
+						</div>
+					</td><!--체크박스-->
+					<td data-id="cnslPetYn" class="fCol02"></td><!--필수접촉고객-->
+					<td data-id="mtchDstDt" data-column="format:date"></td><!--배분일자-->
+					<td data-id="cstAgrInflDt"></td><!--유입일시-->
+					<td data-id="mtchDstCfmDtNm"></td><!--FC확인일시-->
+					<td data-id="ctctPnco"></td><!--접촉현황-->
+					<td data-id="cmpgSmclNm"></td><!--고객분류-->
+					<td><a href="javascript:;" class="link" data-id="cstNm"></a></td><!--고객명-->
+					<td data-id="gndrNm"></td><!--성별-->
+					<td data-id="cstInsAg"></td><!--연령-->
+					<td class="al"><a href="javascript:;" class="link" data-id="cmpgNm"></a></td><!--캠페인명-->
+					<td data-id="areaNm"></td><!--지역-->
+					<td data-id="ccrnEnsInsKdNm"></td><!--관심보장보험-->
+					<td data-id="ccrnSvcNm"></td><!--관심서비스-->
+					<td data-id="cnslHopeYmdHtTc"></td><!--상담희망일시1-->
+					<!-- <td data-id="cnslHopeHtTc"></td> 상담희망일시2 -->
+					<td><a href="javascript:;" class="link" data-id="memo">상세보기</a></td>
+					<td data-id="visiPrmsYmd" data-column="format:date"></td><!--방문약속일자-->
+					<td data-id="cstCnslYmd" data-column="format:date"></td><!--방문완료일-->
+					<td data-id="etplAgrYmd" data-column="format:date"></td><!--가입설계동의일자-->
+					<td data-id="fcDstBrmaNm"></td><!--배분지점장명-->
+					<td data-id="fcNm"></td><!--배분설계사명-->
+					<td><a href="javascript:;" class="link" data-id="cmpgDatmYn"></a></td><!--캠페인세부자료-->
+					<td data-id="cmpgTrgtYn"></td><!--캠페인대상여부-->
+					<td data-id="cmpgCstEcptRsNm"></td><!--캠페인대상제외사유-->
+				</tr>
+			</tbody>
+		</table>
+	</div>
+	<!-- //tblList01 -->
+</div>
+<div class="btnArea right">
+	<a href="javascript:void(0);" class="btnType01 btnCol02" id="btnLeadCustIntg"><span>통합하기</span></a>
+	<a href="javascript:void(0);" class="btnType01 btnCol02" id="btnRecruitLeadCust"><span>리크루팅 후보자등록</span></a>
+		<a href="javascript:;" class="btnType01 btnCol01" id="btnLeadCustSucoMtch"><span>청약매칭</span></a>
+	<a href="javascript:void(0);" class="btnType01 btnCol01" id="btnLeadCustActvPlanInput"><span>활동계획 입력</span></a>
+</div>
+
+<script type="text/javascript" src="/resources/biz/am/itm/sm/amitmsm001m12.js?20260205113207538"></script></div>
+		<!-- 리드/제휴 : e -->
+		<!-- 퍼미션고객 : s -->
+		<div class="tabCont">
+			<script>tlc.Message.putAll({CST00773:"{0} 권한이 없습니다."});</script><!-- searchBoxArea : s -->
+<div class="searchBoxArea on">
+	<div class="searchBox">
+		<ul>
+			<li>
+				<dl>
+					<dt class="col06">FC</dt>
+					<dd>
+						<div id="amitmsm001m16Org" data-default-value="전체" data-default-code="" data-inqr-athr-tkn="QIX88f3fzzMXCoXpnPHtHiqM5fQzfz1EZAWooZxRY/5uDtISpaqrKoY+0t7M5s6b3y8HvVXVja2ROnt927Efh6inrqLOamzrodQk8OFp18A=" data-dsml-iclu-mm-cnt="3" data-default-scr-id="PQ6MoKwTkw0B/GtVrwdIlg==" class="orgFamArea"><select class="select" style="width:105px; min-width:105px;" data-org-fam-group="amitmsm001m16Org" data-org-fam-itm-typ="CHNL" data-mobile-yn="N" data-org-fam-usr-channel="/HwIT0GpZqmYcN3kWChdvQ==" data-org-fam-usr-dv-cd-enc="YXgAUqYfYV2L4ngAMZiD2g==" data-org-fam-usr-dv-nm="강남그룹" data-org-fam-usr-bo-cd-enc="CUR1mLQxHM+QX5rtsqLgcA==" data-org-fam-usr-bo-nm="BEST지점" data-org-fam-usr-to-cd-enc="LJ11kq8YUssscVy918Jm4w==" data-org-fam-usr-to-nm="BEST3팀" data-org-fam-usr-fc-no-enc="ni5K8mOC6XXJKq7ZA1XmqQ==" data-org-fam-usr-fc-nm="조영민" data-aprd-lsst-cd="01"><option value="/HwIT0GpZqmYcN3kWChdvQ==" data-sale-chnl-cd="15" selected>TFC</option></select><select class="select" style="width:168px;" data-org-fam-group="amitmsm001m16Org" data-org-fam-itm-typ="RO" data-org-fam-default-code="" data-mobile-yn="N" data-clsn-org-yn="null" data-aprd-lsst-cd="01" data-rm-brof-info-n-icl-yn="null" data-dtpt-srch-bttn-yn="null"><option value="YXgAUqYfYV2L4ngAMZiD2g==" data-inst-info-id="YXgAUqYfYV2L4ngAMZiD2g==" data-ognz-no="2110417" selected>강남그룹</option></select><select class="select" style="width:168px;" data-org-fam-group="amitmsm001m16Org" data-org-fam-itm-typ="BO" data-org-fam-default-code="" data-mobile-yn="N" data-clsn-org-yn="null" data-aprd-lsst-cd="01" data-rm-brof-info-n-icl-yn="null" data-dtpt-srch-bttn-yn="null"><option value="CUR1mLQxHM+QX5rtsqLgcA==" data-inst-info-id="CUR1mLQxHM+QX5rtsqLgcA==" data-ognz-asrt-dtpt-cd="ZZZ" data-ognz-asrt-dtpt-cd-encr="/Rgf48kbeJuWpUzkvOTowA==" data-ognz-no="2110337" selected>BEST지점</option></select><select class="select none" style="width:145px;" data-org-fam-group="amitmsm001m16Org" data-org-fam-itm-typ="RM" data-org-fam-default-code="" data-mobile-yn="N" data-clsn-org-yn="null" data-aprd-lsst-cd="01" data-rm-brof-info-n-icl-yn="null" data-dtpt-srch-bttn-yn="null"><option value="" data-inst-info-id="" data-ognz-no="" selected></option></select><select class="select" style="width:208px;" data-org-fam-group="amitmsm001m16Org" data-org-fam-itm-typ="TO" data-org-fam-default-code="" data-mobile-yn="N" data-clsn-org-yn="null" data-aprd-lsst-cd="01" data-rm-brof-info-n-icl-yn="null" data-dtpt-srch-bttn-yn="null"><option value="LJ11kq8YUssscVy918Jm4w==" data-inst-info-id="LJ11kq8YUssscVy918Jm4w==" data-ognz-no="2211338" selected>BEST3팀</option></select><select class="select" style="width:228px;" data-org-fam-group="amitmsm001m16Org" data-org-fam-itm-typ="FC" data-org-fam-default-code="" data-mobile-yn="N" data-clsn-org-yn="null" data-aprd-lsst-cd="01" data-rm-brof-info-n-icl-yn="null" data-dtpt-srch-bttn-yn="null"><option value="">전체</option><option value="JTTLFySQI2VFPn3B5h9lpA=="data-fc-nm="권오민">권오민(52056417)</option><option value="Swjwyg9C4ZJ1//5Mv+MaEg=="data-fc-nm="김기문">김기문(52064862)</option><option value="2QiwknpYR0rFER4bD9aUNw=="data-fc-nm="김병곤">김병곤(52060472)</option><option value="IUB7vqEMH4RVd+BmEzOiKg=="data-fc-nm="김중겸">김중겸(52066137)</option><option value="t3PRoArrHZSTut9zYGVolQ=="data-fc-nm="박진환">박진환(52061878)</option><option value="FK5h6bVdYoCnTFuVfB2sZA=="data-fc-nm="서영철">서영철(52066669)</option><option value="7DAU29eCailNyGFAPOeKVA=="data-fc-nm="신봉기">신봉기(00062102)</option><option value="ad60dUkJTQD/MF+s5wpWuw=="data-fc-nm="심지훈">심지훈(52058400)</option><option value="QgW8sUGb4vzSRRrmcIJSdA=="data-fc-nm="오대건">오대건(52053972)</option><option value="JdCIFcLBrvdO9u9QO99YMw=="data-fc-nm="이상건">이상건(52026257)</option><option value="NEhaZkQuD2qCWw8ZmNoXOQ=="data-fc-nm="이영곤">이영곤(52066959)</option><option value="2bR5BUYWl43tbCD0JYga3w=="data-fc-nm="이종미">이종미(52057318)</option><option value="ni5K8mOC6XXJKq7ZA1XmqQ=="data-fc-nm="조영민" selected>조영민(00059005)</option><option value="mPrU7q8sh6gCNW5ioRRfog=="data-fc-nm="한성혜">한성혜(52051761)</option></select></div></dd>
+				</dl>
+			</li>
+		</ul>
+		<div class="btn">
+			<a href="javascript:void(0);" class="btnDetail"><span>상세검색</span></a>
+			<a href="javascript:void(0);" class="btnTypeSearch" id="btnPmsnInqr"><span>조회</span></a>
+		</div>
+	</div>
+	<div class="sub">
+		<ul>
+			<li>
+				<dl>
+					<dt class="col06">고객분류</dt>
+					<dd>
+						<select class="select" id="selPmsnCstAsrt" style="width:248px;">
+							<option value="">전체</option>
+						</select>
+					</dd>
+				</dl>
+				<dl>
+					<dt class="col04">캠페인명</dt>
+					<dd>
+						<div class="inputArea" style="width:289px;">
+							<input type="text" id="txtPmsnCmpgNm">
+							<a href="#none" class="btnInputReset"><span>삭제</span></a>
+						</div>
+					</dd>
+				</dl>
+				<dl>
+					<dt class="col04">고객명</dt>
+					<dd>
+						<div class="inputArea" style="width:124px;">
+							<input type="text" class="imeKor" id="txtPmsnCstNm">
+							<a href="javascript:void(0);" class="btnInputReset"><span>삭제</span></a>
+						</div>
+					</dd>
+				</dl>
+				<dl>
+					<dt class="col06">지역</dt>
+					<dd>
+						<!-- <select class="select" id="selPmsnAreaCd" style="width:168px;">
+							<option value="">전체</option>
+						</select> -->
+						<select id="selPmsnAreaCd" class="select " style="width:120px;"><option value="">전체</option><option value="11">서울</option><option value="26">부산</option><option value="27">대구</option><option value="28">인천</option><option value="29">광주</option><option value="30">대전</option><option value="31">울산</option><option value="36">세종</option><option value="41">경기</option><option value="42">강원</option><option value="43">충북</option><option value="44">충남</option><option value="45">전북</option><option value="46">전남</option><option value="47">경북</option><option value="48">경남</option><option value="50">제주</option></select></dd>
+				</dl>
+			</li>
+			<li>
+				<dl>
+					<dt class="col06">방문약속</dt>
+					<dd>
+						<select class="select" id="selPmsnVisiPrmsYn" style="width:125px;">
+							<option value="">전체</option>
+							<option value="Y">Y</option>
+							<option value="N">N</option>
+						</select>
+						</dd>
+				</dl>
+				<dl>
+					<dt class="col04">고객상담</dt>
+					<dd>
+						<select class="select" id="selPmsnCstCnslYn" style="width:124px;">
+							<option value="">전체</option>
+							<option value="Y">Y</option>
+							<option value="N">N</option>
+						</select>
+						</dd>
+				</dl>
+				<dl>
+					<dt class="col07">퍼미션고객여부</dt>
+					<dd>
+						<select class="select" id="selPmsnCstYn" style="width:125px;">
+							<option value="">전체</option>
+							<option value="Y">Y</option>
+							<option value="N">N</option>
+						</select>
+						</dd>
+				</dl>
+				<dl>
+					<dt class="col04">공제여부</dt>
+					<dd>
+						<select class="select" id="selPmsnDedYn" style="width:124px;">
+							<option value="">전체</option>
+							<option value="Y">Y</option>
+							<option value="N">N</option>
+						</select>
+						</dd>
+				</dl>
+				<dl>
+					<dt class="col06">계약체결여부</dt>
+					<dd>
+						<select class="select" id="selPmsnConCnclYn" style="width:120px;">
+							<option value="">전체</option>
+							<option value="Y">Y</option>
+							<option value="N">N</option>
+						</select>
+						</dd>
+				</dl>
+			</li>
+			<li>
+				<dl>
+					<dt class="col06">FC 제공단가</dt>
+					<dd>
+						<div class="formArea flex">
+							<div class="inputArea" style="width:168px;">
+								<input type="text" id="txtPmsnStrtFcOfeUntPr" class="ar" data-ui-mask="amt">
+								<a href="#none" class="btnInputReset"><span>삭제</span></a>
+							</div>
+							<span class="dash">-</span>
+							<div class="inputArea" style="width:168px;">
+								<input type="text" id="txtPmsnEndFcOfeUntPr" class="ar" data-ui-mask="amt">
+								<a href="#none" class="btnInputReset"><span>삭제</span></a>
+							</div>
+						</div>
+					</dd>
+				</dl>
+				<dl>
+					<dt class="col07">DB단가</dt>
+					<dd>
+						<div class="formArea flex">
+							<div class="inputArea" style="width:168px;">
+								<input type="text" class="ar" id="txtPmsnStrtDbUntPr" data-ui-mask="amt">
+								<a href="#none" class="btnInputReset"><span>삭제</span></a>
+							</div>
+							<span class="dash">-</span>
+							<div class="inputArea" style="width:168px;">
+								<input type="text" class="ar" id="txtPmsnEndDbUntPr" data-ui-mask="amt">
+								<a href="#none" class="btnInputReset"><span>삭제</span></a>
+							</div>
+						</div>
+					</dd>
+				</dl>
+			</li>
+			<li>
+				<dl>
+					<dt class="col06">FC배분일</dt>
+					<dd>
+						<div class="calendarWrap">
+							<div class="calendar">
+								<input type="text" id="txtPmsnStrtDstYmd" data-ui-calendar="minDate:#txtPmsnEndDstYmd;">
+							</div>
+							<span class="dash">-</span>
+							<div class="calendar">
+								<input type="text" id="txtPmsnEndDstYmd" data-ui-calendar="maxDate:#txtPmsnStrtDstYmd;">
+							</div>
+						</div>
+					</dd>
+				</dl>
+			</li>
+		</ul>
+	</div>
+</div>
+<!-- searchBoxArea : e -->
+
+<!-- searchResultWrap : s -->
+<div class="searchResultWrap">
+	<!-- <div class="titArea">
+		<ul class="blList">
+			<li>계약체결 건수는 기여율에 상관없이 1건</li>
+		</ul>
+		<div class="btn">
+			<a href="#none" class="btnType03 btnCol07" id="btnPmsnExcl"><span>엑셀다운로드</span></a>
+		</div>
+	</div> -->
+
+	<div class="tblList01 scrollX" id="divPmsnList">
+		<table style="width:5000px">
+			<caption>퍼미션고객 리스트</caption>
+			<colgroup>
+				<col style="width:30px;"><!-- 체크박스 -->
+				<col style="width:145px;"><!-- 고객분류 -->
+				<col style="width:50px;"><!-- FC명 -->
+				<col style="width:250px;"><!-- 캠페인명 -->
+				<col style="width:75px;"><!-- 고객명 -->
+				<col style="width:80px;"><!-- 지역 -->
+				<col style="width:250px;"><!-- 지역상세 -->
+				<col style="width:250px;"> <!--기타정보1--> 
+				<col style="width:250px;"><!--기타정보2-->
+				<col style="width:80px;"><!--추가정보-->
+				<col style="width:80px;"><!-- FC 배분일 -->
+				<col style="width:120px;"><!-- FC 확인일 -->
+				<col style="width:70px;"><!-- 방문약속일 -->
+				<col style="width:70px;"><!-- 고객상담일 -->
+				<col style="width:80px;"><!-- 가입설계동의일 -->
+				<col style="width:80px;"><!-- DB단가 -->
+				<col style="width:80px;"><!-- FC 제공단가 -->
+				<col style="width:80px;"><!-- 마케팅활용동의 -->
+				<col style="width:80px;"><!-- 퍼미션고객여부 = FC방문약속여부 -->
+				<col style="width:50px;"><!-- 공제여부 = 정보제공가격공제여부 -->
+				<col style="width:80px;"><!-- 계약체결여부-->
+			</colgroup>
+			<thead>
+				<tr>
+					<th>
+						<div class="formArea">
+							<div class="checkboxWrap">
+								<span class="checkStyle">
+									<input type="checkbox" class="inputCheckbox" id="chkPmsnCstAll">
+								</span>
+							</div>
+						</div>
+					</th>
+					<th>고객분류</th>
+					<th>FC명</th>
+					<th>캠페인명</th>
+					<th>고객명</th>
+					<th>지역</th>
+					<th>지역상세</th>
+					<th>기타정보1</th>
+					<th>기타정보2</th>
+					<th>추가정보</th>
+					<th>FC 배분일</th>
+					<th>FC 확인일</th>
+					<th>방문약속일</th>
+					<th>고객상담일</th>
+					<th>가입설계동의일</th>
+					<th>DB단가</th>
+					<th>FC 제공단가</th>
+					<th>마케팅활용동의</th>
+					<th>퍼미션고객여부</th>
+					<th>공제여부</th>
+					<th>계약체결여부</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr class="_template">
+					<td>
+						<div class="formArea">
+							<div class="checkboxWrap">
+								<span class="checkStyle">
+									<input type="checkbox" class="inputCheckbox" name="chkPmsnCstItem">
+								</span>
+							</div>
+						</div>
+					</td>
+					<td data-id="cmpgSmclNm"></td>
+					<td data-id="fcNm"></td>
+					<td data-id="cmpgNm" class="al"></td>
+					<td><a href="javascript:;" class="link" data-id="cstNm"></a></td>
+					<td data-id="areaNm"></td>
+					<td data-id="ohrsAdixCtN03"></td>
+					<td data-id="ohrsAdixCtN06"></td><!--기타정보1-->
+					<td data-id="trgtCstAnxInfoCtN10"></td><!--기타정보2-->
+					<td><a href="javascript:;" class="link" data-id="adixInfo"></a></td>
+					<td data-id="mtchDstDt" data-column="format:date"></td>
+					<td data-id="mtchDstCfmDtNm"></td>
+					<td data-id="visiPrmsYmd" data-column="format:date"></td>
+					<td data-id="cstCnslYmd" data-column="format:date"></td>
+					<td data-id="etplAgrYmd" data-column="format:date"></td>
+					<td data-id="cstInflUntPrAm" data-column="format:amt"></td>
+					<td data-id="fcInfoOfePr" data-column="format:amt"></td>
+					<td data-id="mkcnsYn"></td>
+					<td data-id="fcVisiPrmsYn"></td>
+					<td data-id="fcInfoOfePrDedYn"></td>
+					<td><a href="javascript:;" class="link" data-id="conCnclYn"></a></td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+</div>
+<div class="btnArea right">
+	<a href="javascript:;" class="btnType01 btnCol02 none" id="btnPmsnCstUnfc"><span>통합하기</span></a>
+	<a href="javascript:;" class="btnType01 btnCol02 none" id="btnPmsnRcrtCdpeRgi"><span>리크루팅 후보자등록</span></a>
+	<a href="javascript:;" class="btnType01 btnCol01" id="btnPmsnSucoMtch"><span>청약매칭</span></a>
+	<a href="javascript:;" class="btnType01 btnCol01" id="btnPmsnActPlanInpt"><span>활동계획 입력</span></a>
+</div>
+
+<script type="text/javascript" src="/resources/biz/am/itm/sm/amitmsm001m16.js?20260205113207784"></script></div>
+		<!-- 퍼미션고객 : e -->
+		<!-- 미등록 : s -->
+		<div class="tabCont">
+			<!-- searchBoxArea : s -->
+<div class="searchBoxArea">
+	<div class="searchBox">
+		<ul>
+			<li>
+				<dl>
+					<dt class="col04">FC</dt>
+					<dd>
+						<div id="amitmsm001m04Org" data-default-value="선택" data-default-code="" data-inqr-athr-tkn="QIX88f3fzzMXCoXpnPHtHiqM5fQzfz1EZAWooZxRY/5uDtISpaqrKoY+0t7M5s6b3y8HvVXVja2ROnt927Efh6inrqLOamzrodQk8OFp18A=" data-default-scr-id="PQ6MoKwTkw0B/GtVrwdIlg==" class="orgFamArea"><select class="select" style="width:105px; min-width:105px;" data-org-fam-group="amitmsm001m04Org" data-org-fam-itm-typ="CHNL" data-mobile-yn="N" data-org-fam-usr-channel="/HwIT0GpZqmYcN3kWChdvQ==" data-org-fam-usr-dv-cd-enc="YXgAUqYfYV2L4ngAMZiD2g==" data-org-fam-usr-dv-nm="강남그룹" data-org-fam-usr-bo-cd-enc="CUR1mLQxHM+QX5rtsqLgcA==" data-org-fam-usr-bo-nm="BEST지점" data-org-fam-usr-to-cd-enc="LJ11kq8YUssscVy918Jm4w==" data-org-fam-usr-to-nm="BEST3팀" data-org-fam-usr-fc-no-enc="ni5K8mOC6XXJKq7ZA1XmqQ==" data-org-fam-usr-fc-nm="조영민" data-aprd-lsst-cd="01"><option value="/HwIT0GpZqmYcN3kWChdvQ==" data-sale-chnl-cd="15" selected>TFC</option></select><select class="select" style="width:168px;" data-org-fam-group="amitmsm001m04Org" data-org-fam-itm-typ="RO" data-org-fam-default-code="" data-mobile-yn="N" data-clsn-org-yn="null" data-aprd-lsst-cd="01" data-rm-brof-info-n-icl-yn="null" data-dtpt-srch-bttn-yn="null"><option value="YXgAUqYfYV2L4ngAMZiD2g==" data-inst-info-id="YXgAUqYfYV2L4ngAMZiD2g==" data-ognz-no="2110417" selected>강남그룹</option></select><select class="select" style="width:168px;" data-org-fam-group="amitmsm001m04Org" data-org-fam-itm-typ="BO" data-org-fam-default-code="" data-mobile-yn="N" data-clsn-org-yn="null" data-aprd-lsst-cd="01" data-rm-brof-info-n-icl-yn="null" data-dtpt-srch-bttn-yn="null"><option value="CUR1mLQxHM+QX5rtsqLgcA==" data-inst-info-id="CUR1mLQxHM+QX5rtsqLgcA==" data-ognz-asrt-dtpt-cd="ZZZ" data-ognz-asrt-dtpt-cd-encr="/Rgf48kbeJuWpUzkvOTowA==" data-ognz-no="2110337" selected>BEST지점</option></select><select class="select none" style="width:145px;" data-org-fam-group="amitmsm001m04Org" data-org-fam-itm-typ="RM" data-org-fam-default-code="" data-mobile-yn="N" data-clsn-org-yn="null" data-aprd-lsst-cd="01" data-rm-brof-info-n-icl-yn="null" data-dtpt-srch-bttn-yn="null"><option value="" data-inst-info-id="" data-ognz-no="" selected></option></select><select class="select" style="width:208px;" data-org-fam-group="amitmsm001m04Org" data-org-fam-itm-typ="TO" data-org-fam-default-code="" data-mobile-yn="N" data-clsn-org-yn="null" data-aprd-lsst-cd="01" data-rm-brof-info-n-icl-yn="null" data-dtpt-srch-bttn-yn="null"><option value="LJ11kq8YUssscVy918Jm4w==" data-inst-info-id="LJ11kq8YUssscVy918Jm4w==" data-ognz-no="2211338" selected>BEST3팀</option></select><select class="select" style="width:228px;" data-org-fam-group="amitmsm001m04Org" data-org-fam-itm-typ="FC" data-org-fam-default-code="" data-mobile-yn="N" data-clsn-org-yn="null" data-aprd-lsst-cd="01" data-rm-brof-info-n-icl-yn="null" data-dtpt-srch-bttn-yn="null"><option value="">선택</option><option value="JTTLFySQI2VFPn3B5h9lpA=="data-fc-nm="권오민">권오민(52056417)</option><option value="Swjwyg9C4ZJ1//5Mv+MaEg=="data-fc-nm="김기문">김기문(52064862)</option><option value="2QiwknpYR0rFER4bD9aUNw=="data-fc-nm="김병곤">김병곤(52060472)</option><option value="IUB7vqEMH4RVd+BmEzOiKg=="data-fc-nm="김중겸">김중겸(52066137)</option><option value="t3PRoArrHZSTut9zYGVolQ=="data-fc-nm="박진환">박진환(52061878)</option><option value="FK5h6bVdYoCnTFuVfB2sZA=="data-fc-nm="서영철">서영철(52066669)</option><option value="7DAU29eCailNyGFAPOeKVA=="data-fc-nm="신봉기">신봉기(00062102)</option><option value="ad60dUkJTQD/MF+s5wpWuw=="data-fc-nm="심지훈">심지훈(52058400)</option><option value="QgW8sUGb4vzSRRrmcIJSdA=="data-fc-nm="오대건">오대건(52053972)</option><option value="JdCIFcLBrvdO9u9QO99YMw=="data-fc-nm="이상건">이상건(52026257)</option><option value="NEhaZkQuD2qCWw8ZmNoXOQ=="data-fc-nm="이영곤">이영곤(52066959)</option><option value="2bR5BUYWl43tbCD0JYga3w=="data-fc-nm="이종미">이종미(52057318)</option><option value="ni5K8mOC6XXJKq7ZA1XmqQ=="data-fc-nm="조영민" selected>조영민(00059005)</option><option value="mPrU7q8sh6gCNW5ioRRfog=="data-fc-nm="한성혜">한성혜(52051761)</option></select></div></dd>
+				</dl>
+			</li>
+			<li>
+				<dl>
+					<dt class="col04">별칭</dt>
+					<dd>
+						<div class="inputArea">
+							<input type="text" id="txtUnrgCstAlsNm01" style="width:180px;">
+							<a href="javascript:void(0);" class="btnInputReset"><span>삭제</span></a>
+						</div>
+					</dd>
+				</dl>
+			</li>
+		</ul>
+		<div class="btn">
+			<a href="javascript:void(0);" class="btnTypeSearch" id="btnSearchVtual" ><span>조회</span></a>
+		</div>
+	</div>
+</div>
+<!-- searchBoxArea : e -->
+
+<div class="searchResultWrap">
+	<!-- tblList01 -->
+	<div class="tblList01" id="gridDivVtual">
+		<table>
+			<caption>미등록 고객리스트</caption>
+			<colgroup>
+				<col style="width:6%;">
+				<col style="width:28%;">
+				<col style="width:14%;">
+				<col style="width:14%;">
+				<col style="width:14%;">
+				<col style="width:12%;">
+				<col style="width:12%;">
+			</colgroup>
+			<thead>
+				<tr>
+					<th>선택</th>
+					<th>별칭</th>
+					<th>등록일자</th>
+					<th>최종활동단계</th>
+					<th>최종활동일자</th>
+					<th>미접촉 기간</th>
+					<th>리크루팅후보자</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr class="_template">
+					<td>
+						<div class="formArea">
+							<div class="checkboxWrap">
+								<span class="checkStyle">
+									<input type="checkbox" class="inputCheckbox" data-id="chk" name="chkItemVtual">
+								</span>
+							</div>
+						</div>
+					</td>
+					<td data-id="supsCstAlsNm01"></td>
+					<td data-id="systRgiDt" data-column="format:date"></td>
+					<td data-id="lstSapgmStagNm"></td>
+					<td data-id="lstSbsnActYmd" data-column="format:date"></td>
+					<td data-id="uncntPeri" data-column="suffix:일;"></td>
+					<td data-id="recruitYn"></td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+	<!-- //tblList01 -->
+
+</div>
+<div class="btnArea right">
+	<a href="javascript:void(0);" class="btnType01 btnCol02" id="btnIntgVtual"><span>통합하기</span></a>
+	<a href="javascript:void(0);" class="btnType01 btnCol02" id="VtualCustRegVtual"><span>미등록 고객등록</span></a>
+	<a href="javascript:void(0);" class="btnType01 btnCol02" id="btnRecruitVtual"><span>리크루팅 후보자등록</span></a>
+	<a href="javascript:void(0);" class="btnType01 btnCol01" id="btnActvPlanVtual"><span>활동계획 입력</span></a>
+</div>
+
+<script type="text/javascript" src="/resources/biz/am/itm/sm/amitmsm001m04.js?20260205113207900"></script></div>
+		<!-- 미등록 : e -->
+		<!-- 옴니고객 : s -->
+		<div class="tabCont">
+			<script>tlc.Constants.set({SystCd:{CST:"CST",NCS:"NCS",ZZZ:"ZZZ"}});</script><!-- searchBoxArea : s -->
+<div class="searchBoxArea">
+	<div class="searchBox">
+		<ul>
+			<li>
+				<dl>
+					<dt class="col04">FC</dt>
+					<dd>
+						<div id="amitmsm001m11Org" data-default-value="선택" data-default-code="" data-inqr-athr-tkn="QIX88f3fzzMXCoXpnPHtHiqM5fQzfz1EZAWooZxRY/5uDtISpaqrKoY+0t7M5s6b3y8HvVXVja2ROnt927Efh6inrqLOamzrodQk8OFp18A=" data-default-scr-id="PQ6MoKwTkw0B/GtVrwdIlg==" class="orgFamArea"><select class="select" style="width:105px; min-width:105px;" data-org-fam-group="amitmsm001m11Org" data-org-fam-itm-typ="CHNL" data-mobile-yn="N" data-org-fam-usr-channel="/HwIT0GpZqmYcN3kWChdvQ==" data-org-fam-usr-dv-cd-enc="YXgAUqYfYV2L4ngAMZiD2g==" data-org-fam-usr-dv-nm="강남그룹" data-org-fam-usr-bo-cd-enc="CUR1mLQxHM+QX5rtsqLgcA==" data-org-fam-usr-bo-nm="BEST지점" data-org-fam-usr-to-cd-enc="LJ11kq8YUssscVy918Jm4w==" data-org-fam-usr-to-nm="BEST3팀" data-org-fam-usr-fc-no-enc="ni5K8mOC6XXJKq7ZA1XmqQ==" data-org-fam-usr-fc-nm="조영민" data-aprd-lsst-cd="01"><option value="/HwIT0GpZqmYcN3kWChdvQ==" data-sale-chnl-cd="15" selected>TFC</option></select><select class="select" style="width:168px;" data-org-fam-group="amitmsm001m11Org" data-org-fam-itm-typ="RO" data-org-fam-default-code="" data-mobile-yn="N" data-clsn-org-yn="null" data-aprd-lsst-cd="01" data-rm-brof-info-n-icl-yn="null" data-dtpt-srch-bttn-yn="null"><option value="YXgAUqYfYV2L4ngAMZiD2g==" data-inst-info-id="YXgAUqYfYV2L4ngAMZiD2g==" data-ognz-no="2110417" selected>강남그룹</option></select><select class="select" style="width:168px;" data-org-fam-group="amitmsm001m11Org" data-org-fam-itm-typ="BO" data-org-fam-default-code="" data-mobile-yn="N" data-clsn-org-yn="null" data-aprd-lsst-cd="01" data-rm-brof-info-n-icl-yn="null" data-dtpt-srch-bttn-yn="null"><option value="CUR1mLQxHM+QX5rtsqLgcA==" data-inst-info-id="CUR1mLQxHM+QX5rtsqLgcA==" data-ognz-asrt-dtpt-cd="ZZZ" data-ognz-asrt-dtpt-cd-encr="/Rgf48kbeJuWpUzkvOTowA==" data-ognz-no="2110337" selected>BEST지점</option></select><select class="select none" style="width:145px;" data-org-fam-group="amitmsm001m11Org" data-org-fam-itm-typ="RM" data-org-fam-default-code="" data-mobile-yn="N" data-clsn-org-yn="null" data-aprd-lsst-cd="01" data-rm-brof-info-n-icl-yn="null" data-dtpt-srch-bttn-yn="null"><option value="" data-inst-info-id="" data-ognz-no="" selected></option></select><select class="select" style="width:208px;" data-org-fam-group="amitmsm001m11Org" data-org-fam-itm-typ="TO" data-org-fam-default-code="" data-mobile-yn="N" data-clsn-org-yn="null" data-aprd-lsst-cd="01" data-rm-brof-info-n-icl-yn="null" data-dtpt-srch-bttn-yn="null"><option value="LJ11kq8YUssscVy918Jm4w==" data-inst-info-id="LJ11kq8YUssscVy918Jm4w==" data-ognz-no="2211338" selected>BEST3팀</option></select><select class="select" style="width:228px;" data-org-fam-group="amitmsm001m11Org" data-org-fam-itm-typ="FC" data-org-fam-default-code="" data-mobile-yn="N" data-clsn-org-yn="null" data-aprd-lsst-cd="01" data-rm-brof-info-n-icl-yn="null" data-dtpt-srch-bttn-yn="null"><option value="">선택</option><option value="JTTLFySQI2VFPn3B5h9lpA=="data-fc-nm="권오민">권오민(52056417)</option><option value="Swjwyg9C4ZJ1//5Mv+MaEg=="data-fc-nm="김기문">김기문(52064862)</option><option value="2QiwknpYR0rFER4bD9aUNw=="data-fc-nm="김병곤">김병곤(52060472)</option><option value="IUB7vqEMH4RVd+BmEzOiKg=="data-fc-nm="김중겸">김중겸(52066137)</option><option value="t3PRoArrHZSTut9zYGVolQ=="data-fc-nm="박진환">박진환(52061878)</option><option value="FK5h6bVdYoCnTFuVfB2sZA=="data-fc-nm="서영철">서영철(52066669)</option><option value="7DAU29eCailNyGFAPOeKVA=="data-fc-nm="신봉기">신봉기(00062102)</option><option value="ad60dUkJTQD/MF+s5wpWuw=="data-fc-nm="심지훈">심지훈(52058400)</option><option value="QgW8sUGb4vzSRRrmcIJSdA=="data-fc-nm="오대건">오대건(52053972)</option><option value="JdCIFcLBrvdO9u9QO99YMw=="data-fc-nm="이상건">이상건(52026257)</option><option value="NEhaZkQuD2qCWw8ZmNoXOQ=="data-fc-nm="이영곤">이영곤(52066959)</option><option value="2bR5BUYWl43tbCD0JYga3w=="data-fc-nm="이종미">이종미(52057318)</option><option value="ni5K8mOC6XXJKq7ZA1XmqQ=="data-fc-nm="조영민" selected>조영민(00059005)</option><option value="mPrU7q8sh6gCNW5ioRRfog=="data-fc-nm="한성혜">한성혜(52051761)</option></select></div></dd>
+				</dl>
+			</li>
+			<li>
+				<dl>
+					<dt class="col04">고객명</dt>
+					<dd>
+						<div class="inputArea" style="width:168px;">
+							<input type="text" class="imeKor" id="txtTodaCstNm">
+							<a href="javascript:void(0);" class="btnInputReset"><span>삭제</span></a>
+						</div>
+					</dd>
+				</dl>
+				<dl>
+					<dt>유입경로</dt>
+					<dd>
+						<select class="select" id="selCstInflPrgrNm">
+							<option value="">전체</option>
+							<option value="메인">메인</option>
+							<option value="스마트보장분석">스마트보장분석</option>
+							<option value="이벤트">이벤트</option>
+							<option value="친구초대">친구초대</option>
+						</select>
+					</dd>
+				</dl>
+				<dl>
+					<dt>상담요청고객</dt>
+					<dd>
+						<div class="checkboxWrap">
+							<span class="checkStyle">
+								<input type="checkbox" id="chkTodaCstCnslPetYn" class="inputCheckbox">
+							</span>
+						</div>
+					</dd>
+				</dl>
+			</li>
+		</ul>
+		<div class="btn">
+			<a href="javascript:void(0);" class="btnTypeSearch" id="tab11SearchBtn"><span>조회</span></a>
+		</div>
+	</div>
+</div>
+<!-- searchBoxArea : e -->
+
+<!-- searchResultWrap : s -->
+<div class="searchResultWrap">
+	<!-- tblList01 -->
+	<div class="tblList01" id="tab11ListGrid">
+		<table>
+			<caption>옴니 고객리스트</caption>
+			<colgroup>
+				<!-- 생년월일,연령,성별 표시할 시 복구 -->
+				<col style="width:4%;"><!--체크박스-->
+				<col style="width:6%;"><!--고객명-->
+				<col style="width:6%;"><!--FC-->
+				<col style="width:4%;"><!--연령-->
+				<col style="width:4%;"><!--성별-->
+				<col style="width:11%;"><!--휴대전화번호-->
+				<col style="width:13%;"><!--등록일시-->
+				<col style="width:14%;"><!--FC확인일-->
+				<col style="width:9%;"><!--최종활동단계-->
+				<col style="width:10%;"><!--최종활동일자-->
+				<col style="width:12%;"><!--유입경로-->
+				<col style="width:7%;"><!--상담신청 여부-->
+			</colgroup>
+			<thead>
+				<tr>
+					<th>
+						<div class="checkboxWrap">
+							<span class="checkStyle">
+								<input type="checkbox" id="tab11ChkAll" class="inputCheckbox">
+							</span>
+						</div>
+					</th>
+					<th>고객명</th>
+					<th>FC</th>
+					<!-- <th>생년월일</th> -->
+					<th>연령</th>
+					<th>성별</th>
+					<th>휴대전화번호</th>
+					<th>등록일시</th>
+					<th>FC확인일</th>
+					<th>최종활동단계</th>
+					<th>최종활동일자</th>
+					<th>유입경로</th>
+					<th>상담신청 여부</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr class="_template">
+					<td data-column="align:ac">
+						<div class="checkboxWrap">
+							<span class="checkStyle">
+								<input type="checkbox" name="tab11ChkItem" class="inputCheckbox">
+							</span>
+						</div>
+					</td>
+					<td><a href="javascript:;" class="link" data-id="cstNm"></a></td>
+					<td data-id="fcNm"></td>
+					<!-- <td data-id="birymd"></td> -->
+					<td data-id="cstAg"></td>
+					<td data-id="gndrNm"></td>
+					<td data-id="cephNo"></td>
+					<td data-id="rcvDt"></td>
+					<td data-id="mtchDstCfmDtNm"></td>
+					<td data-id="lstSapgmStagNm"></td>
+					<td data-id="lstSbsnActYmd" data-column="format:date"></td>
+					<td data-id="cstInflPrgrNm"></td>
+					<td data-id="cnslPetYn"></td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+	<!-- //tblList01 -->
+</div>
+<!-- searchResultWrap : e -->
+
+<div class="btnArea right">
+	<a href="javascript:void(0);" class="btnType01 btnCol02" id="tab11IntgBtn"><span>통합하기</span></a>
+	<a href="javascript:void(0);" class="btnType01 btnCol02" id="tab11RecruitBtn"><span>리크루팅 후보자등록</span></a>
+	<a href="javascript:void(0);" class="btnType01 btnCol01" id="tab11ActvPlanBtn"><span>활동계획 입력</span></a>
+</div>
+
+<script type="text/javascript" src="/resources/biz/am/itm/sm/amitmsm001m11.js?20260205113208018"></script></div>
+		<!-- 옴니고객 : e -->
+		<!-- 내맘대로 : s -->
+		<!-- 내맘대로 : e -->
+		<!-- 계약안내 : s -->
+		<!-- 계약안내 : e -->
+	</div>
+	<!-- tabGroup : e -->
+</div>
+
+<script src="https://apis.google.com/js/api.js"></script>
+	<script type="text/javascript" src="/resources/biz/am/am_common.js?20260205113208018"></script></body>
+</html>

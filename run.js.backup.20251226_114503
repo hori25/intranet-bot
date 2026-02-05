@@ -1,0 +1,41 @@
+const fs = require("fs");
+const path = require("path");
+const { chromium } = require("playwright");
+
+const BASE_URL = "https://fc1.shinhanlife.co.kr:10043/colgism001m.msv";
+
+const DRY_RUN = process.env.DRY_RUN === "1";
+const CUSTOMER_TARGET_PER_USER = Number(process.env.CUSTOMER_COUNT || 10);
+const SLOW_MO_MS = Number(process.env.SLOW_MO_MS || 0);
+const LOGIN_MAX_ATTEMPTS = Number(process.env.LOGIN_MAX_ATTEMPTS || 2);
+const ONLY_CODE = safeStr(process.env.ONLY_CODE);
+const ACCOUNT_LIMIT = Number(process.env.ACCOUNT_LIMIT || 0);
+const PROBE_KEYPAD = process.env.PROBE_KEYPAD === "1";
+const STOP_AFTER_LOGIN = process.env.STOP_AFTER_LOGIN === "1";
+const WAIT_AFTER_LOGIN_MS = Number(process.env.WAIT_AFTER_LOGIN_MS || 0);
+const USE_REAL_CHROME_PROFILE = process.env.USE_REAL_CHROME_PROFILE === "1";
+const CHROME_USER_DATA_DIR = process.env.CHROME_USER_DATA_DIR || path.join(__dirname, ".chrome-profile");
+const SKIP_PREFLIGHT = process.env.SKIP_PREFLIGHT === "1";
+const INSTALL_PAGE_RETRIES = Number(process.env.INSTALL_PAGE_RETRIES || 3);
+const INSTALL_PAGE_WAIT_MS = Number(process.env.INSTALL_PAGE_WAIT_MS || 3000);
+const INSTALL_ASSIST = process.env.INSTALL_ASSIST === "1";
+const INSTALL_ASSIST_WAIT_MS = Number(process.env.INSTALL_ASSIST_WAIT_MS || 10 * 60 * 1000);
+const AUTO_ACCEPT_DIALOGS = process.env.AUTO_ACCEPT_DIALOGS !== "0";
+const AUTO_CLOSE_POPUPS = process.env.AUTO_CLOSE_POPUPS === "1";
+const ENABLE_55922_PROXY = process.env.ENABLE_55922_PROXY === "1";
+const ARTIFACTS_DIR = path.join(__dirname, "artifacts");
+const RESULTS_LOG_PATH = path.join(__dirname, "run-results.jsonl");
+const STEP_TIMEOUT_MS = Number(process.env.STEP_TIMEOUT_MS || 60000);
+const ACTION_TIMEOUT_MS = Number(process.env.ACTION_TIMEOUT_MS || 15000);
+
+function tsForFile() {
+  const d = new Date();
+  const yyyy = d.getFullYear();
+  const mm = String(d.getMonth() + 1).padStart(2, "0");
+  const dd = String(d.getDate()).padStart(2, "0");
+  const hh = String(d.getHours()).padStart(2, "0");
+  const mi = String(d.getMinutes()).padStart(2, "0");
+  const ss = String(d.getSeconds()).padStart(2, "0");
+  const ms = String(d.getMilliseconds()).padStart(3, "0");
+  return `${yyyy}${mm}${dd}_${hh}${mi}${ss}_${ms}`;
+}

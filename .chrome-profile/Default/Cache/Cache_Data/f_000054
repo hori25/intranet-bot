@@ -1,0 +1,741 @@
+/**************************************************************************
+ * Project				: TLC
+ * File Name			: comscsm001m.js
+ * Description			: 모바일 비서
+ * Author				: 박장용
+ * Date Created			: 2017. 10. 26.
+ * -------------------------------------------------------------------------
+ *		변경No			변경일자			변경자			Description
+ * -------------------------------------------------------------------------
+ *		Ver 1.0			2017. 10. 26.		박장용			Initialized
+ **************************************************************************/
+
+
+/**
+* 해당화면을 관리하는 화면 객체
+* 화면명과 동일하게 객체이름을 정의 한다.
+*/
+var COMSCSM001M = {
+
+	/**
+	 * 모바일비서
+	 */
+	MblSctry:{},
+          /**
+	 * 화면 내에서 전역으로 사용될 사용자 변수를 정의 한다.
+	 */
+	UserVal : {
+		cocgSwiper : {}	// 코칭 swiper
+		, achiSwiper : {}	// 업적 swiper
+	}
+};
+
+/**
+ * 당일 일정 리스트 조회
+ *
+ * @memberOf COMSCSM001M.MblSctry
+ */
+COMSCSM001M.MblSctry.retrieveListTdayScdl = function() {
+
+	var option = {
+		trId : "COMSCSM001M02R"
+		, successFunc : COMSCSM001M.MblSctry.retrieveListTdayScdlCallbackFunc
+	};
+
+	tlc.Ajax.send(option);
+};
+
+/**
+ * 당일 일정 리스트 조회 콜백
+ *
+ * @memberOf COMSCSM001M.MblSctry
+ * @param {object} 조회한 데이터
+ */
+COMSCSM001M.MblSctry.retrieveListTdayScdlCallbackFunc = function(data) {
+
+	// 조회 일자
+	$("#scdlPop").find(".time").text(data.inqrDt);
+
+	// 일정 리스트 초기화
+	$("#scdlPop ul.blList").empty();
+
+	/** 오늘일정 설정 */
+	if(tlc.Utils.isNotEmpty(data.mthlSchdMagDto.mthlSchdMagList)) {
+
+		var name, time = "";
+
+		$.each(data.mthlSchdMagDto.mthlSchdMagList, function(idx, item){
+
+			// 방문예정, 계약체결, 고객관리, 본사일정 제외.
+			if(
+				   item.schdKdCd == tlc.Constants.get("ScdlKndCd.VIST_PLD")
+				|| item.schdKdCd == tlc.Constants.get("ScdlKndCd.BTDAY")
+				|| item.schdKdCd == tlc.Constants.get("ScdlKndCd.CMMRT_DAY")
+				|| item.schdKdCd == tlc.Constants.get("ScdlKndCd.PLC_CON")
+				|| item.schdKdCd == tlc.Constants.get("ScdlKndCd.CUST_MGMT"))
+			{
+				return false;
+			} else {
+
+				// 일정 시작시간
+				if(!!item.sfaSchdStrtHtTc && item.sfaSchdStrtHtTc.length > 3) {
+					time = item.sfaSchdStrtHtTc.substring(0, 2) + ":" + item.sfaSchdStrtHtTc.substring(2, 4) + " ";
+				}
+				// 일정 종료시간
+				if(!!item.sfaSchdEndHtTc && item.sfaSchdEndHtTc.length > 3) {
+					time += "~ " + item.sfaSchdEndHtTc.substring(0, 2) + ":" + item.sfaSchdEndHtTc.substring(2, 4) + " ";
+				}
+
+				// SFA 일정일 경우
+				if(tlc.Constants.get("YesNoTyp.YES") === item.isSfaSchd) {
+					if(item.schdKdCd == tlc.Constants.get("ScdlKndCd.INDIV_SCDL")) {
+						name = item.sfaSchdTitlNm; //개인일정은 제목
+					} else {
+						name = item.schdKdNm; //교육건은 일정분류로 표시
+					}
+				} else {
+					name = item.cstNm + "고객님" + (item.schdKdCd == tlc.Constants.get("ScdlKndCd.CUST_CNSL") ? " " + item.sbsnActvStatNm : "");
+				}
+
+				// 오늘일정에 추가
+				$("#scdlPop #ulTdaySchdList").append("<li>"+ time + " " + name + "</li>");
+			}
+
+		});
+	} else {
+		$("#scdlPop #ulTdaySchdList").append("<li>내용이 없습니다.</li>");
+	}
+
+	/** 회사일정 설정 */
+	if(tlc.Utils.isNotEmpty(COMANSM001M.UserVal.cpnySchdList)){
+		$.each(COMANSM001M.UserVal.cpnySchdList, function(idx, item){
+
+			if(idx < 3){ // 3건까지만 표시
+				// D-day
+				var dDay = tlc.Utils.getDiffDay(tlc.Utils.getDate(""), item.strYmd);
+
+				if(dDay > 0) {
+					dDay = "(D-" + dDay + ")";
+				} else {
+					dDay = "(D+" + Math.abs(dDay) + ")";
+				}
+
+				$("#scdlPop #ulCpnySchdList").append("<li>"+ item.notiTitlNm + " " + dDay + "</li>");
+			}
+		});
+	} else {
+		$("#scdlPop #ulCpnySchdList").append("<li>내용이 없습니다.</li>");
+	}
+
+	// 팝업 오픈
+	var options ={
+		$elet : $("#scdlPop")
+		, title : "오늘일정"
+		, width: 640
+		, height: 560
+	};
+
+	tlc.ui.Popup.open(options);
+};
+
+/**
+ * 업적 리스트 조회
+ *
+ * @memberOf COMSCSM001M.MblSctry
+ */
+COMSCSM001M.MblSctry.retrieveListAchi = function() {
+
+	var option = {
+		trId : "COMSCSM001M04R"
+		, successFunc : COMSCSM001M.MblSctry.retrieveListAchiCallbackFunc
+	};
+
+	tlc.Ajax.send(option);
+};
+
+/**
+ * 업적 리스트 조회 콜백
+ *
+ * @memberOf COMSCSM001M.MblSctry
+ * @param {object} 조회한 데이터
+ */
+COMSCSM001M.MblSctry.retrieveListAchiCallbackFunc = function(data) {
+
+	var options = {
+		$elet: $("#achiPopup"),
+		title: "업적",
+		width: 640,
+		height: 515,
+		Event: {
+			open : function(){
+				
+				var $popup = $("#divPop_achiPopup");
+
+				// 조회 일자
+				$popup.find(".time").text(data.inqrDt);
+
+				if(tlc.Utils.isNotEmpty(data.moblSctryNtfyList)) {
+
+					$.each(data.moblSctryNtfyList, function(idx, item){
+
+						// "불명" 텍스트 삭제
+						item.scpsCdNm = tlc.Utils.nvl(item.scpsCdNm).replace("불명", "");
+
+						// 발송일자
+						var sngDate = tlc.Utils.getFormatting(item.vldtStrtYmd, "DATE");
+
+						$msg = $popup.find("li._template").clone().removeClass("_template none");
+
+						$msg.find("[data-id=fcPrafNm]").text(tlc.Biz.getLoginInfo().fcPrafNm + item.scpsCdNm);           // 수신자명
+						$msg.find("[data-id=sngDate]").text(sngDate);                                                    // 발송일자
+						$msg.find("[data-id=notiCt]").html(item.notiCt.replace(/\n/g, "<br>"));                          // 콘텐츠제목
+
+						// 새글 설정
+						if(item.cfmYn != "Y") {
+							var arrNewMsgHtml = new Array();
+							arrNewMsgHtml.push('<div class="newMsg">');
+							arrNewMsgHtml.push('  <p class="tit">새로운 메시지가 도착했습니다.</p>');
+							arrNewMsgHtml.push('  <em class="date">발송 : ' + sngDate + '</em>');
+							arrNewMsgHtml.push('</div>');
+
+							// 코칭메시지에 새글영역 추가
+							$msg.find("dl:first").addClass("none").before($(arrNewMsgHtml.join("")));
+						}
+
+						$popup.find("ul._list").append($msg.data(item));
+					});
+
+
+					// 업적 메시지 생성 후 템플릿 삭제
+					$popup.find("li._template").remove();
+
+					// FC일 경우에만 상세보기 visible
+					var sfaJbtlCd = tlc.Biz.getLoginInfo().sfaScpsCd;
+
+					if(sfaJbtlCd == tlc.Constants.get("SfaScpsCd.FC") || sfaJbtlCd == tlc.Constants.get("SfaScpsCd.GSL") || sfaJbtlCd == tlc.Constants.get("SfaScpsCd.SSL")) {
+						// 업적현황 보기 버튼 표시
+						$popup.find("[data-name=btnDetl]").removeClass("none");
+					}
+
+					// 슬라이드 적용
+					COMSCSM001M.MblSctry.setCocgSwiper($popup);
+
+
+					// 코칭 새글 클릭 이벤트
+					$popup.find("div.newMsg").on("click", function(){
+						COMSCSM001M.MblSctry.modifyAchiCnfirmDttm($(this).closest("li"));
+					});
+
+				} else {
+					$popup.find("ul._list").append($('<li><p class="noData">내용이 없습니다.</p></li>'));
+					$popup.find(".pagination").addClass("none");
+				}
+				
+			}
+		}
+	};
+
+	tlc.ui.Popup.open(options);
+
+
+};
+
+
+/**
+ * 업적 확인 일시 수정
+ *
+ * @memberOf COMSCSM001M.MblSctry
+ * @param {object} Event 객체
+ */
+COMSCSM001M.MblSctry.modifyAchiCnfirmDttm = function($target) {
+
+	var newData = $target.data();
+
+	var option = {
+		trId : "COMSCSM001M06U"
+		, jsonData : {
+			fcPrafNo : newData.fcPrafNo											// FC번호
+			, sfaMoblSctryNtfyAsrtCd : newData.sfaMoblSctryNtfyAsrtCd		// SFA모바일비서알림분류코드
+			, sriaNo : newData.sriaNo										// 일련번호
+			, vldtEndYmd : newData.vldtEndYmd							// 유효시작일자
+			, vldtStrtYmd : newData.vldtStrtYmd							// 유효종료일자
+		}
+		, successFunc : function(res) {
+
+			// 편지 봉투 삭제
+			$target.find("div.newMsg").remove();
+			$target.find("dl").removeClass("none");
+		}
+	};
+
+	tlc.Ajax.send(option);
+};
+
+/**
+ * 코칭 리스트 조회
+ *
+ * @memberOf COMSCSM001M.MblSctry
+ */
+COMSCSM001M.MblSctry.retrieveListCocg = function() {
+
+	var option = {
+		trId : "COMSCSM001M03R"
+		, successFunc : COMSCSM001M.MblSctry.retrieveListCocgCallbackFunc
+	};
+
+	tlc.Ajax.send(option);
+};
+
+/**
+ * 코칭 리스트 조회 콜백
+ *
+ * @memberOf COMSCSM001M.MblSctry
+ * @param {object} 조회한 데이터
+ */
+COMSCSM001M.MblSctry.retrieveListCocgCallbackFunc = function(data) {
+
+	var options = {
+		$elet: $("#cocgPopup"),
+		title: "코칭",
+		width: 640,
+		height: 600,
+		Event:{
+			open:function(){
+				
+				var $popup = $("#divPop_cocgPopup");
+
+				// 조회 일자
+				$popup.find(".time").text("(" + data.inqrDt + ")");
+
+				// SM 또는 BM 여부
+				var isSMAndBM = tlc.Constants.get("SfaScpsCd.SM") === tlc.Biz.getLoginInfo().sfaScpsCd ||
+				                tlc.Constants.get("SfaScpsCd.ESL") === tlc.Biz.getLoginInfo().sfaScpsCd ||
+						        tlc.Constants.get("SfaScpsCd.BM") === tlc.Biz.getLoginInfo().sfaScpsCd;
+
+				if(isSMAndBM){
+
+					// 코칭 콘텐츠 삭제
+					$popup.find("#divCchnCtnsSlider").remove();
+
+					// 코칭탭명변경
+					$popup.find(".btnLinkArea li:eq(0) a").text("코칭대상");
+					$popup.find(".btnLinkArea li:eq(2) a").text("Joint Work");
+					$popup.find(".btnLinkArea li:eq(1)").remove();
+				}
+
+				if(tlc.Utils.isNotEmpty(data.cchnPatiListDto) && data.cchnPatiListDto.cchnPatiDtoList.length > 0){
+
+					var cocgTabCnt = {};
+
+					$.each(data.cchnPatiListDto.cchnPatiDtoList, function(idx, item){
+
+						// 코칭 메시지 생성 후 새글 카운트를 반환.
+						cocgTabCnt = COMSCSM001M.MblSctry.createCocgMsg(item, cocgTabCnt, isSMAndBM);
+					});
+
+					// 코칭 탭별 새글 숫자 표시
+					for(var key in cocgTabCnt) {
+						$popup.find(".btnLinkArea a[data-cd=" + key + "]").append("<em>(" + cocgTabCnt[key] + ")</em>");
+					}
+				}
+
+
+				// 코칭 메시지 생성 후 템플릿 삭제
+				$popup.find("li._template").remove();
+
+				// 코칭 메시지 없는 카테고리 ".noData" 추가
+				$popup.find(".cocgSlider > ul").each(function(idx, item){
+					if($(item).find("li").length == 0){
+						$(item).append($('<li><p class="noData">내용이 없습니다.</p></li>'));
+						$(item).parent().find(".pagination").addClass("none");
+					}
+				});
+
+				// 코칭 탭 버튼 클릭 이벤트
+				$popup.find(".btnLinkArea li").on("click", function(){
+					if(!$(this).hasClass("on")){
+						var idx = $popup.find(".btnLinkArea li").index($(this));
+
+						// 탭선택 효과
+						$popup.find(".btnLinkArea li").removeClass("on").eq(idx).addClass("on");
+
+						// 전체 숨긴 후 해당 슬라이더 표시
+						$popup.find(".cocgSlider").addClass("none").eq(idx).removeClass("none");;
+
+						var $target = $popup.find(".cocgSlider").eq(idx);
+
+						if($target.find(".bx-wrapper").length == 0){
+
+							// 슬라이드 적용
+							COMSCSM001M.MblSctry.setCocgSwiper($target);
+						}
+					}
+				}).eq(0).trigger("click");
+
+
+				// 코칭 새글 클릭 이벤트
+				$popup.find(".cocgSlider div.newMsg").on("click", function(){
+					COMSCSM001M.MblSctry.modifyCocgCnfirmDttm($(this).closest("li"));
+				});
+
+
+
+				// TODO 코칭 더보기 버튼 클릭 이벤트
+				//$popup.on("click", "[data-name=btnDetl]", COMSCSM001M.MblSctry.eventCocgMoreClick);
+				
+			}
+		}
+	};
+	tlc.ui.Popup.open(options);
+};
+
+/**
+ * 코칭 메시지 생성 후 새글 카운트를 반환한다.
+ *
+ * @memberOf COMSCSM001M.MblSctry
+ * @param {object} 코칭 내용
+ * @param {object} 코칭 분류별 새글
+ * @param {boolean} SM/BM 여부
+ */
+COMSCSM001M.MblSctry.createCocgMsg = function(item, cocgTabCnt, isSMAndBM) {
+
+	var $popup = $("#divPop_cocgPopup");
+	var $msg = {};
+
+	// "불명" 텍스트 삭제
+	item.scpsCdNm = tlc.Utils.nvl(item.scpsCdNm).replace("불명", "");
+
+	// 코칭콘텐츠
+	if(item.fcCchnMdCd === tlc.Constants.get("FcCchnMdCd.CCHN_CTNS")) {
+
+		$msg = $popup.find("#divCchnCtnsSlider ._template").clone().removeClass("_template none");
+		var src = "/comFileDown?atchFileIdEncr=" + item.thmnlAtchFileIdEncr + "&atchFileSriaNoEncr=" + item.thmnlAtchFileSriaNoEncr;
+
+		$msg.find("[data-id=fcScpsNm]").text(item.cchnFcNm + item.scpsCdNm);                             // 발신자명
+		$msg.find("[data-id=cchnCfmDt]").text(tlc.Utils.getFormatting(item.cchnCfmDt, "DATETIME"));      // 확인일시
+		$msg.find("img").attr("src", item.thmnlAtchFileIdEncr ? src : "/resources/images/temp/no_thumb.gif"); // 콘텐츠썸네일이미지
+		$msg.find("[data-id=cchnCt]").text(item.cchnCt);                                                 // 콘텐츠제목
+		$msg.find("[data-id=fcNm]").text("[" + item.sbsnBrofNm + "]" + item.fcNm + " " + item.fcGrdNm);  // 작성자
+		$msg.find("[data-id=writDt]").text(tlc.Utils.getFormatting(item.writDt, "DATE"));                // 작성일자
+		$msg.find("[data-id=ntcHits]").text(tlc.Utils.getComma(item.ntcHits));                           // 조회수
+
+		// 성공노하우 일 경우에만
+		if(item.bbAsrtCd === tlc.Constants.get("BbAsrtCd.SCSS_KNOWHOW")) {
+			$msg.find("[data-id=rcnmCc]").text(tlc.Utils.getComma(item.rcnmCc));                         // 좋아요
+		}
+
+		$popup.find("#divCchnCtnsSlider ul._list").append($msg.data(item));
+	} else
+
+	// 코칭교육
+	if(item.fcCchnMdCd === tlc.Constants.get("FcCchnMdCd.CCHN_EDU")) {
+
+
+		// 일정 시간 예) [yyyy-MM-dd] hh:mm ~ hh:mm
+		var cocgTime = tlc.Utils.getFormatting(tlc.Utils.getFormatting(item.sfaSchdStrtYmd, "DATE", "") + item.sfaSchdStrtHtTc, "DATETIME");
+		cocgTime = "[" + cocgTime.substring(0, 10) + "]" + " " + cocgTime.substring(11, 16);
+		cocgTime += " ~ " + tlc.Utils.getFormatting(tlc.Utils.getFormatting(item.sfaSchdEndYmd, "DATE", "") + item.sfaSchdEndHtTc, "DATETIME").substring(11, 16);
+
+		var $msg = $popup.find("#divCchnEduSlider ._template").clone().removeClass("_template none");
+
+		// SM/BM인 경우
+		if(isSMAndBM) {
+
+			item.cchnCt = new Array();
+			item.cchnCt.push(item.cchnFcNm + item.cocgfcgrdNm+ "님에게 " + cocgTime + "에 Joint Work신청이 접수되었습니다.");
+			item.cchnCt.push("AiTOM 월간일정에서 확인하시기 바랍니다");
+			item.cchnCt.push("");// <br>
+			item.cchnCt.push("오늘도 힘찬 하루 되세요");
+
+			$msg.find("[data-id=fcScpsNm]").parent().text("Joint Work 신청 확인메시지 입니다");              // 제목
+			$msg.find("dd").html(item.cchnCt.join("<br>"));                                                  // joinwork 내용
+
+		} else {
+
+			$msg.find("[data-id=fcScpsNm]").text(item.cchnFcNm + item.scpsCdNm);                             // 발신자명
+			$msg.find("[data-id=cchnCfmDt]").text(tlc.Utils.getFormatting(item.cchnCfmDt, "DATETIME"));      // 확인일시
+			$msg.find("[data-id=cocgTime]").text(cocgTime);                                                  // 교육일시
+			$msg.find("[data-id=cchnCt]").html(item.cchnCt);                                                 // 교육일정/내용
+		}
+
+		$popup.find("#divCchnEduSlider ul._list").append($msg.data(item));
+	}
+
+	// 코칭메시지
+	else {
+
+		$msg = $popup.find("#divCchnMsgSlider ._template").clone().removeClass("_template none");
+
+		if(isSMAndBM) {
+			$msg.find("[data-id=fcScpsNm]").parent().text("코칭대상 확인메시지 입니다");              		 // 제목
+		} else {
+			$msg.find("[data-id=fcScpsNm]").text(item.cchnFcNm + item.scpsCdNm);                             // 발신자명
+		}
+
+		$msg.find("[data-id=cchnCfmDt]").text(tlc.Utils.getFormatting(item.cchnCfmDt, "DATETIME"));      // 확인일시
+		$msg.find("[data-id=cchnCt]").html(item.cchnCt.replace(/\\n/g, "<br>"));// 메시지내용
+
+		$popup.find("#divCchnMsgSlider ul._list").append($msg.data(item));
+	}
+
+
+	// 새글 설정
+	if(tlc.Utils.isEmpty(item.cchnCfmDt)) {
+
+		// 코칭 탭별 새글 건수 설정
+		cocgTabCnt[item.fcCchnMdCd] = !cocgTabCnt[item.fcCchnMdCd] ? 1 : cocgTabCnt[item.fcCchnMdCd] + 1;
+
+		var arrNewMsgHtml = new Array();
+		arrNewMsgHtml.push('<div class="newMsg">');
+		arrNewMsgHtml.push('  <p class="tit">새로운 메시지가 도착했습니다.</p>');
+		arrNewMsgHtml.push('  <em class="date">발송시간 : ' + tlc.Utils.getFormatting(item.cchnDt, "DATETIME") + '</em>');
+		arrNewMsgHtml.push('</div>');
+
+		// 코칭메시지에 새글영역 추가
+		$msg.find("dl:first").addClass("none").before($(arrNewMsgHtml.join("")));
+	}
+
+	return cocgTabCnt;
+};
+
+
+/**
+ * 코칭 확인 일시 수정
+ *
+ * @memberOf COMSCSM001M.MblSctry
+ * @param {object} Event 객체
+ */
+COMSCSM001M.MblSctry.modifyCocgCnfirmDttm = function($target) {
+	var newData = $target.data();
+
+	var option = {
+		trId : "COMSCSM001M05U"
+		, jsonData : {
+			cchnYm : newData.cchnYm					// 코칭년월
+			, sbsnWkyOrdr : newData.sbsnWkyOrdr		// 코칭영업주차
+			, cchnTrgtFcNo : newData.cchnTrgtFcNo		// 코칭대상FC번호
+			, sbsnActSriaNo : newData.cchnActSriaNo	// 코칭활동일련번호
+		}
+		, successFunc : function(res) {
+			COMSCSM001M.MblSctry.modifyCocgCnfirmDttmCallbackFunc($target, res)
+		}
+	};
+
+	tlc.Ajax.send(option);
+};
+
+/**
+ * 코칭 확인 일시 수정 콜백
+ *
+ * @memberOf COMSCSM001M.MblSctry
+ * @param {object} 새글 요소
+ * @param {object} 조회 데이터
+ */
+COMSCSM001M.MblSctry.modifyCocgCnfirmDttmCallbackFunc = function($target, data) {
+
+	// 편지 봉투 삭제
+	$target.find("div.newMsg").remove();
+	$target.find("dl").removeClass("none");
+
+	var $popup = $("#divPop_cocgPopup");
+
+	var $li = $popup.find(".btnLinkArea li.on");
+	// 코칭 탭 건수 차감
+	if($li.find("em").isExt()) {
+		var cocgCnt = tlc.Utils.getNumber($li.find("em").text());
+
+		// 1건만 있을  경우 삭제
+		if(cocgCnt === 1) {
+			$li.find("em").remove();
+		} else {
+			$li.find("em").text("(" + (cocgCnt - 1) + ")");
+		}
+	}
+
+	// 확인일시
+	$target.find("[data-id=cchnCfmDt]").text(tlc.Utils.getFormatting(data.inqrDt, "DATETIME"));
+};
+
+
+/**
+ * 코칭, 업적 슬라이드 적용
+ *
+ * @memberOf COMSCSM001M.MblSctry
+ */
+COMSCSM001M.MblSctry.setCocgSwiper = function($target) {
+
+	if($target.find("._item").length > 0){
+
+		// 메세지 총갯수
+		$target.find("[data-id=itemTotCnt]").text($target.find("._item").length);
+
+
+		// 슬라이드 swiper(bxSlider) 적용
+		COMSCSM001M.UserVal.cocgSwiper[$target.attr("id")] = $target.find("ul._list").bxSlider({
+			speed: 500,
+			pager:false,
+			infiniteLoop:false,
+			hideControlOnEnd:true,
+			touchEnabled : (navigator.maxTouchPoints > 0),
+			onSliderLoad: function(currentIndex){
+				$target.find("[data-id=itemCurIdx]").text(currentIndex+1);
+			},
+			onSlideBefore: function($slideElement, oldIndex, newIndex){
+				$target.find("[data-id=itemCurIdx]").text(newIndex+1);
+			},
+		});
+	}
+};
+
+/**
+ * 오늘일정, 코칭, 업적, 퀘스트, 지식검색 클릭 이벤트
+ *
+ * @memberOf COMSCSM001M.MblSctry
+ */
+COMSCSM001M.MblSctry.eventMblSctryIconClick = function() {
+
+	// 팝업 오픈 여부
+	if(!$(".mblSctryArea").find(">div.open").isExt()) {
+
+		$(this).parent().find("a").addClass("off");
+		$(this).find("a").removeClass("off");
+
+		// 당일 일정
+		if($(this).data("id") === "tdayScdlId") {
+			// 당일 일정 리스트
+			COMSCSM001M.MblSctry.retrieveListTdayScdl();
+
+		// 코칭
+		} else if($(this).data("id") === "cocgId") {
+			// 코칭 리스트
+			COMSCSM001M.MblSctry.retrieveListCocg();
+		// 업적
+		} else if($(this).data("id") === "achiId") {
+			// 업적 리스트
+			COMSCSM001M.MblSctry.retrieveListAchi();
+		} else {
+
+			var $mblSctryPp = $(".mblSctryArea").find(">div[data-id=" + $(this).data("id") + "]");
+
+			if($mblSctryPp.isExt()) {
+
+				$mblSctryPp.css("display", "block");
+				$mblSctryPp.addClass("open");
+			}
+		}
+	}
+};
+
+/**
+ * 당일 미확인 개수 조회
+ *
+ * @memberOf COMSCSM001M.MblSctry
+ */
+COMSCSM001M.MblSctry.retrieveTdayUncfmdCnt = function() {
+
+	var option = {
+		trId : "COMSCSM001M01R"
+		, isLoadingShow : false
+		, successFunc : function(res){
+
+			// 일정 개수
+			if(res.todaSchdAn > 0) { $("#liTdayScdl").addClass("on"); }
+
+			// 코칭 개수
+			if(res.cchnNcfmAn > 0) { $("#liCocg").addClass("on"); }
+
+			// 업 개수
+			if(res.achwAn > 0) { $("#liAchi").addClass("on"); }
+
+			// 모바일비서 열기 버튼 'New' 아이콘 표시
+			if($(".floatingArea .menu li.on").length > 0){
+				$(".floatingArea .btnOpen").addClass("on");
+			}
+		}
+	};
+
+	tlc.Ajax.send(option);
+};
+
+/**
+ * 화면 초기화 객체
+ * 화면 로드 후 최초로 실행 된다.
+ */
+COMSCSM001M.init = function(){
+	/**
+	 * 모바일비서 이벤트 바인딩
+	 */
+
+	// 모바일비서 패널 열기
+	$("#comscsm001m_floatingArea").find(".btnOpen").off("click.btnOpenFloatingArea").on("click.btnOpenFloatingArea",function(e){
+		if(!$(this).parent().hasClass("on")){
+			$(this).parent().addClass("on");
+			$(this).parent().animate({right:"0"},"300");
+			$(this).hide();
+			
+			var $document = $(document);
+			// iframe 일때
+			if($('.btnMenuTab.active').length > 0) {
+//				// 헤더 영역 클릭시
+//				$(document).off("click.floatingAreaGnb").on("click.floatingAreaGnb", function(){
+//					var $el = $(e.target).parents("div.headerWrap");
+//					
+//					if(
+//						$(".floatingArea").hasClass("on")
+//						&& $el.length > 1
+//					) {
+//						$("#comscsm001m_floatingArea").find(".btnClose").trigger("click.btnCloseFloatingArea");
+//						$(document).off("click.floatingAreaGnb");
+//					}
+//				});
+				
+				var ifmId = $('.btnMenuTab.active').attr('data-id');
+				$document = $('#contents').find('div[data-id="' + ifmId +'"] iframe').contents();
+			}
+			
+			// 해당 범위 밖을 클릭했을 경우 닫기
+			$document.off("click.floatingArea").on("click.floatingArea", function(e) {
+				var $el = $(e.target).parents("div.floatingArea");
+				
+				if($(".floatingArea").hasClass("on")
+					&& !!!$(e.target).hasClass("logo")
+					&& $el.length < 1
+				) {
+					$("#comscsm001m_floatingArea").find(".btnClose").trigger("click.btnCloseFloatingArea");
+					$document.off("click.floatingArea");
+				}
+			});
+			
+			
+		}
+	});
+
+	// 모바일비서 패널 닫기
+	$("#comscsm001m_floatingArea").find(".btnClose").off("click.btnCloseFloatingArea").on("click.btnCloseFloatingArea",function(e){
+		if($(this).parents(".floatingArea").hasClass("on")){
+			$(this).parents(".floatingArea").removeClass("on");
+			$(this).parents(".floatingArea").animate({right:"-132px"},"300");
+			$(this).parents(".floatingArea").find(".btnOpen").delay(100).fadeIn(150);
+		}
+	});
+
+
+	// 오늘일정, 코칭, 업적, 퀘스트, 지식검색 클릭 이벤트
+	$(".floatingArea").find(".menu li").off("click").on("click", COMSCSM001M.MblSctry.eventMblSctryIconClick);
+
+
+	//챗봇 Aion 클릭 이벤트
+	$("#chatbotAion").off("click").on("click", function() {
+		chatbotClick = "On";
+		tlc.Biz.openChatbotAion();
+	});
+
+	//솔루션센터 문의
+	$("#solutionCenter").off("click").on("click", function() {
+		$(".floatingArea .btnClose").trigger("click");
+		tlc.UI.goTabPage("kcezosm010m");
+	});
+
+};
+
+tlc("COMSCSM001M", COMSCSM001M.init);

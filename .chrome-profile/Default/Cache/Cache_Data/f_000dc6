@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html >
+<head>
+	<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+	<meta http-equiv="X-UA-Compatible" content="IE=edge">
+	<title>신한라이프 SOL FC</title>
+	<link rel="icon" href="/resources/images/favicon.ico" type="image/x-icon"/>
+<link rel="stylesheet" type="text/css" href="/resources/css/spi/style.css?20260130110102030">
+<link rel="stylesheet" type="text/css" href="/resources/library/unfcAuth/shinhan-ux.css?20260130110102030">
+
+<script type="text/javascript" src="/resources/library/jquery/jquery-1.11.3.min.js"></script>
+		<script type="text/javascript" src="/resources/library/jquery/plugin/jquery.blockUI-2.39.js"></script>
+		<script type="text/javascript" src="/resources/library/jquery/plugin/jquery-ui.min.js"></script>
+	<script type="text/javascript" src="/resources/library/polyfill/polyfill.js"></script>
+
+<script type="text/javascript" src="/resources/library/realgrid/realgridjs-lic.js"></script>
+	<script type="text/javascript" src="/resources/library/realgrid/jszip.1.1.48.min.js"></script>
+<script type="text/javascript" src="/resources/library/realgrid/realgridjs.1.1.48.min.js"></script>
+<script type="text/javascript" src="/resources/library/realgrid/realgridjs-api.1.1.48.js"></script>
+
+<script type="text/javascript" src="/resources/library/ckeditor/ckeditor.js"></script>
+
+<script type="text/javascript" src="/resources/library/jquery/plugin/jquery.mask.js?20260130110102030"></script>
+<script type="text/javascript" src="/resources/library/jquery/plugin/jquery.extends.js?20260130110102030"></script>
+<script type="text/javascript" src="/resources/library/jquery/plugin/jquery.form.js"></script>
+<script type="text/javascript" src="/resources/library/tlc.common.js?20260130110102030"></script>
+<script type="text/javascript" src="/resources/library/tlc.constants.js?20260130110102030"></script>
+<script type="text/javascript" src="/resources/library/tlc.message.js?20260130110102030"></script>
+<script type="text/javascript" src="/resources/library/tlc.biz.js?20260130110102030"></script>
+<script type="text/javascript" src="/resources/library/recsee-api.js"></script>
+
+<script type="text/javascript" src="/resources/library/scwb/SCWBCon.js?20260130110102030"></script>
+	<script type="text/javascript">
+			SCWBCon_MULTI_SET_FramePage(window.location.host, document.title, "00110001","000010");
+			</script>
+		<script type="text/javascript" src="/resources/library/mTranskey/transkey/transkey.js"></script>	
+	<script type="text/javascript" src="/transkeyServlet?op=getToken&1769738462030"></script>
+	<script type="text/javascript">
+		var transkey_surl ="/transkeyServlet";
+	</script>
+	<link rel="stylesheet" type="text/css" href="/resources/library/mTranskey/transkey/transkey.css" /> 
+<script type="text/javascript" src="/resources/library/AOS2/include.js"></script>
+	<script type="text/javascript" src="/resources/library/tlc.e2e.js?20260130110102030"></script>
+<script>tlc.Message.putAll({CST00478:"첨부파일의 용량이 초과하였습니다.({0}/{1})",CST00479:"첨부 가능한 확장자가 아닙니다.",CST00484:"조회 결과가 없습니다.",CST00503:"첨부파일은 최대 {0}개 까지 업로드 가능합니다.",CST00393:"잘못된 요청입니다.",CST00515:"{0}은(는) 금칙어 입니다. \n 삭제 처리 되었습니다.",CST00516:"로그아웃 하시겠습니까?",CST00480:"{0}은(는) 필수입력입니다.",CST00523:"{0} 초 이후 세션이 종료됩니다.\n세션시간을 연장 하시겠습니까?",CST00524:"세션 연장 시간이 초과 하였습니다.\n로그아웃 합니다.",CST00536:"다중창은 {0}개까지만 호출 가능합니다.",CST00537:"{0} 화면과 {1} 화면은 동시에 호출할 수 없습니다.",CST00541:"Internet Explorer에서만 지원하는 기능입니다.",CST00436:"M-OTP 인증번호 생성 중 오류가 발생 하였습니다.\n{0}",CST00403:"{0}(은)는 {1}자 까지만 입력 가능합니다.",CST00550:"LSP앱이 설치되지 않았습니다. 설치하시겠습니까?",CST00560:"PC에서만 지원되는 기능입니다.",CST00726:"해당년월은 마감이 되지 않았습니다.",CST00463:"<span style='font-size:20px;font-weight:bold;'>PDF뷰어가 작동되지 않아 진행이 불가합니다. 확인 바랍니다.</span><br><br><span style='font-weight:bold;line-height:2'>1. PDF뷰어(PDFViewerX)가 실행되지 않을 경우</span><br>&nbsp;&nbsp;&nbsp;&nbsp;1) 바탕화면에 <font color='red'><b>PDF뷰어(PDFViewerX)아이콘</b></font>이 있는 지 확인합니다.<br>&nbsp;&nbsp;&nbsp;&nbsp;2) PDF뷰어(PDFViewerX)아이콘을 더블클릭 하여 PDF뷰어(PDFViewerX)를 실행합니다.<br><br><span style='font-weight:bold;line-height:2'>2. PDF뷰어(PDFViewerX)가 정상적으로 설치가 안되어 있을 경우</span><br>&nbsp;&nbsp;&nbsp;&nbsp;1) 바탕화면에 PDF뷰어(PDFViewerX) 아이콘이 없을 경우<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color='red'><b>로그인 페이지 하단의 프로그램 설치 버튼 클릭</b></font> 하여 설치 페이지로 이동 후 <br> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PDF뷰어(PDFViewerX)를 반드시 설치하신 뒤에 재접속하시기 바랍니다.",CST00587:"장시간 미사용 또는\n다른 기기에서 접속을 차단하여\n종료됩니다.\n(문의 전화 : {0})",CST00553:"S.ring App이 설치되지 않았습니다.\n신한모바일보안에서 설치 후 사용하시기 바랍니다.",CST00375:"FC님 휴대폰(알림톡)으로<br>연락금지(두낫콜) 해제 / 야간영업 동의를 위한<br>홈페이지 경로(URL)가 전송 되었습니다.",CST00377:"<span style='font-size:18px;font-weight:bold;'>연락금지(두낫콜) 해제 및 야간영업 동의가 필요한 고객입니다.</span><br><span style='text-align:left'>(야간 : 당일 21:00 ~ 익일 08:00)<br></span><br><br><font class='fl' style='text-align:left'>♣ 신청경로</font><br><font class='fl ml15 mb0' style='text-align:left'>신한라이프홈페이지 > 이용안내 및 신고센터 > 개인정보보호 > 연락금지(두낫콜) 및 야간영업금지 해제</font><br><br><font class='fl' style='text-align:left'>♣ [신청경로 URL받기]</font><br><font class='fl ml15 mb0' style='text-align:left'>FC님의 휴대폰(알림톡)으로 전송됩니다.</font>",CST00378:"{0}님은 야간영업 동의 신청 고객입니다.<br><br>신청일자 : {1}<br><br>신청경로 : 신한라이프 홈페이지",CST00379:"<span style='font-size:18px;font-weight:bold;'>연락금지(두낫콜) 해제가 필요한 고객입니다.</span><br><br><font class='fl' style='text-align:left'>♣ 신청경로</font><br><font class='fl ml15 mb0' style='text-align:left'>신한라이프홈페이지 > 이용안내 및 신고센터 > 개인정보보호 > 연락금지(두낫콜) 및 야간영업금지 해제</font><br><br><font class='fl' style='text-align:left'>♣ [신청경로 URL받기]</font><br><font class='fl ml15 mb0' style='text-align:left'>FC님의 휴대폰(알림톡)으로 전송됩니다.</font>",CST00380:"<span style='font-size:18px;font-weight:bold;'>야간영업 동의가 필요한 고객입니다.</span><br><span style='text-align:left'>(야간 : 당일 21:00 ~ 익일 08:00)<br></span><br><br><font class='fl' style='text-align:left'>♣ 신청경로</font><br><font class='fl ml15 mb0' style='text-align:left'>신한라이프홈페이지 > 이용안내 및 신고센터 > 개인정보보호 > 연락금지(두낫콜) 및 야간영업금지 해제</font><br><br><font class='fl' style='text-align:left'>♣ [신청 경로 URL받기]</font><br><font class='fl ml15 mb0' style='text-align:left'>FC님의 휴대폰(알림톡)으로 전송됩니다.</font>",CST00398:"세션이 만료되어 로그인화면으로 이동합니다.",CST00525:"{0}",CST01940:"{0}가 존재하지 않습니다.",CST01941:"{0}이 아닙니다.",CST01954:"{0} 지급부터 조회 가능합니다.",CST01955:"{0} 마감부터 조회 가능합니다.",CST01960:"기존 설계가 초기화됩니다. \n계속 진행하시겠습니까?",CST00392:"{0}에 실패하였습니다.",CST01654:"출력 요청이 완료 되었습니다.",CST00497:"{0}(은)는 최대 {1}까지 가능합니다.",CST00645:"{0} 입니다."});</script><script>tlc.Constants.set({SfaLogiMdiumCd:{SASM:"SASM",SATP:"SATP",OMNI:"OMNI",SSO:"SSO",WEB:"WEB",LNTP:"LNTP",LNSM:"LNSM",FCCTR:"FCCTR",ZZ:"ZZZZ"},SbsnChnnPopuBlltPsitCd:{MAIN_PP:"01",MENU_PP:"02",MAIN_BIG_PP:"03",ZZ:"ZZ"},ComsChnnCd:{CM:"CM",DM:"DM",GA:"GA",TA:"TA",FC:"FC",HD:"HD",SH:"SH",HY:"HY",ZZ:"ZZ"},OgnzAsrtCd:{INTG_CD_ID:"OGNZ_ASRT_CD",LFC:"01",GA:"02",COOP:"03",HBRD:"04",TEN_TO_FOUR:"05",FINC:"06",BNCS:"07",CST_SUO_CNTR:"08",DAEGU_DICTL:"09",SOHO:"10",FM:"11",SMART_ITRN:"12",WM:"13",EDCT_CNTR:"14",TFC:"15",DRC_SLN:"31",SBSN_1_DRTM:"32",SBSN_2_DRTM:"33",H_CB_CHNN:"34",SBSN_3_DRTM:"35",ETRP_ANN:"36",NEW_PRJC:"37",HDOF:"99",ZZ:"ZZ"},SbsnIptnHtTc:{START_TIME:"0801",DARK_SBSN_IPTN_STRT_HT_TC:"2100",DARK_SBSN_IPTN_END_HT_TC:"0800"},YesNoTyp:{YES:"Y",NO:"N",ZZ:"ZZ",Z:"Z"},SbsnOgnzTypeCd:{IN:"IN",RO:"RO",BO:"BO",LO:"LO",RM:"RM",TO:"TO",ZZ:"ZZ"},UnfcAhrzAhrzTypeCd:{SIMPLE:"simple",SIGN:"sign",IDENTITY:"identity",SSN:"ssn",MID:"mid"},UnfcAhrzSvcIdCd:{CST000000109:"CST000000109",CST000000112:"CST000000112",CST000000118:"CST000000118"},DuesMagOgnzNo:{CD_0993117:"0993117",CD_0993129:"0993129",CD_0993138:"0993138",CD_0995400:"0995400",CD_0980027:"0980027",CD_0993116:"0993116",CD_0993110:"0993110",CD_0993195:"0993195",CD_0993136:"0993136",CD_0995100:"0995100",CD_0993194:"0993194",CD_0995413:"0995413",CD_0993132:"0993132",CD_0993190:"0993190",CD_0993146:"0993146",ZZZZZZZ:"ZZZZZZZ"},SfaScpsCd:{INTG_CD_ID:"SFA_SCPS_CD",RO:"01",BM:"02",SM:"03",FC:"04",BOS:"05",STAFF:"06",STDN:"07",DSAPP:"08",GFC:"09",AGOF_RRSN:"10",BRHE:"11",BRMA:"12",GNRF:"13",GBM:"14",CDPE:"15",GA_BSGL:"16",GA_DSGN_MNGR:"17",GSL:"18",SSL:"19",ESL:"20",DSJ_BRMA:"21",EDU_SUO_MNGR:"22",EXQP:"23",AM:"25",FM:"26",ZZ:"ZZ"},PrafTypeCd:{INTG_CD_ID:"PRAF_TYPE_CD",IDJ:"01",PLNR:"02",AGMA:"03",CLC_USVT:"04",EXQP:"05",SAGB_PRSN:"06",SAGB_EMPL:"07",CROS_CLC_PLNR:"08",CPAG_DUTJ_OFCR:"91",SBCON_STF:"97",SUPS_EMPL:"99",ZZ:"ZZ"},OgnzAsrtDtptCd:{GEN_BROF:"111",RM_BO:"114",GN_BO:"151",WIN_CNTR:"152",FAM_CNTR:"153",PTNR_CNTR:"154",INCU_CNTR:"155",HYB_BO:"156",CA_BO:"157",GEN_HDOF:"990",VM:"461",ACE:"462",GEN_DV:"993",SRTG_DV:"994",CA_DV:"995",ZZZ:"ZZZ"},LicoSseEvntTyp:{GOOD:"GOOD",SENA:"SENA",STRQ:"STRQ",PROG:"PROG",SRIT:"SRIT",INTY:"INTY",ERIT:"ERIT",ERRO:"ERRO"}});</script><script type="text/javascript" src="/resources/library/components/tlc.tab.js?20260130110102032"></script>
+<script type="text/javascript" src="/resources/library/components/tlc.paging.js?20260130110102032"></script>
+<script type="text/javascript" src="/resources/library/components/tlc.table.js?20260130110102032"></script>
+<script type="text/javascript" src="/resources/library/components/tlc.calendar.js?20260130110102032"></script>
+<script type="text/javascript" src="/resources/library/components/tlc.popup.js?20260130110102032"></script>
+<script type="text/javascript" src="/resources/library/components/tlc.fileupload.js?20260130110102032"></script>
+<script type="text/javascript" src="/resources/library/components/tlc.org.js?20260130110102032"></script>
+<script type="text/javascript" src="/resources/library/components/tlc.ai.js?20260130110102032"></script>
+
+<script type="text/javascript" src="/resources/library/orchestra/es6-promise.auto.min.js?20260130110102032"></script>
+<script type="text/javascript" src="/resources/library/orchestra/html2canvas.js?20260130110102032"></script>
+
+<!-- AI Lico -->
+<script>
+$(function() {
+	//화면 meta scale 계산
+	tlc.UI.viewPortInit();
+	
+	// 로그인 사용자 확인
+	if(tlc.Biz.isLogin()) {
+		
+		// 로그인 사용자가 다를 경우 로그아웃 처리
+		if(tlc.Biz.getLoginInfo().fcPrafNo !== "52056417") {
+			
+			tlc.Biz.logout(true);
+		}
+	}
+	
+	// 서버 시간 설정
+	tlc.Utils.setSvrDttm("20260130110102");
+
+	// 상수 파라미터
+	var constants = {};
+	
+	// SYSTEM
+	constants.SYSTEM = {
+			SERVER_TYEP : "PROD",
+			OP_SYS_FLG : "Y",
+			IS_INTERNAL : "false",
+			KEYPAD_VITA_YN : "Y",
+			MDM_USE_FLG : "Y"
+	};
+	
+	// 동영상
+	constants.VID = {
+		vidUrl : "http://epassfn.hscdn.com/FKMS/Orangelife"
+	};
+	
+	// 리포트 호출 URL - RD 업체
+	constants.RD = {
+		reportUrl : "https://eform.shinhanlife.co.kr:10043/PreviewServer/html5/rptviewer.jsp"
+		, eappUrl : "https://eform.shinhanlife.co.kr:10043/PreviewServer/html5/signviewer.jsp"	
+		, eappUrl2 : "https://eform.shinhanlife.co.kr:10043/PreviewServer/html5/omni/mmlSave.jsp"
+		, eappUrl3 	: "https://eform.shinhanlife.co.kr:10043/PreviewServer/html5/omni/mmlViewer.jsp"
+		, pdfUrl : "https://eform.shinhanlife.co.kr:10043/PreviewServer/html5/pdfviewer/web/viewer.jsp"
+		, exeUrl : "https://localhost:19681/CxClientAgent/service/"
+	};
+	constants.Map = {
+			defaultLat : "37.560752013737016",
+			defaultLon : "126.97248786988496",
+			restKey : "ec8ae282ad830d4017f84e48a91193e3"
+	};
+
+	constants.KAKAO = {
+			javascriptKey : "ec8ae282ad830d4017f84e48a91193e3"
+	};
+	
+	constants.OMNIDOMAIN = {
+			url : "https://omni.shinhanlife.co.kr"
+	};
+	
+	// TSA
+	constants.TSA = {
+		caDn 	: "cn=KISA RootCA 4,ou=Korea Certification Authority Central,o=KISA,c=KR"	
+		, dirUrl 	: "ldap://dir.signkorea.com:389"
+		, skipDateCheckThisCN 	: "SignKoreaTS2048"
+	};
+	
+	// 모바일녹취
+	constants.MOBLVREC = {
+		moblVrecUrl 	: "https://mrec.shinhanlife.co.kr:15349"	
+		, moblVrecWssUrl 	: "wss://mrec.shinhanlife.co.kr:28882"
+	};
+	//내부망녹취
+	constants.INTRVREC = {
+		intrVrecUrl 	: "https://sring.shinhanlife.co.kr:28080"
+	};
+	
+	// 상수 등록
+	tlc.Constants.set(constants);
+}());
+$("document").ready(function(e){
+	// 메일팝업
+	$("[data-href='comanga003p']").on('click', function(){
+		var options ={
+			screenId : "comanga003p"
+			, width: 800
+			, height: 650
+			, title: "메일팝업"
+			, param : {
+				loginInfo : tlc.Biz.getLoginInfo()
+			}
+			, Event : {
+				result : function(data){
+					tlc.UI.alert("메일이 보내졌습니다.");
+				}
+			}
+		};
+		tlc.ui.Popup.open(options);
+	});	
+	//전달된 파라미터 있을시(보장분석 전달) 해당 파라미터 저장
+	//보장 분석 연동 임시
+	var _getParam = tlc.Utils.returnSearchObj(location.href)
+	if(!tlc.Utils.isEmpty(_getParam)){
+		//예시 etplNo - >보장 분석 설계 ID
+		if(_getParam.hasOwnProperty("etplNo")){
+			document.cookie = "bojangParam="+encodeURIComponent(JSON.stringify(_getParam))+"; max-age=300";
+		}
+	}
+	
+	// 로그인 사용자 확인
+	if(tlc.Biz.isLogin()) {
+		//SSO 토큰이 유효하지 않을 경우 로그아웃 처리
+		if(!tlc.Biz.isSSO() && "Y" !== "Y") {
+			var helpDeskTelno = "02-3455-4119";	//default
+			tlc.UI.alert("CST00587",helpDeskTelno,function() {
+				tlc.Biz.logout(true);	
+			});			
+		}
+		//미러링 관련 이벤트 수신 연결
+		tlc.Utils.addMirroringMessageEvent();
+		//외부 전달된 파라미터 메인화면(각메뉴 호출 부모창)에서만 처리
+		//보장 분석 연동 임시
+		var bojangParam =  decodeURIComponent(tlc.Utils.nvl(tlc.Utils.getCookie("bojangParam")));
+		if(location.href.indexOf("comansm001m") > -1 && !tlc.Utils.isEmpty(bojangParam)){
+			document.cookie = "bojangParam=; max-age=-1";
+			//추후 이동 화면 확정시 다시 주석 풀기
+			tlc.UI.goTabPage("qmiltsm002m", JSON.parse(bojangParam));
+		}
+	}
+})
+</script><script type="text/javascript" src="../../../resources/biz/is/prm/sm/isprmsm016m.js?20260130110102"></script>
+</head>
+
+<body class="iframe" oncontextmenu="return false" >
+	<h2 id="h2IfrmTitl" class="none">Incentive Trip참가자 정보 입력 및 수정</h2>
+	<!-- tlc:message : s -->
+<script>tlc.Message.putAll({CST00474:"{0}(을)를 입력해주세요.",CST00476:"{0}(을)를 선택해주세요.",CST00487:"{0}이(가) 일치하지 않습니다.",CST00491:"{0} 등록 되었습니다.",CST00493:"{0} 삭제 되었습니다.",CST00495:"{0}(은)는 {1}보다 커야 합니다.",CST00496:"{0} 형식이 올바르지 않습니다.",CST00501:"다운로드 하시겠습니까?",CST00510:"{0} 을(를) 처리 하시겠습니까?",CST00710:"{0} 기간이 만료되었습니다.",CST00711:"지점 TO 제한을 초과했습니다.\n해당 지점장과 협의 바랍니다.",CST00712:"FC본인정보는 삭제할수 없습니다."});</script><!-- tlc:message : e -->
+
+ <!-- tlc:screenFunc : s -->
+<script>tlc.Biz.Icm.setScreenFuncInfo('isprmsm016m', {userNo:"52056417",busnTypCd:"SM",rolId:"TLC_EXT_FM_FC",scrId:"isprmsm016m",fcIqyRanCd:"00",lstClgYm:"202512",initFlg:"Y"});</script><!-- tlc:screenFunc : e -->
+
+<!-- contents : s -->
+<div id="contents">
+	<!-- searchBoxArea : s -->
+	<div class="searchBoxArea">
+		<div class="searchBox">
+			<ul>
+				<li>
+					<dl>
+						<dt>조회년월</dt>
+						<dd>
+							<div class="calendar">
+								<input id="txtClgYm" type="text" data-ui-calendar="type:monthInp">
+							</div>
+						</dd>
+					</dl>
+					<dl>
+						<dt>Trip 종류</dt>
+						<dd>
+							<div class="formArea">
+								<select id="selEvtKndCd" class="select " style="width:420px;"><option value="">선택안함</option><option value="01">ShinhanLife Cup Convention Incentive Trip</option><option value="02">Summer Contest Incentive Trip</option><option value="03">Contributor's Trip</option><option value="04">New Star Awards Trip</option><option value="05">MDRT Experience Trip</option><option value="06">Hall of Fame Trip</option><option value="13">Others</option></select></div>
+						</dd>
+					</dl>
+					<dl>
+						<dt>Trip명</dt>
+						<dd>
+							<div class="formArea">
+								<div class="inputArea">
+									<input id="txtEvtNm" type="text" style="width:400px;" maxlength="100">
+									<a href="#none" class="btnInputReset"><span>삭제</span></a>
+								</div>
+							</div>
+						</dd>
+					</dl>
+				</li>
+			</ul>
+			<div class="btn">
+				<a href="#none" id="btnInq" class="btnTypeSearch"><span>조회</span></a>
+			</div>
+		</div>
+	</div>
+	<!-- searchBoxArea : e -->
+
+	<div class="searchResultWrap">
+		<!-- tblList01 -->
+		<div id="divInctvTripInfoList" class="tblList01" style="height:292px;">
+			<table>
+				<caption>Incentive Trip 참가자 정보 입력 및 수정</caption>
+					<colgroup>
+						<col style="width:6%;">
+						<col style="width:19%;">
+						<col style="width:24%;">
+						<col style="width:8%;">
+						<col style="width:8%;">
+						<col style="width:8%;">
+						<col style="width:5%;">
+					</colgroup>
+					<thead>
+						<tr>
+							<th data-id="closYm" data-column="format:datemonth;">년월</th>
+							<th data-id="bspEvntKdCdNm" data-column="align:ac;">Trip종류</th>
+							<th data-id="evntNm" data-column="align:ac;">Trip명</th>
+							<th data-id="petStrtYmd" data-column="format:date;">여행신청\n시작일자</th>
+							<th data-id="petEndYmd" data-column="format:date;">여행신청\n종료일자</th>
+							<th data-id="psspSllsVldtYmd" data-column="format:date;">여권최소\n유효일자</th>
+							<th data-id="fmlyAtdcYn" data-column="align:ac;">가족\n추가여부</th>
+						</tr>
+					</thead>
+			</table>
+		</div>
+		<!-- tblList01 -->
+
+		<div class="notiBoxArea">
+			<p class="blTxt">여행 참석을 "참석"으로 선택시, 개인정보 동의서 작성을 위해 여행사로 성명과 핸드폰 번호가 전달됩니다.</p>
+		</div>
+		<!-- titArea : s -->
+		<div class="titArea gapXL">
+			<p class="cnt">총 참석인원 : <em><span id="txtEvtAtdcCount" class="fCol03">0</span></em>명</p>
+			<div class="btn">
+				<a href="#none" id="btnSave" class="btnType03 btnCol07"><span>저장</span></a>
+				<a href="#none" id="btnDelete" class="btnType03 btnCol07"><span>삭제</span></a>
+				<a href="#none" id="btnDownExcl" class="btnType03 btnCol07 dis"><span>엑셀다운로드</span></a>
+				<a href="#none" id="btnDetlInq" class="btnType03 btnCol07"><span>조회</span></a>
+			</div>
+		</div>
+		<!-- titArea : e -->
+
+
+		<!-- tblList01 -->
+		<div id="divInctvTripPtcntInfoList" class="tblList01" style="height:420px;">
+			<table>
+				<caption>Incentive Trip 참가자 정보 입력 및 수정</caption>
+				<colgroup>
+					<col style="width:70px;">
+					<col style="width:120px;">
+					<col style="width:300px;">
+					<col style="width:300px;">
+					<col style="width:120px;">
+					<col style="width:120px;">
+					<col style="width:120px;">
+					<col style="width:120px;">
+					<col style="width:120px;">
+					<col style="width:120px;">
+					<col style="width:120px;">
+					<col style="width:120px;">
+					<col style="width:180px;">
+					<col style="width:120px;">
+					<col style="width:150px;">
+					<col style="width:150px;">
+					<col style="width:150px;">
+					<col style="width:150px;">
+					<col style="width:150px;">
+					<col style="width:120px;">
+					<col style="width:120px;">
+					<col style="width:120px;">
+				</colgroup>
+				<thead>
+					<tr>
+						<th data-id="crudStatusNm" data-column="align:ac;">상태</th>
+						<th data-id="closYm" data-column="format:datemonth;">마감년월</th>
+						<th data-id="bspEvntKdCdNm" data-column="align:ac;">Trip 종류</th>
+						<th data-id="evntNm" data-column="align:ac;">Trip 명</th>
+						<th data-id="dvNm" data-column="align:ac;">본부명</th>
+						<th data-id="brofNm" data-column="align:ac;">지점명</th>
+						<th data-id="teamNm" data-column="align:ac;">팀명</th>
+						<th data-id="ptcItttCdNm" data-column="align:ac;">사번</th>
+						<th data-id="prafNm" data-column="align:ac;">성명</th>
+						<th data-id="scpsNm" data-column="align:ac;">신분코드</th>
+						<th data-id="fmlyDvsnCdNm" data-column="align:ac;">본인\n가족여부</th>
+						<th data-id="evntAtdcYnNm" data-column="align:ac;">참석여부</th>
+						<th data-id="rrn" data-column="align:ac;">주민등록번호</th>
+						<th data-id="userSurnmNm" data-column="align:ac;">영문 성</th>
+						<th data-id="userEngNm" data-column="align:ac;">영문이름</th>
+						<th data-id="psnuNo" data-column="align:ac;">여권번호</th>
+						<th data-id="psspVldtYmd" data-column="format:date;">여권유효기간</th>
+						<th data-id="unfmSizeCdNm" data-column="align:ac;">T-Shirts\n사이즈</th>
+						<th data-id="telno" data-column="align:ac;">연락처</th>
+						<th data-id="roomAdixCn" data-column="background:rgb(225,225,225);align:ac;">Room\n추가</th>
+						<th data-id="bedAdixCn" data-column="background:rgb(225,225,225);align:ac;">ExtraBed\n추가</th>
+						<th data-id="strAdd" data-column="align:ac;image:true;cursor:pointer;">가족추가</th>
+					</tr>
+				</thead>
+			</table>
+		</div>
+		<!-- //tblList01 -->
+		<div class="btnArea left">
+			<a href="#none" class="btnType01 btnCol07 icoHelp" onclick="tlc.Biz.openScrHlp('isprmsm016m')"><span>도움말</span></a>
+		</div>
+	</div>
+
+</div>
+<!-- contents : e -->
+
+<!-- 팝업 -->
+<div title="Incentive Trip참가자 정보 입력 및 수정" class="none _inctvTripPtcntInfoPopup">
+
+	<!-- tblForm01 : s -->
+	<div class="tblList01 sp">
+		<table>
+			<caption>기본정보</caption>
+			<colgroup>
+				<col style="width:9%;">
+				<col style="width:25%;">
+				<col style="width:20%;">
+				<col style="width:10%;">
+				<col style="width:10%;">
+				<col style="width:10%;">
+				<col style="width:11%;">
+				<col style="width:10%;">
+				<col style="width:10%;">
+				<col style="width:10%;">
+			</colgroup>
+			<tbody>
+				<tr>
+					<th class="ac">마감년월</th>
+					<th class="ac">Trip 종류</th>
+					<th class="ac">Trip 명</th>
+					<th class="ac">본부명</th>
+					<th class="ac">지점명</th>
+					<th class="ac">팀명</th>
+					<th class="ac">사번</th>
+					<th class="ac">성명</th>
+					<th class="ac">신분코드</th>
+					<th class="ac">본인/가족여부</th>
+				</tr>
+				<tr>
+					<td data-id="closYm" class="ac">마감년월</td>
+					<td data-id="bspEvntKdCdNm" class="ac">Trip 종류</td>
+					<td data-id="evntNm" class="ac">Trip 명</td>
+					<td data-id="dvNm" class="ac">본부명</td>
+					<td data-id="brofNm" class="ac">지점명</td>
+					<td data-id="teamNm" class="ac">팀명</td>
+					<td data-id="ptcItttCdNm" class="ac">사번</td>
+					<td class="al">
+						<div class="inputArea" style="width:100%;">
+							<input id="txtFcNm" data-id="prafNm" type="text" class="ac">
+						</div>
+					</td>
+					<td data-id="scpsNm" class="ac">신분코드</td>
+					<td data-id="fmlyDvsnCdNm" class="ac">본인 가족여부</td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+	<!-- tblForm01 : e -->
+
+	<!-- tblForm01 : s -->
+	<div class="tblForm01">
+		<table>
+			<caption>입력/수정</caption>
+			<colgroup>
+					<col style="width:15%;">
+					<col style="width:35%;">
+					<col style="width:15%;">
+					<col style="width:auto;">
+			</colgroup>
+			<tbody>
+				<tr>
+					<th>참석여부</th>
+					<td class="al">
+						<select id="selEvtAtdcFlg" data-id="evntAtdcYn" class="select" style="width:96px;">
+							<option value="Y">참석</option>
+							<option value="N">불참</option>
+						</select>
+					</td>
+					<th>주민등록번호</th>
+					<td class="al">
+						<div class="formArea jumin">
+							<div class="inputArea">
+								<input id="txtRrFn" data-id="rsrfNo" data-ui-mask="number" maxlength="6" type="text">
+							</div>
+							<span class="dash">-</span>
+							<div class="inputArea">
+								<!-- <input id="txtRrnEnc" data-id="rrnEnc2" data-ui-security="B" title="주민등록번호 뒷자리" data-minlength="7" placeholder="입력해주세요." maxlength="7" type="text"> -->
+								<input id="txtRrnEnc" data-id="rrnEnc2" data-ui-mask="number" title="주민등록번호 뒷자리" placeholder="입력해주세요." maxlength="7" type="text">
+							</div>
+						</div>
+					</td>
+				</tr>
+				<tr>
+					<th>영문 성</th>
+					<td class="al">
+						<div class="inputArea" style="width:96px;">
+							<input id="txtUserEngLnm" data-id="userSurnmNm" data-ui-mask="eng_num" maxlength="20" type="text">
+						</div>
+					</td>
+					<th>영문이름</th>
+					<td class="al">
+						<div class="inputArea" style="width:168px;">
+							<input id="txtUserEngFnm" data-id="userEngNm" maxlength="20" type="text">
+						</div>
+					</td>
+				</tr>
+				<tr>
+					<th>여권번호</th>
+					<td class="al">
+						<div class="inputArea" style="width:168px;">
+							<input id="txtPsprtNo" data-id="psnuNo" maxlength="20" type="text">
+						</div>
+					</td>
+					<th>여권유효기간</th>
+					<td class="al">
+						<div class="calendar">
+							<input data-id="psspVldtYmd" type="text" readonly>
+						</div>
+					</td>
+				</tr>
+				<tr>
+					<th>T-Shirts사이즈</th>
+					<td>
+						<select id="selUnfmSizeCd" data-id="unfmSizCd" class="select" style="width:168px;">
+							<option value=""></option>
+						</select>
+					</td>
+					<th>연락처</th>
+					<td class="al">
+						<div class="formArea phone">
+							<div class="inputArea">
+								<input id="txtFtelcd" data-id="tlarNo" data-ui-mask="number" maxlength="3" type="text">
+							</div>
+							<span class="dash">-</span>
+							<div class="inputArea">
+								<input id="txtMtelno" data-id="tlexNo" data-ui-mask="number" maxlength="4" type="text">
+							</div>
+							<span class="dash">-</span>
+							<div class="inputArea">
+								<input id="txtLtelnoEnc" data-id="tphiNo" maxlength="4" type="text">
+							</div>
+						</div>
+					</td>
+				</tr>
+				<tr>
+					<th>Room추가</th>
+					<td class="al">
+						<div class="inputArea" style="width:120px;">
+							<input id="txtRoomAdtlCnt" data-id="roomAdixCn" data-ui-mask="number" maxlength="2" type="text" disabled="disabled">
+						</div>
+					</td>
+					<th>ExtraBed추가</th>
+					<td class="al">
+						<div class="inputArea" style="width:120px;">
+							<input id="txtBedAdtlCnt" data-id="bedAdixCn" data-ui-mask="number" maxlength="2" type="text" disabled="disabled">
+						</div>
+					</td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+	<!-- tblForm01 : e -->
+
+	<div class="btnArea">
+		<a href="#" id="btnInp" class="btnType01 btnCol01"><span>입력</span></a>
+	</div>
+</div>
+</body>
+</html>

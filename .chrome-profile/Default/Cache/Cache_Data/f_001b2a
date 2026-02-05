@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html >
+<head>
+	<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+	<meta name="viewport" content="width=device-width,initial-scale=1.0,target-densitydpi=device-dpi,user-scalable=no">
+	<meta http-equiv="X-UA-Compatible" content="IE=edge">
+	<title>신한라이프 SOL FC</title>
+	<link rel="icon" href="/resources/images/favicon.ico" type="image/x-icon"/>
+<link rel="stylesheet" type="text/css" href="/resources/css/spi/style.css?20260205113134235">
+<link rel="stylesheet" type="text/css" href="/resources/library/unfcAuth/shinhan-ux.css?20260205113134235">
+
+<script type="text/javascript" src="/resources/library/jquery/jquery-3.7.1.min.js"></script>
+		<script type="text/javascript" src="/resources/library/jquery/plugin/jquery-migrate-3.3.2.js"></script>
+		<script type="text/javascript" src="/resources/library/jquery/plugin/jquery.blockUI-2.70.0.js"></script>
+		<script type="text/javascript" src="/resources/library/jquery/plugin/jquery-ui.min-1.14.0.js"></script>
+	<script type="text/javascript" src="/resources/library/polyfill/polyfill.js"></script>
+
+<script type="text/javascript" src="/resources/library/realgrid/realgridjs-lic.js"></script>
+	<script type="text/javascript" src="/resources/library/realgrid/jszip.1.1.48.min.js"></script>
+<script type="text/javascript" src="/resources/library/realgrid/realgridjs.1.1.48.min.js"></script>
+<script type="text/javascript" src="/resources/library/realgrid/realgridjs-api.1.1.48.js"></script>
+
+<script type="text/javascript" src="/resources/library/ckeditor/ckeditor.js"></script>
+
+<script type="text/javascript" src="/resources/library/jquery/plugin/jquery.mask.js?20260205113134235"></script>
+<script type="text/javascript" src="/resources/library/jquery/plugin/jquery.extends.js?20260205113134235"></script>
+<script type="text/javascript" src="/resources/library/jquery/plugin/jquery.form.js"></script>
+<script type="text/javascript" src="/resources/library/tlc.common.js?20260205113134235"></script>
+<script type="text/javascript" src="/resources/library/tlc.constants.js?20260205113134235"></script>
+<script type="text/javascript" src="/resources/library/tlc.message.js?20260205113134235"></script>
+<script type="text/javascript" src="/resources/library/tlc.biz.js?20260205113134235"></script>
+<script type="text/javascript" src="/resources/library/recsee-api.js"></script>
+
+<script type="text/javascript" src="/resources/library/scwb/SCWBCon.js?20260205113134235"></script>
+	<script type="text/javascript">
+			SCWBCon_MULTI_SET_FramePage(window.location.host, document.title, "00110001","000010");
+			</script>
+		<script type="text/javascript" src="/resources/library/mTranskey/transkey/transkey.js"></script>	
+	<script type="text/javascript" src="/transkeyServlet?op=getToken&1770258694235"></script>
+	<script type="text/javascript">
+		var transkey_surl ="/transkeyServlet";
+	</script>
+	<link rel="stylesheet" type="text/css" href="/resources/library/mTranskey/transkey/transkey.css" /> 
+<script type="text/javascript" src="/resources/library/AOS2/include.js"></script>
+	<script type="text/javascript" src="/resources/library/tlc.e2e.js?20260205113134235"></script>
+<script>tlc.Message.putAll({CST00478:"첨부파일의 용량이 초과하였습니다.({0}/{1})",CST00479:"첨부 가능한 확장자가 아닙니다.",CST00484:"조회 결과가 없습니다.",CST00503:"첨부파일은 최대 {0}개 까지 업로드 가능합니다.",CST00393:"잘못된 요청입니다.",CST00515:"{0}은(는) 금칙어 입니다. \n 삭제 처리 되었습니다.",CST00516:"로그아웃 하시겠습니까?",CST00480:"{0}은(는) 필수입력입니다.",CST00523:"{0} 초 이후 세션이 종료됩니다.\n세션시간을 연장 하시겠습니까?",CST00524:"세션 연장 시간이 초과 하였습니다.\n로그아웃 합니다.",CST00536:"다중창은 {0}개까지만 호출 가능합니다.",CST00537:"{0} 화면과 {1} 화면은 동시에 호출할 수 없습니다.",CST00541:"Internet Explorer에서만 지원하는 기능입니다.",CST00436:"M-OTP 인증번호 생성 중 오류가 발생 하였습니다.\n{0}",CST00403:"{0}(은)는 {1}자 까지만 입력 가능합니다.",CST00550:"LSP앱이 설치되지 않았습니다. 설치하시겠습니까?",CST00560:"PC에서만 지원되는 기능입니다.",CST00726:"해당년월은 마감이 되지 않았습니다.",CST00463:"<span style='font-size:20px;font-weight:bold;'>PDF뷰어가 작동되지 않아 진행이 불가합니다. 확인 바랍니다.</span><br><br><span style='font-weight:bold;line-height:2'>1. PDF뷰어(PDFViewerX)가 실행되지 않을 경우</span><br>&nbsp;&nbsp;&nbsp;&nbsp;1) 바탕화면에 <font color='red'><b>PDF뷰어(PDFViewerX)아이콘</b></font>이 있는 지 확인합니다.<br>&nbsp;&nbsp;&nbsp;&nbsp;2) PDF뷰어(PDFViewerX)아이콘을 더블클릭 하여 PDF뷰어(PDFViewerX)를 실행합니다.<br><br><span style='font-weight:bold;line-height:2'>2. PDF뷰어(PDFViewerX)가 정상적으로 설치가 안되어 있을 경우</span><br>&nbsp;&nbsp;&nbsp;&nbsp;1) 바탕화면에 PDF뷰어(PDFViewerX) 아이콘이 없을 경우<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color='red'><b>로그인 페이지 하단의 프로그램 설치 버튼 클릭</b></font> 하여 설치 페이지로 이동 후 <br> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PDF뷰어(PDFViewerX)를 반드시 설치하신 뒤에 재접속하시기 바랍니다.",CST00587:"장시간 미사용 또는\n다른 기기에서 접속을 차단하여\n종료됩니다.\n(문의 전화 : {0})",CST00553:"S.ring App이 설치되지 않았습니다.\n신한모바일보안에서 설치 후 사용하시기 바랍니다.",CST00375:"FC님 휴대폰(알림톡)으로<br>연락금지(두낫콜) 해제 / 야간영업 동의를 위한<br>홈페이지 경로(URL)가 전송 되었습니다.",CST00377:"<span style='font-size:18px;font-weight:bold;'>연락금지(두낫콜) 해제 및 야간영업 동의가 필요한 고객입니다.</span><br><span style='text-align:left'>(야간 : 당일 21:00 ~ 익일 08:00)<br></span><br><br><font class='fl' style='text-align:left'>♣ 신청경로</font><br><font class='fl ml15 mb0' style='text-align:left'>신한라이프홈페이지 > 이용안내 및 신고센터 > 개인정보보호 > 연락금지(두낫콜) 및 야간영업금지 해제</font><br><br><font class='fl' style='text-align:left'>♣ [신청경로 URL받기]</font><br><font class='fl ml15 mb0' style='text-align:left'>FC님의 휴대폰(알림톡)으로 전송됩니다.</font>",CST00378:"{0}님은 야간영업 동의 신청 고객입니다.<br><br>신청일자 : {1}<br><br>신청경로 : 신한라이프 홈페이지",CST00379:"<span style='font-size:18px;font-weight:bold;'>연락금지(두낫콜) 해제가 필요한 고객입니다.</span><br><br><font class='fl' style='text-align:left'>♣ 신청경로</font><br><font class='fl ml15 mb0' style='text-align:left'>신한라이프홈페이지 > 이용안내 및 신고센터 > 개인정보보호 > 연락금지(두낫콜) 및 야간영업금지 해제</font><br><br><font class='fl' style='text-align:left'>♣ [신청경로 URL받기]</font><br><font class='fl ml15 mb0' style='text-align:left'>FC님의 휴대폰(알림톡)으로 전송됩니다.</font>",CST00380:"<span style='font-size:18px;font-weight:bold;'>야간영업 동의가 필요한 고객입니다.</span><br><span style='text-align:left'>(야간 : 당일 21:00 ~ 익일 08:00)<br></span><br><br><font class='fl' style='text-align:left'>♣ 신청경로</font><br><font class='fl ml15 mb0' style='text-align:left'>신한라이프홈페이지 > 이용안내 및 신고센터 > 개인정보보호 > 연락금지(두낫콜) 및 야간영업금지 해제</font><br><br><font class='fl' style='text-align:left'>♣ [신청 경로 URL받기]</font><br><font class='fl ml15 mb0' style='text-align:left'>FC님의 휴대폰(알림톡)으로 전송됩니다.</font>",CST00398:"세션이 만료되어 로그인화면으로 이동합니다.",CST00525:"{0}",CST01940:"{0}가 존재하지 않습니다.",CST01941:"{0}이 아닙니다.",CST01954:"{0} 지급부터 조회 가능합니다.",CST01955:"{0} 마감부터 조회 가능합니다.",CST01960:"기존 설계가 초기화됩니다. \n계속 진행하시겠습니까?",CST00392:"{0}에 실패하였습니다.",CST01654:"출력 요청이 완료 되었습니다.",CST00497:"{0}(은)는 최대 {1}까지 가능합니다.",CST00645:"{0} 입니다."});</script><script>tlc.Constants.set({SfaLogiMdiumCd:{SASM:"SASM",SATP:"SATP",OMNI:"OMNI",SSO:"SSO",WEB:"WEB",LNTP:"LNTP",LNSM:"LNSM",FCCTR:"FCCTR",ZZ:"ZZZZ"},SbsnChnnPopuBlltPsitCd:{MAIN_PP:"01",MENU_PP:"02",MAIN_BIG_PP:"03",ZZ:"ZZ"},ComsChnnCd:{CM:"CM",DM:"DM",GA:"GA",TA:"TA",FC:"FC",HD:"HD",SH:"SH",HY:"HY",ZZ:"ZZ"},OgnzAsrtCd:{INTG_CD_ID:"OGNZ_ASRT_CD",LFC:"01",GA:"02",COOP:"03",HBRD:"04",TEN_TO_FOUR:"05",FINC:"06",BNCS:"07",CST_SUO_CNTR:"08",DAEGU_DICTL:"09",SOHO:"10",FM:"11",SMART_ITRN:"12",WM:"13",EDCT_CNTR:"14",TFC:"15",DRC_SLN:"31",SBSN_1_DRTM:"32",SBSN_2_DRTM:"33",H_CB_CHNN:"34",SBSN_3_DRTM:"35",ETRP_ANN:"36",NEW_PRJC:"37",HDOF:"99",ZZ:"ZZ"},SbsnIptnHtTc:{START_TIME:"0801",DARK_SBSN_IPTN_STRT_HT_TC:"2100",DARK_SBSN_IPTN_END_HT_TC:"0800"},YesNoTyp:{YES:"Y",NO:"N",ZZ:"ZZ",Z:"Z"},SbsnOgnzTypeCd:{IN:"IN",RO:"RO",BO:"BO",LO:"LO",RM:"RM",TO:"TO",ZZ:"ZZ"},UnfcAhrzAhrzTypeCd:{SIMPLE:"simple",SIGN:"sign",IDENTITY:"identity",SSN:"ssn",MID:"mid"},UnfcAhrzSvcIdCd:{CST000000109:"CST000000109",CST000000112:"CST000000112",CST000000118:"CST000000118"},DuesMagOgnzNo:{CD_0993117:"0993117",CD_0993129:"0993129",CD_0993138:"0993138",CD_0995400:"0995400",CD_0980027:"0980027",CD_0993116:"0993116",CD_0993110:"0993110",CD_0993195:"0993195",CD_0993136:"0993136",CD_0995100:"0995100",CD_0993194:"0993194",CD_0995413:"0995413",CD_0993132:"0993132",CD_0993190:"0993190",CD_0993146:"0993146",ZZZZZZZ:"ZZZZZZZ"},SfaScpsCd:{INTG_CD_ID:"SFA_SCPS_CD",RO:"01",BM:"02",SM:"03",FC:"04",BOS:"05",STAFF:"06",STDN:"07",DSAPP:"08",GFC:"09",AGOF_RRSN:"10",BRHE:"11",BRMA:"12",GNRF:"13",GBM:"14",CDPE:"15",GA_BSGL:"16",GA_DSGN_MNGR:"17",GSL:"18",SSL:"19",ESL:"20",DSJ_BRMA:"21",EDU_SUO_MNGR:"22",EXQP:"23",AM:"25",FM:"26",ZZ:"ZZ"},PrafTypeCd:{INTG_CD_ID:"PRAF_TYPE_CD",IDJ:"01",PLNR:"02",AGMA:"03",CLC_USVT:"04",EXQP:"05",SAGB_PRSN:"06",SAGB_EMPL:"07",CROS_CLC_PLNR:"08",CPAG_DUTJ_OFCR:"91",SBCON_STF:"97",SUPS_EMPL:"99",ZZ:"ZZ"},OgnzAsrtDtptCd:{GEN_BROF:"111",RM_BO:"114",GN_BO:"151",WIN_CNTR:"152",FAM_CNTR:"153",PTNR_CNTR:"154",INCU_CNTR:"155",HYB_BO:"156",CA_BO:"157",GEN_HDOF:"990",VM:"461",ACE:"462",GEN_DV:"993",SRTG_DV:"994",CA_DV:"995",ZZZ:"ZZZ"},LicoSseEvntTyp:{GOOD:"GOOD",SENA:"SENA",STRQ:"STRQ",PROG:"PROG",SRIT:"SRIT",INTY:"INTY",ERIT:"ERIT",ERRO:"ERRO"}});</script><script type="text/javascript" src="/resources/library/components/tlc.tab.js?20260205113134236"></script>
+<script type="text/javascript" src="/resources/library/components/tlc.paging.js?20260205113134236"></script>
+<script type="text/javascript" src="/resources/library/components/tlc.table.js?20260205113134236"></script>
+<script type="text/javascript" src="/resources/library/components/tlc.calendar.js?20260205113134236"></script>
+<script type="text/javascript" src="/resources/library/components/tlc.popup.js?20260205113134236"></script>
+<script type="text/javascript" src="/resources/library/components/tlc.fileupload.js?20260205113134236"></script>
+<script type="text/javascript" src="/resources/library/components/tlc.org.js?20260205113134236"></script>
+<script type="text/javascript" src="/resources/library/components/tlc.ai.js?20260205113134236"></script>
+
+<script type="text/javascript" src="/resources/library/orchestra/es6-promise.auto.min.js?20260205113134236"></script>
+<script type="text/javascript" src="/resources/library/orchestra/html2canvas.js?20260205113134236"></script>
+
+<!-- AI Lico -->
+<script>
+$(function() {
+	//화면 meta scale 계산
+	tlc.UI.viewPortInit();
+	
+	// 로그인 사용자 확인
+	if(tlc.Biz.isLogin()) {
+		
+		// 로그인 사용자가 다를 경우 로그아웃 처리
+		if(tlc.Biz.getLoginInfo().fcPrafNo !== "") {
+			
+			tlc.Biz.logout(true);
+		}
+	}
+	
+	// 서버 시간 설정
+	tlc.Utils.setSvrDttm("20260205113134");
+
+	// 상수 파라미터
+	var constants = {};
+	
+	// SYSTEM
+	constants.SYSTEM = {
+			SERVER_TYEP : "PROD",
+			OP_SYS_FLG : "Y",
+			IS_INTERNAL : "false",
+			KEYPAD_VITA_YN : "Y",
+			MDM_USE_FLG : "Y"
+	};
+	
+	// 동영상
+	constants.VID = {
+		vidUrl : "http://epassfn.hscdn.com/FKMS/Orangelife"
+	};
+	
+	// 리포트 호출 URL - RD 업체
+	constants.RD = {
+		reportUrl : "https://eform.shinhanlife.co.kr:10043/PreviewServer/html5/rptviewer.jsp"
+		, eappUrl : "https://eform.shinhanlife.co.kr:10043/PreviewServer/html5/signviewer.jsp"	
+		, eappUrl2 : "https://eform.shinhanlife.co.kr:10043/PreviewServer/html5/omni/mmlSave.jsp"
+		, eappUrl3 	: "https://eform.shinhanlife.co.kr:10043/PreviewServer/html5/omni/mmlViewer.jsp"
+		, pdfUrl : "https://eform.shinhanlife.co.kr:10043/PreviewServer/html5/pdfviewer/web/viewer.jsp"
+		, exeUrl : "https://localhost:19681/CxClientAgent/service/"
+	};
+	constants.Map = {
+			defaultLat : "37.560752013737016",
+			defaultLon : "126.97248786988496",
+			restKey : "ec8ae282ad830d4017f84e48a91193e3"
+	};
+
+	constants.KAKAO = {
+			javascriptKey : "ec8ae282ad830d4017f84e48a91193e3"
+	};
+	
+	constants.OMNIDOMAIN = {
+			url : "https://omni.shinhanlife.co.kr"
+	};
+	
+	// TSA
+	constants.TSA = {
+		caDn 	: "cn=KISA RootCA 4,ou=Korea Certification Authority Central,o=KISA,c=KR"	
+		, dirUrl 	: "ldap://dir.signkorea.com:389"
+		, skipDateCheckThisCN 	: "SignKoreaTS2048"
+	};
+	
+	// 모바일녹취
+	constants.MOBLVREC = {
+		moblVrecUrl 	: "https://mrec.shinhanlife.co.kr:15349"	
+		, moblVrecWssUrl 	: "wss://mrec.shinhanlife.co.kr:28882"
+	};
+	//내부망녹취
+	constants.INTRVREC = {
+		intrVrecUrl 	: "https://sring.shinhanlife.co.kr:28080"
+	};
+	
+	// 상수 등록
+	tlc.Constants.set(constants);
+}());
+$("document").ready(function(e){
+	// 메일팝업
+	$("[data-href='comanga003p']").on('click', function(){
+		var options ={
+			screenId : "comanga003p"
+			, width: 800
+			, height: 650
+			, title: "메일팝업"
+			, param : {
+				loginInfo : tlc.Biz.getLoginInfo()
+			}
+			, Event : {
+				result : function(data){
+					tlc.UI.alert("메일이 보내졌습니다.");
+				}
+			}
+		};
+		tlc.ui.Popup.open(options);
+	});	
+	//전달된 파라미터 있을시(보장분석 전달) 해당 파라미터 저장
+	//보장 분석 연동 임시
+	var _getParam = tlc.Utils.returnSearchObj(location.href)
+	if(!tlc.Utils.isEmpty(_getParam)){
+		//예시 etplNo - >보장 분석 설계 ID
+		if(_getParam.hasOwnProperty("etplNo")){
+			document.cookie = "bojangParam="+encodeURIComponent(JSON.stringify(_getParam))+"; max-age=300";
+		}
+	}
+	
+	// 로그인 사용자 확인
+	if(tlc.Biz.isLogin()) {
+		//SSO 토큰이 유효하지 않을 경우 로그아웃 처리
+		if(!tlc.Biz.isSSO() && "N" !== "Y") {
+			var helpDeskTelno = "02-3455-4119";	//default
+			tlc.UI.alert("CST00587",helpDeskTelno,function() {
+				tlc.Biz.logout(true);	
+			});			
+		}
+		//미러링 관련 이벤트 수신 연결
+		tlc.Utils.addMirroringMessageEvent();
+		//외부 전달된 파라미터 메인화면(각메뉴 호출 부모창)에서만 처리
+		//보장 분석 연동 임시
+		var bojangParam =  decodeURIComponent(tlc.Utils.nvl(tlc.Utils.getCookie("bojangParam")));
+		if(location.href.indexOf("comansm001m") > -1 && !tlc.Utils.isEmpty(bojangParam)){
+			document.cookie = "bojangParam=; max-age=-1";
+			//추후 이동 화면 확정시 다시 주석 풀기
+			tlc.UI.goTabPage("qmiltsm002m", JSON.parse(bojangParam));
+		}
+	}
+})
+</script><script type="text/javascript" src="../../../resources/biz/co/lgi/sm/colgism001m.js?20260205113134"></script>
+</head>
+<body oncontextmenu="return false" >
+	<h2 class="none"></h2>
+	<!-- SCWB 웹화면캡쳐방지 -->
+	<!-- Veraport -->
+	<script type="text/javascript" src="/resources/library/veraport/veraport20.js?v=3"></script>
+	
+	<script type="text/javascript" src="/resources/library/veraport/veraport20_handler.js?v=3"></script>
+	<script type="text/javascript" src="/resources/library/veraport/install_internal.js?v=3"></script>
+	<script type="text/javascript" src="/resources/library/veraport/install_config.js?v=3"></script>
+	
+	<!-- IPinside -->
+  	<script type="text/javascript" src="/resources/library/ipinside/IPinside_v6.js"></script>
+ 	<script type="text/javascript" src="/resources/library/ipinside/json2.js"></script>
+ 	<script type="text/javascript" src="/resources/library/ipinside/IPinside_v6_config.js"></script>
+ 	<script type="text/javascript" src="/resources/library/ipinside/IPinside_v6_engine.min.js"></script>
+<script>tlc.Message.putAll({CST00480:"{0}은(는) 필수입력입니다.",CST00586:"<font size='5'><b>{0}</b></font>\n\n동일한 코드가 [{1}] 에서 접속 중입니다.\n기존 접속을 차단하고 접속 하시겠습니까?\n\n<font size='2' color='blue'>※ 강제로 앱을 종료하였을 경우\n일정시간 접속 중으로 표시될 수 있습니다.</font>",CST00546:"지원하지 않는 기능 입니다."});</script><script>tlc.Constants.set({TlcAdtlAutnTyp:{MTEL:"MTEL",GABS_MTEL_OTP:"GABS_MTEL_OTP",FIDO:"FIDO",GOOGLE_OTP:"GOOGLE_OTP",KAKAO_PAY:"KAKAO_PAY",KAKAO_LOGIN:"KAKAO_LOGIN",SI_AHRZ:"SI_AHRZ"}});</script><div class="loginWrap">
+	<div class="inner">
+		<!-- boxWrap -->
+		<div class="boxWrap">
+			<!-- visualArea -->
+			<div class="visualArea noVideo">
+				<h1 class="logo"><a id="btnFido" href="#none">SHINHAN LIFE</a></h1>
+				<p class="tit">최고의 금융 전문가로 태어나는 곳, <br>신한라이프 FC</p>
+				<!-- <p class="subTxt">지속 가능한 원더풀 라이프, <br>신한라이프와 함께 하세요</p> -->
+				<!-- 영상 없을 경우 삭제 : s -->
+				<div class="videoArea none">
+					<iframe src="" frameborder="0" allow="acceleromter; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen ></iframe>
+				</div>
+				<!-- 영상 없을 경우 삭제 : e -->				
+			</div>
+			<!--// visualArea -->
+
+			<!-- loginArea -->
+			<div class="loginArea">
+				<p class="tit">로그인</p>
+
+				<div class="formArea">
+					<div class="inputArea id">
+						<input id="txtFcNoTmp" autocomplete="off" type="text" data-ui-mask="number" maxlength="8" placeholder="코드입력">
+						<a href="#none" class="btnInputReset"><span>삭제</span></a>
+						<input id="txtFcNo"  type="hidden" >
+					</div>
+					<div class="inputArea password">		
+					<input id="txtPw" name="passo" autocomplete="new-password" type="password" data-ui-security="A" title="비밀번호" placeholder="비밀번호 입력" data-minlength="8" maxlength="30"  e2e_type="1" data-tk-kbdType="qwerty" >				
+					</div>
+					<div class="checkboxWrap">
+						<span class="checkStyle">
+							<input type="checkbox" id="chkFcNoSave" name="ck0101" class="inputCheckbox">
+						</span>
+						<label for="chkFcNoSave">코드저장하기</label>
+					</div>
+				</div>
+
+				<div class="btnArea">
+					<a id="btnLogin" href="#none" class="btnType01 btnCol01"><span>로그인</span></a>
+					</div>
+
+				<div class="loginBtnArea">
+					<a id="btnChgPw" href="#none"><span>비밀번호 변경</span></a>
+					<a id="btnAdtlAutnReg" href="#none"><span>PC 기기 등록</span></a>
+						<a id="btnDsmlFcCdCnfirm" href="#none"><span>해촉자 FC코드 확인</span></a>
+					</div>
+
+				<div class="notiBoxArea">
+					<p>SOL FC 시스템에 처음 접속하신 분은<br> <a id="btnChgPw" href="#none"><span>비밀번호 변경</span></a>을 통해 최초 로그인하시기 바랍니다.</p>
+				</div>
+				
+				<span class="version" id="spnAppVersion"></span>
+			</div>
+			<!--// loginArea -->
+		</div>
+		<!--// boxWrap -->
+
+		<!-- loginFooter -->
+		<div class="loginFooter">
+			<div>
+				<p class="helpTxt">IT Help Desk <strong>02-3455-4119</strong></p>
+				<div class="btn">
+					<a id="btnIndvIFmdNoti" href="#none"><span>개인정보처리방침</span></a>
+					<a id="btnTempGuide" href="#none"><span>로그인 가이드</span></a>
+					<a id="btnPgmInstall" href="#none"><span>프로그램 설치</span></a>
+					<a id="btnFaq" href="#none"><span>FAQ</span></a>
+				</div>
+			</div>
+			<!-- <p class="txt" id="sfaLogiMdiumCd"></p> -->
+			<p class="txt">본 시스템 및 연동된 다른 시스템들은 인가된 사용자에게만 접근이 허용되며 업무 이외의 목적으로는 사용할 수 없습니다. 모든 활동은 기록되고 모니터링이 될 수 있습니다. <br>이러한 모니터링을 통해 신한라이프규정 위반 또는 범법행위가 발견되면 감사 부서 또는 관련·정부 사용자는 로그인을 함으로써 이러한 모니터링 및 요구사항에 동의하게 됩니다.</p>
+		</div>
+		<!--// loginFooter -->
+	</div>
+</div></body>
+</html>

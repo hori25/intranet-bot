@@ -1,0 +1,684 @@
+"use strict";
+ var Recsee = function(){};
+
+ Recsee.prototype.Option = (function(){
+	 	var Option = {};
+
+	 	// 운영에서는 이걸로 변경
+	 	Option = {
+				Addr1 : "wss://mrec.shinhanlife.co.kr",
+				Addr2 : "wss://mrec2.shinhanlife.co.kr",
+		};
+	 	
+	 return Option;
+ }())
+
+Recsee.prototype.setDefault = function(){
+
+	 // 웹소켓 이벤트 생성
+	 var RecseeEvent = document.createEvent("Event");
+	 RecseeEvent.initEvent("RecseeEvent",false,false);
+
+	/*
+	 |	@define RS_SetSvrInfo
+	 |	@type function
+	 |	@description 해당 함수 호출후 기본 서버 정보를 세팅 할 수 있다.
+	 |	@param Ipaddr1(string : 메인 IP),Ipaddr2(string : 백업 IP)
+	 |	@return Result(int : 반환 코드)
+	 */
+	this.RS_SetSvrInfo = function(Ipaddr1,Ipaddr2){
+			var Option = this.Option;
+			var Result = 99;
+
+			if (!(/^(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$/.test(Ipaddr1)) || !(/^(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$/.test(Ipaddr2)))
+			{
+				Result = 91;
+			}else{
+				Option.Addr1 = Ipaddr1;
+				Option.Addr2 = Ipaddr2;
+				Result = 0;
+			}
+
+
+			return Result;
+		}
+
+	/*
+	 |	@define RS_Agent
+	 |	@type function
+	 |	@description 로그인, 대기, 비대기 등 IPT 상태 변경 정보를 녹취에 전달한다.
+	 |	@param userId(string : 사번),ext(string : 내선번호),status(string : 상태코드),reason(string : 비대기 사유)
+	 |	@return Result(int : 반환 코드)  , RecseeEvent(string : 실패 사유 반환)
+	 */
+	this.RS_Agent = function(userId,ext,status,reason){
+		var Option = this.Option;
+		var url = "ws://"+this.Option.Addr1+":30100";
+		var bakUrl = "ws://"+this.Option.Addr2+":30100";
+		var sendFlag = false;
+		var sendFlag2 = false;
+
+		var Result = 99;
+
+		//유저아이디 길이 체크해서 8자리 미만이면 0붙여주기
+		userId = userIdChk(userId);
+
+		if (!(/^[0-9]{8}$/.test(userId)) || !(/^[0-9]{4,5}$/.test(ext)) || !(/^[a-zA-Zㄱ-ㅎㅏ-ㅣ0-9가-힣!@#$%^&*()-_+=\|<>,./?:;"'{}\[\]~`\s]{0,10}$/.test(reason)))
+		{
+			Result = 91;
+			return Result;
+		}
+
+		// 서버 1 전송
+		var websocket = new WebSocket(url);
+		
+		//	웹소켓 연결 이벤트
+		websocket.onopen = function(evt) {
+			sendFlag = true;
+			websocket.send("/RECSEE/"+getNowDate()+"/AGENT/"+userId+"/"+ext+"/"+status+"/"+reason+"/");
+			
+		};
+		//	웹소켓 메시지 받는 이벤트
+		websocket.onmessage = function(evt) {
+			
+		    RecseeEvent.data = evt.data;
+	        document.dispatchEvent(RecseeEvent);
+			websocket.close();
+		};
+
+		setTimeout(function(){
+			// 서버 1 전송 실패하면 실행
+			if(!sendFlag){
+				// 서버1 	실패시 렉시 이벤트 호출
+				RecseeEvent.data = "92 | 서버 :"+Option.Addr1+" 사번 : "+userId+"  내선번호 : "+ext+" 상태 : "+status+" 비대기 사유 : "+reason;
+				document.dispatchEvent(RecseeEvent);
+
+				var websocket = new WebSocket(bakUrl);
+				
+				//	웹소켓 연결이벤트
+				websocket.onopen = function(evt) {
+					sendFlag2 = true;
+					websocket.send("/RECSEE/"+getNowDate()+"/AGENT/"+userId+"/"+ext+"/"+status+"/"+reason+"/");
+					
+				};
+				//	웹 소켓 메시지 받는 이벤트
+				websocket.onmessage = function(evt) {
+					
+				    RecseeEvent.data = evt.data;
+			        document.dispatchEvent(RecseeEvent);
+					websocket.close();
+				};
+				//서버 1 전송실패 & 서버 2 전송 성공 하면 IP2 번 IP1 체인지
+				var tempAddr = Option.Addr1;
+				Option.Addr1 = Option.Addr2;
+				Option.Addr2 = tempAddr;
+				setTimeout(function(){
+					// 서버1,서버2 전송 실패 이벤트 실행
+					if(!sendFlag2){
+						//	이벤트 data 심어주기
+						RecseeEvent.data = "92 | 서버 :"+Option.Addr2+" 사번 : "+userId+"  내선번호 : "+ext+" 상태 : "+status+" 비대기 사유 : "+reason;
+						document.dispatchEvent(RecseeEvent);
+					}
+				},500);
+			}
+		},500);
+		//Result = 0;
+		return;
+	}
+
+	/*
+	 |	@define RS_KeySend
+	 |	@type function
+	 |	@description 통화연결 후 콜아이디를 녹취에 전달
+	 |	@param userId(string : 사번),ext(string : 내선번호),callId(string : 콜아이디),code(string : 실코드)
+	 |	@return Result(int : 반환 코드)  , RecseeEvent(string : 실패 사유 반환)
+	 */
+	this.RS_KeySend = function(userId,ext,callId,code,testUrl){
+
+//		alert("userId: "+userId+"("+userId.length+"), ext: "+ext+"("+ext.length+"), callId: "+callId+"("+callId.length+"), code: "+code+"("+code.length+")");
+		var Option = this.Option;
+//		var url = "ws://"+this.Option.Addr1+":30100";
+//		var bakUrl = "ws://"+this.Option.Addr2+":30100";
+		var url = "";
+		var bakUrl = "";
+		if(testUrl){
+			url = "wss://"+"mrec.shinhanlife.co.kr"+":28883";
+			bakUrl = "wss://"+"mrec.shinhanlife.co.kr"+":28883";
+		}else{
+			url = "wss://"+"t-mrec.shinhanlife.co.kr"+":30100";
+			bakUrl = "wss://"+"t-mrec.shinhanlife.co.kr"+":30100";
+		}
+		var sendFlag = false;
+		var sendFlag2 = false;
+
+		var Result = 99;
+
+		//유저아이디 길이 체크해서 8자리 미만이면 0붙여주기
+		userId = userIdChk(userId);
+
+		if (!(/^[0-9]{8}$/.test(userId)) || !(/^[0-9]{4,5}$/.test(ext)) || !(/^[0-9]{0,24}$/.test(callId)) || !(/^[0-9]{0,7}$/.test(code)) )
+		{
+			Result = 91;
+			return Result;
+		}
+
+		// 서버 1 전송
+		var websocket = new WebSocket(url);
+		//	웹소켓 연결 이벤트
+		websocket.onopen = function(evt) {
+			websocket.send("/RECSEE/"+getNowDate()+"/TM_SC/"+userId+"/"+ext+"/"+callId+"/"+code+"/");
+			
+			sendFlag = true;
+		};
+		//	웹소켓 메시지 받는 이벤트
+		websocket.onmessage = function(evt) {
+			RecseeEvent.data = evt.data;
+	        document.dispatchEvent(RecseeEvent);
+			websocket.close();
+		};
+		setTimeout(function(){
+			// 서버 1 전송 실패하면 실행
+			if(!sendFlag){
+				// 서버1 	실패시 렉시 이벤트 호출
+				RecseeEvent.data = "92 | 서버 :"+Option.Addr1+" 사번 : "+userId+"  내선번호 : "+ext+" 콜아이디 : "+callId+" 실코드 : "+code;
+				document.dispatchEvent(RecseeEvent);
+
+				var websocket = new WebSocket(bakUrl);
+				//	웹소켓 연결이벤트
+				websocket.onopen = function(evt) {
+					sendFlag2 = true;
+					websocket.send("/RECSEE/"+getNowDate()+"/TM_SC/"+userId+"/"+ext+"/"+callId+"/"+code+"/");
+					
+				};
+				//	웹 소켓 메시지 받는 이벤트
+				websocket.onmessage = function(evt) {
+					RecseeEvent.data = evt.data;
+			        document.dispatchEvent(RecseeEvent);
+					websocket.close();
+				};
+				//서버 1 전송실패 & 서버 2 전송 성공 하면 IP2 번 IP1 체인지
+				var tempAddr = Option.Addr1;
+				Option.Addr1 = Option.Addr2;
+				Option.Addr2 = tempAddr;
+				setTimeout(function(){
+					// 서버1,서버2 전송 실패 이벤트 실행
+					if(!sendFlag2){
+						//	이벤트 data 심어주기
+						RecseeEvent.data = "92 | 서버 :"+Option.Addr2+" 사번 : "+userId+"  내선번호 : "+ext+" 콜아이디 : "+callId+" 실코드 : "+code;
+						document.dispatchEvent(RecseeEvent);
+					}
+				},500);
+			}
+		},500);
+		//Result = 0;
+		return;
+	}
+
+	/*
+	 |	@define RS_HistorySend
+	 |	@type function
+	 |	@description 통화연결 후 콜아이디를 녹취에 전달
+	 |	@param userId(string : 사번),ext(string : 내선번호),callId(string : 콜아이디),code(string : 실코드),resultCode(string : 상담결과코드),signNumber(string : 착발신구분),RRN(string : 주민등록번호) // 있으면 넣기
+	 |	@return Result(int : 반환 코드)  , RecseeEvent(string : 실패 사유 반환)
+	 */
+	this.RS_HistorySend = function(userId,ext,callId,code,resultCode,signNumber,RRN,testUrl){
+		var Option = this.Option;
+		var url = "";
+		var bakUrl = "";
+		if(testUrl){
+			url = "wss://"+"mrec.shinhanlife.co.kr"+":28883";
+			bakUrl = "wss://"+"mrec.shinhanlife.co.kr"+":28883";
+		}else{
+			url = "wss://"+"t-mrec.shinhanlife.co.kr"+":30100";
+			bakUrl = "wss://"+"t-mrec.shinhanlife.co.kr"+":30100";
+		}
+		var sendFlag = false;
+		var sendFlag2 = false;
+
+		var Result = 99;
+
+		//유저아이디 길이 체크해서 8자리 미만이면 0붙여주기
+		userId = userIdChk(userId);
+
+		if (!(/^[0-9]{8}$/.test(userId)) || !(/^[0-9]{4,5}$/.test(ext)) || !(/^[0-9]{0,24}$/.test(callId)) || !(/^[0-9]{0,7}$/.test(code))
+				 || !(/^[A-Z0-9]{0,3}$/.test(resultCode)) || !(/^[IO]{1}$/.test(signNumber))) //  || !(/^[0-9]{13}$/.test(RRN)) // /^[0-9]{0,3}$/.test(resultCode)
+		{
+			Result = 91;
+			return Result;
+		}
+
+		// 서버 1 전송
+		var websocket = new WebSocket(url);
+		//	웹소켓 연결 이벤트
+		websocket.onopen = function(evt) {
+			websocket.send("/RECSEE/"+getNowDate()+"/TM_IN/"+userId+"/"+ext+"/"+callId+"/"+code+"/"+resultCode+"/"+signNumber+"/"+RRN+"/");
+			
+			sendFlag = true;
+		};
+		//	웹소켓 메시지 받는 이벤트
+		websocket.onmessage = function(evt) {
+			RecseeEvent.data = evt.data;
+	        document.dispatchEvent(RecseeEvent);
+			
+			websocket.close();
+		};
+		setTimeout(function(){
+			// 서버 1 전송 실패하면 실행
+			if(!sendFlag){
+				// 서버1 	실패시 렉시 이벤트 호출
+				RecseeEvent.data = "92 | 서버 :"+Option.Addr1+" 사번 : "+userId+"  내선번호 : "+ext+" 콜아이디 : "+callId+" 실코드 : "+code+" 상담결과코드 : "+resultCode+" 착발신구분 :"+signNumber+" 주민번호 :"+RRN;
+				document.dispatchEvent(RecseeEvent);
+
+				var websocket = new WebSocket(bakUrl);
+				//	웹소켓 연결이벤트
+				websocket.onopen = function(evt) {
+					sendFlag2 = true;
+					websocket.send("/RECSEE/"+getNowDate()+"/TM_IN/"+userId+"/"+ext+"/"+callId+"/"+code+"/"+resultCode+"/"+signNumber+"/"+RRN+"/");
+					
+				};
+				//	웹 소켓 메시지 받는 이벤트
+				websocket.onmessage = function(evt) {
+					RecseeEvent.data = evt.data;
+			        document.dispatchEvent(RecseeEvent);
+					websocket.close();
+				};
+				//서버 1 전송실패 & 서버 2 전송 성공 하면 IP2 번 IP1 체인지
+				var tempAddr = Option.Addr1;
+				Option.Addr1 = Option.Addr2;
+				Option.Addr2 = tempAddr;
+				setTimeout(function(){
+					// 서버1,서버2 전송 실패 이벤트 실행
+					if(!sendFlag2){
+						//	이벤트 data 심어주기
+						RecseeEvent.data = "92 | 서버 :"+Option.Addr2+" 사번 : "+userId+"  내선번호 : "+ext+" 콜아이디 : "+callId+" 실코드 : "+code+" 상담결과코드 : "+resultCode+" 착발신구분 :"+signNumber+" 주민번호 :"+RRN;
+						document.dispatchEvent(RecseeEvent);
+					}
+				},500);
+			}
+		},500);
+		//Result = 0;
+		return;
+	}
+
+	/*
+	 |	@define RS_ContractSend
+	 |	@type function
+	 |	@description 통화연결 후 콜아이디를 녹취에 전달
+	 |	@param userId(string : 사번),ext(string : 내선번호),custName(string : 고객명),stockNo(string : 증권번호 ),payerRRN(string : 납입자 주민번호),insRRN(string : 피보험자 주민번호)
+	 |				,contractorRRN(string : 계약자 주민번호),insCode(string : 보험코드),subPolicy(string : 청약여부),callId(string : 연관 콜 )
+	 |	@return Result(int : 반환 코드)  , RecseeEvent(string : 실패 사유 반환)
+	 */
+	this.RS_ContractSend = function(userId,ext,custName,stockNo,payerRRN,insRRN,contractorRRN,insCode,subPolicy,callId){
+		var Option = this.Option;
+		var url = "ws://"+this.Option.Addr1+":30100";
+		var bakUrl = "ws://"+this.Option.Addr2+":30100";
+		var sendFlag = false;
+		var sendFlag2 = false;
+
+		var Result = 99;
+
+		//유저아이디 길이 체크해서 8자리 미만이면 0붙여주기
+		userId = userIdChk(userId);
+
+		if (!(/^[0-9]{8}$/.test(userId)) || !(/^[0-9]{4,5}$/.test(ext)) || !(/^[0-9]{0,11}$/.test(stockNo)) || !(/^[0-9]{13}$/.test(payerRRN))
+				 || !(/^[0-9]{13}$/.test(insRRN)) || !(/^[0-9]{13}$/.test(contractorRRN)) || !(/^[0-9]{0,7}$/.test(insCode)) || !(/^[yYnN]{1}$/.test(subPolicy)) || !(/^[0-9|]*$/.test(callId)))
+		{
+			Result = 91;
+			return Result;
+		}
+
+		// 서버 1 전송
+		var websocket = new WebSocket(url);
+
+		//	웹소켓 연결 이벤트
+		websocket.onopen = function(evt) {
+			websocket.send("/RECSEE/"+getNowDate()+"/TM_CI/"+userId+"/"+ext+"/"+custName+"/"+stockNo+"/"+payerRRN+"/"+insRRN+"/"+contractorRRN+"/"+insCode+"/"+subPolicy+"/"+callId+"/");
+			sendFlag = true;
+		};
+		//	웹소켓 메시지 받는 이벤트
+		websocket.onmessage = function(evt) {
+			RecseeEvent.data = evt.data;
+	        document.dispatchEvent(RecseeEvent);
+			websocket.close();
+		};
+		setTimeout(function(){
+			// 서버 1 전송 실패하면 실행
+			if(!sendFlag){
+				// 서버1 	실패시 렉시 이벤트 호출
+				RecseeEvent.data = "92 | 서버 :"+Option.Addr1+" 사번 : "+userId+"  내선번호 : "+ext+" 고객명 : "+custName+" 증권번호 : "+stockNo+" 납입자 주민번호 : "+payerRRN+" 피보험자 주민번호 :"+insRRN+" 계약자 주민번호 :"+contractorRRN+" 보험코드 :"+insCode+" 청약여부 :"+subPolicy+" 연관콜아이디 :"+callId;
+				document.dispatchEvent(RecseeEvent);
+
+				var websocket = new WebSocket(bakUrl);
+				//	웹소켓 연결이벤트
+				websocket.onopen = function(evt) {
+					sendFlag2 = true;
+					websocket.send("/RECSEE/"+getNowDate()+"/TM_CI/"+userId+"/"+ext+"/"+custName+"/"+stockNo+"/"+payerRRN+"/"+insRRN+"/"+contractorRRN+"/"+insCode+"/"+subPolicy+"/"+callId+"/");
+				};
+				//	웹 소켓 메시지 받는 이벤트
+				websocket.onmessage = function(evt) {
+					RecseeEvent.data = evt.data;
+			        document.dispatchEvent(RecseeEvent);
+					websocket.close();
+				};
+				//서버 1 전송실패 & 서버 2 전송 성공 하면 IP2 번 IP1 체인지
+				var tempAddr = Option.Addr1;
+				Option.Addr1 = Option.Addr2;
+				Option.Addr2 = tempAddr;
+				setTimeout(function(){
+					// 서버1,서버2 전송 실패 이벤트 실행
+					if(!sendFlag2){
+						//	이벤트 data 심어주기
+						RecseeEvent.data = "92 | 서버 :"+Option.Addr2+" 사번 : "+userId+"  내선번호 : "+ext+" 고객명 : "+custName+" 증권번호 : "+stockNo+" 납입자 주민번호 : "+payerRRN+" 피보험자 주민번호 :"+insRRN+" 계약자 주민번호 :"+contractorRRN+" 보험코드 :"+insCode+" 청약여부 :"+subPolicy+" 연관콜아이디 :"+callId;
+						document.dispatchEvent(RecseeEvent);
+					}
+				},500);
+			}
+		},500);
+		//Result = 0;
+		return;
+	}
+
+	/*
+	 |	@define RS_ScreenLogin
+	 |	@type function
+	 |	@description IPT 로그인 후 내선정보를 스크린 AGENT에 전달
+	 |	@param ext(string : 내선번호)
+	 |	@return Result(int : 반환 코드)  , RecseeEvent(string : 실패 사유 반환)
+	 */
+	this.RS_ScreenLogin = function(ext){
+		var url = "ws://127.0.0.1:10900";		//스크린은 로컬
+		var sendFlag = false;
+
+		var Result = 99;
+
+		if (!(/^[0-9]{0,5}$/.test(ext)))
+		{
+			Result = 91;
+			return Result;
+		}
+
+		// 전송
+		var websocket = new WebSocket(url);
+		//	웹소켓 연결 이벤트
+		websocket.onopen = function() {
+			websocket.send("/RECSEE/"+ext+"/");
+	       	RecseeEvent.data = "0";
+			document.dispatchEvent(RecseeEvent);
+			sendFlag = true;
+		};
+		//	웹소켓 메시지 받는 이벤트
+		websocket.onmessage = function(evt) {
+			websocket.close();
+		};
+		setTimeout(function(){
+			// 전송 실패하면 실행
+			if(!sendFlag){
+				//	이벤트 data 심어주기
+				RecseeEvent.data = "92 | 내선번호 : "+ext;
+				document.dispatchEvent(RecseeEvent);
+			}
+		},500);
+
+		return Result;
+	}
+
+	/*
+	 |	@define RS_TagSend
+	 |	@type function
+	 |	@description 녹취에 실시간으로 마킹 내용을 전달한다
+	 |	@param userId,ext(string : 내선번호),tag(string : 태그내용)
+	 |	@return Result(int : 반환 코드)
+	 */
+	 this.RS_TagSend = function(userId,ext,marking){
+		 var http = new XMLHttpRequest();
+		 var url = "http://"+this.Option.Addr1+":28881/tag";
+		 var params = "userId="+userId+"&ext="+ext+"&tag=" + marking;
+
+		 var Result = 92;
+
+		//유저아이디 길이 체크해서 8자리 미만이면 0붙여주기
+		userId = userIdChk(userId);
+
+		 //	ext,callId 숫자 아닐경우
+		if (!(/^[0-9]{8}$/.test(userId)) || !(/^[0-9]{4,5}$/.test(ext)) || !(/^[a-zA-Zㄱ-ㅎㅏ-ㅣ0-9가-힣!@#$%^&*()-_+=\|<>,./?:;"'{}\[\]~`\s]{0,50}$/.test(marking)))
+		{
+			Result = 91;
+			return Result;
+		}
+
+		http.open("POST",url,false);
+		http.timeout = 1000;
+		http.onload = function(){
+			Result = this.responseText;
+		}
+		try	{
+			http.send(params);
+		}catch(e){
+			url = "http://"+this.Option.Addr2+":28881/tag";
+			http.open("POST",url,false);
+			http.onload = function(){
+					Result = this.responseText;
+			}
+			try{
+				http.send(params);
+			}catch(e){
+				alert("RS_TagSend Error");
+			}
+
+		}
+		return Result;
+	 }
+
+	/*
+	 |	@define RS_MarkingSend
+	 |	@type function
+	 |	@description 녹취에 실시간으로 마킹 내용을 전달한다
+	 |	@param userId,ext(string : 내선번호),marking(string : 마킹내용)
+	 |	@return Result(int : 반환 코드)
+	 */
+	 this.RS_MarkingSend = function(userId,ext,marking){
+		 var http = new XMLHttpRequest();
+		 var url = "http://"+this.Option.Addr1+":28881/marking";
+		 var params = "userId="+userId+"&ext="+ext+"&marking=" + marking;
+
+		 var Result = 92;
+
+		//유저아이디 길이 체크해서 8자리 미만이면 0붙여주기
+		userId = userIdChk(userId);
+
+		 //	ext,callId 숫자 아닐경우
+		if (!(/^[0-9]{8}$/.test(userId)) || !(/^[0-9]{0,5}$/.test(ext)) || !(/^[a-zA-Zㄱ-ㅎㅏ-ㅣ0-9가-힣!@#$%^&*()-_+=\|<>,./?:;"'{}\[\]~`\s]{0,50}$/.test(marking)))
+		{
+			Result = 91;
+			return Result;
+		}
+
+		http.open("POST",url,false);
+		http.timeout = 1000;
+		http.onload = function(){
+			Result = this.responseText;
+		}
+		try	{
+			http.send(params);
+		}catch(e){
+			url = "http://"+this.Option.Addr2+":28881/marking";
+			http.open("POST",url,false);
+			http.onload = function(){
+					Result = this.responseText;
+			}
+			try{
+				http.send(params);
+			}catch(e){
+				alert("RS_MarkingSend Error");
+			}
+
+		}
+
+		return Result;
+	 }
+
+	 /*
+	 |	@define RS_CallInfoByCallId
+	 |	@type function
+	 |	@description 내선번호와 콜아이디로 녹취정보를 가져온다
+	 |	@param ext(string : 내선번호), callId(string : 콜아이디)
+	 |	@return JSON
+	 */
+	this.RS_CallInfoByCallId = function (ext,callId){
+		var result='{"result":"99","data":"error"}';
+
+		if (!(/^[0-9]{4,5}$/.test(ext))||callId==''||callId==undefined)
+		{
+			result = result='{"result":"91","data":"error"}'
+			return JSON.parse(result);
+		}
+
+		var http = new XMLHttpRequest();
+
+		http.open("GET","http://"+ this.Option.Addr1 + ":28881"+"/callInfoByCallId?"+encodeURI("ext="+ext+"&callId="+callId), false );
+		http.timeout = 1000;
+		http.onload = function(){
+			result = this.response;
+		}
+		try	{
+			http.send(null);
+		}catch(e){
+			http.open("GET","http://"+ this.Option.Addr2 + ":28881"+"/callInfoByCallId?"+encodeURI("ext="+ext+"&callId="+callId), false );
+			try	{
+				http.onload = function(){
+				result = this.response;
+				}
+				http.send(null);
+			}catch(e){
+				alert("RS_CallInfoByCallId Error");
+			}
+		}
+		return JSON.parse(result);
+	}
+
+	/*
+	 |	@define RS_CallInfoByTime
+	 |	@type function
+	 |	@description 녹취일, 녹취시각, 내선번호로 녹취정보를 가져온다
+	 |	@param recDate(string : 녹취일), recTime(string : 녹취시각), ext(string : 내선번호)
+	 |	@return JSON
+	 */
+	this.RS_CallInfoByTime = function(recDate,recTime,ext){
+		var result='{"result":"99","data":"error"}';
+
+		if (!(/^[0-9]{8}$/.test(recDate)))
+		{
+
+			result = result='{"result":"91","data":"error"}'
+			return JSON.parse(result);
+		}
+
+		if(!(/^[0-9]{2}$/.test(recTime)))
+		{
+			if(recTime.length==1){
+				recTime='0'+recTime;
+			}else{
+				result = result='{"result":"91","data":"error"}'
+				return JSON.parse(result);
+			}
+		}else if(!(/^[0-9]*$/.test(recTime))){
+			result = result='{"result":"91","data":"error"}'
+			return JSON.parse(result);
+		}else if(Number(recTime)>23){
+			result = result='{"result":"91","data":"error"}'
+			return JSON.parse(result);
+		}
+		if (!(/^[0-9]{4,5}$/.test(ext)))
+		{
+			result = result='{"result":"91","data":"error"}'
+			return JSON.parse(result);
+		}
+
+
+		var http = new XMLHttpRequest();
+
+		http.open("GET","http://"+ this.Option.Addr1 + ":28881"+"/callInfoByTime?"+encodeURI("recDate="+recDate+"&recTime="+recTime+"&ext="+ext), false );
+		http.timeout = 1000;
+		http.onload = function(){
+			result = this.response;
+		}
+		try	{
+			http.send(null);
+		}catch(e){
+			http.open("GET","http://"+ this.Option.Addr2 + ":28881"+"/callInfoByTime?"+encodeURI("recDate="+recDate+"&recTime="+recTime+"&ext="+ext), false );
+			try	{
+				http.onload = function(){
+				result = this.response;
+				}
+				http.send(null);
+			}catch(e){
+				alert("RS_CallInfoByTime Error");
+			}
+		}
+		return JSON.parse(result);
+	}
+
+	/*
+	 |	@define RS_RtpChk
+	 |	@type function
+	 |	@description 내선번호로 RTP 상태 정보를 받아온다.
+	 |	@param userId(string : 사번)
+	 |	@return Result(json : 반환 코드)
+	 */
+	this.RS_RtpChk = function(userId){
+		var Option = this.Option;
+		var http = new XMLHttpRequest();
+		var result='{"result":"0","reason":"","data":"N"}';
+
+		http.open("GET","http://"+ this.Option.Addr1 + ":8080"+"/rtpchk?ext_num="+userId, false );
+		http.onload = function(){
+			result = this.response;
+		}
+		try	{
+			http.send(null);
+		}catch(e){
+			http.open("GET","http://"+ this.Option.Addr2 + ":8080"+"/rtpchk?ext_num="+userId, false );
+			try	{
+				http.onload = function(){
+					result = this.response;
+				}
+				http.send(null);
+			}catch(e){
+				alert("RS_RtpChk Error");
+			}
+		}
+		return JSON.parse(result);
+	}
+
+	//	년월일시분초 구하기
+	 function getNowDate(){
+		var year = new Date().getFullYear().toString();
+		var month = df(new Date().getMonth()+1);
+		var day = df(new Date().getDate());
+		var hour = df(new Date().getHours());
+		var min = df(new Date().getMinutes());
+		var sec = df(new Date().getSeconds());
+
+		var str = year+month+day+hour+min+sec;
+
+		return str;
+	}
+
+	function df(str){
+
+		if(str.toString().length < 2){
+			str = '0'+str;
+		}
+		return str;
+	}
+
+	// 유저 아이디 체크 함수
+	function userIdChk(userId){
+		if(userId.length<8){
+			return userId = "0"+userId;
+		}else{
+			return userId;
+		}
+
+	}
+}
+Recsee.prototype.setDefault();

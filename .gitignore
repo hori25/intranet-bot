@@ -1,0 +1,14 @@
+node_modules/
+package-lock.json
+
+# credentials (local only)
+accounts.json
+
+# logs/artifacts
+artifacts/
+run-results.jsonl
+
+
+
+
+

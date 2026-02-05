@@ -1,0 +1,1392 @@
+<!DOCTYPE html>
+<html >
+<head>
+	<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+	<meta http-equiv="X-UA-Compatible" content="IE=edge">
+	<meta name="viewport" content="width=device-width,initial-scale=1.0,target-densitydpi=device-dpi,user-scalable=no">
+	<title>신한라이프 SOL FC</title>
+	<link rel="icon" href="/resources/images/favicon.ico" type="image/x-icon"/>
+<link rel="stylesheet" type="text/css" href="/resources/css/spi/style.css?20260205113150072">
+<link rel="stylesheet" type="text/css" href="/resources/library/unfcAuth/shinhan-ux.css?20260205113150072">
+
+<script type="text/javascript" src="/resources/library/jquery/jquery-1.11.3.min.js"></script>
+		<script type="text/javascript" src="/resources/library/jquery/plugin/jquery.blockUI-2.39.js"></script>
+		<script type="text/javascript" src="/resources/library/jquery/plugin/jquery-ui.min.js"></script>
+	<script type="text/javascript" src="/resources/library/polyfill/polyfill.js"></script>
+
+<script type="text/javascript" src="/resources/library/realgrid/realgridjs-lic.js"></script>
+	<script type="text/javascript" src="/resources/library/realgrid/jszip.1.1.48.min.js"></script>
+<script type="text/javascript" src="/resources/library/realgrid/realgridjs.1.1.48.min.js"></script>
+<script type="text/javascript" src="/resources/library/realgrid/realgridjs-api.1.1.48.js"></script>
+
+<script type="text/javascript" src="/resources/library/ckeditor/ckeditor.js"></script>
+
+<script type="text/javascript" src="/resources/library/jquery/plugin/jquery.mask.js?20260205113150073"></script>
+<script type="text/javascript" src="/resources/library/jquery/plugin/jquery.extends.js?20260205113150073"></script>
+<script type="text/javascript" src="/resources/library/jquery/plugin/jquery.form.js"></script>
+<script type="text/javascript" src="/resources/library/tlc.common.js?20260205113150073"></script>
+<script type="text/javascript" src="/resources/library/tlc.constants.js?20260205113150073"></script>
+<script type="text/javascript" src="/resources/library/tlc.message.js?20260205113150073"></script>
+<script type="text/javascript" src="/resources/library/tlc.biz.js?20260205113150073"></script>
+<script type="text/javascript" src="/resources/library/recsee-api.js"></script>
+
+<script type="text/javascript" src="/resources/library/scwb/SCWBCon.js?20260205113150073"></script>
+	<script type="text/javascript">
+			SCWBCon_MULTI_SET_FramePage(window.location.host, document.title, "00110001","000010");
+			</script>
+		<script type="text/javascript" src="/resources/library/mTranskey/transkey/transkey.js"></script>	
+	<script type="text/javascript" src="/transkeyServlet?op=getToken&1770258710073"></script>
+	<script type="text/javascript">
+		var transkey_surl ="/transkeyServlet";
+	</script>
+	<link rel="stylesheet" type="text/css" href="/resources/library/mTranskey/transkey/transkey.css" /> 
+<script type="text/javascript" src="/resources/library/AOS2/include.js"></script>
+	<script type="text/javascript" src="/resources/library/tlc.e2e.js?20260205113150073"></script>
+<script>tlc.Message.putAll({CST00478:"첨부파일의 용량이 초과하였습니다.({0}/{1})",CST00479:"첨부 가능한 확장자가 아닙니다.",CST00484:"조회 결과가 없습니다.",CST00503:"첨부파일은 최대 {0}개 까지 업로드 가능합니다.",CST00393:"잘못된 요청입니다.",CST00515:"{0}은(는) 금칙어 입니다. \n 삭제 처리 되었습니다.",CST00516:"로그아웃 하시겠습니까?",CST00480:"{0}은(는) 필수입력입니다.",CST00523:"{0} 초 이후 세션이 종료됩니다.\n세션시간을 연장 하시겠습니까?",CST00524:"세션 연장 시간이 초과 하였습니다.\n로그아웃 합니다.",CST00536:"다중창은 {0}개까지만 호출 가능합니다.",CST00537:"{0} 화면과 {1} 화면은 동시에 호출할 수 없습니다.",CST00541:"Internet Explorer에서만 지원하는 기능입니다.",CST00436:"M-OTP 인증번호 생성 중 오류가 발생 하였습니다.\n{0}",CST00403:"{0}(은)는 {1}자 까지만 입력 가능합니다.",CST00550:"LSP앱이 설치되지 않았습니다. 설치하시겠습니까?",CST00560:"PC에서만 지원되는 기능입니다.",CST00726:"해당년월은 마감이 되지 않았습니다.",CST00463:"<span style='font-size:20px;font-weight:bold;'>PDF뷰어가 작동되지 않아 진행이 불가합니다. 확인 바랍니다.</span><br><br><span style='font-weight:bold;line-height:2'>1. PDF뷰어(PDFViewerX)가 실행되지 않을 경우</span><br>&nbsp;&nbsp;&nbsp;&nbsp;1) 바탕화면에 <font color='red'><b>PDF뷰어(PDFViewerX)아이콘</b></font>이 있는 지 확인합니다.<br>&nbsp;&nbsp;&nbsp;&nbsp;2) PDF뷰어(PDFViewerX)아이콘을 더블클릭 하여 PDF뷰어(PDFViewerX)를 실행합니다.<br><br><span style='font-weight:bold;line-height:2'>2. PDF뷰어(PDFViewerX)가 정상적으로 설치가 안되어 있을 경우</span><br>&nbsp;&nbsp;&nbsp;&nbsp;1) 바탕화면에 PDF뷰어(PDFViewerX) 아이콘이 없을 경우<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color='red'><b>로그인 페이지 하단의 프로그램 설치 버튼 클릭</b></font> 하여 설치 페이지로 이동 후 <br> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PDF뷰어(PDFViewerX)를 반드시 설치하신 뒤에 재접속하시기 바랍니다.",CST00587:"장시간 미사용 또는\n다른 기기에서 접속을 차단하여\n종료됩니다.\n(문의 전화 : {0})",CST00553:"S.ring App이 설치되지 않았습니다.\n신한모바일보안에서 설치 후 사용하시기 바랍니다.",CST00375:"FC님 휴대폰(알림톡)으로<br>연락금지(두낫콜) 해제 / 야간영업 동의를 위한<br>홈페이지 경로(URL)가 전송 되었습니다.",CST00377:"<span style='font-size:18px;font-weight:bold;'>연락금지(두낫콜) 해제 및 야간영업 동의가 필요한 고객입니다.</span><br><span style='text-align:left'>(야간 : 당일 21:00 ~ 익일 08:00)<br></span><br><br><font class='fl' style='text-align:left'>♣ 신청경로</font><br><font class='fl ml15 mb0' style='text-align:left'>신한라이프홈페이지 > 이용안내 및 신고센터 > 개인정보보호 > 연락금지(두낫콜) 및 야간영업금지 해제</font><br><br><font class='fl' style='text-align:left'>♣ [신청경로 URL받기]</font><br><font class='fl ml15 mb0' style='text-align:left'>FC님의 휴대폰(알림톡)으로 전송됩니다.</font>",CST00378:"{0}님은 야간영업 동의 신청 고객입니다.<br><br>신청일자 : {1}<br><br>신청경로 : 신한라이프 홈페이지",CST00379:"<span style='font-size:18px;font-weight:bold;'>연락금지(두낫콜) 해제가 필요한 고객입니다.</span><br><br><font class='fl' style='text-align:left'>♣ 신청경로</font><br><font class='fl ml15 mb0' style='text-align:left'>신한라이프홈페이지 > 이용안내 및 신고센터 > 개인정보보호 > 연락금지(두낫콜) 및 야간영업금지 해제</font><br><br><font class='fl' style='text-align:left'>♣ [신청경로 URL받기]</font><br><font class='fl ml15 mb0' style='text-align:left'>FC님의 휴대폰(알림톡)으로 전송됩니다.</font>",CST00380:"<span style='font-size:18px;font-weight:bold;'>야간영업 동의가 필요한 고객입니다.</span><br><span style='text-align:left'>(야간 : 당일 21:00 ~ 익일 08:00)<br></span><br><br><font class='fl' style='text-align:left'>♣ 신청경로</font><br><font class='fl ml15 mb0' style='text-align:left'>신한라이프홈페이지 > 이용안내 및 신고센터 > 개인정보보호 > 연락금지(두낫콜) 및 야간영업금지 해제</font><br><br><font class='fl' style='text-align:left'>♣ [신청 경로 URL받기]</font><br><font class='fl ml15 mb0' style='text-align:left'>FC님의 휴대폰(알림톡)으로 전송됩니다.</font>",CST00398:"세션이 만료되어 로그인화면으로 이동합니다.",CST00525:"{0}",CST01940:"{0}가 존재하지 않습니다.",CST01941:"{0}이 아닙니다.",CST01954:"{0} 지급부터 조회 가능합니다.",CST01955:"{0} 마감부터 조회 가능합니다.",CST01960:"기존 설계가 초기화됩니다. \n계속 진행하시겠습니까?",CST00392:"{0}에 실패하였습니다.",CST01654:"출력 요청이 완료 되었습니다.",CST00497:"{0}(은)는 최대 {1}까지 가능합니다.",CST00645:"{0} 입니다."});</script><script>tlc.Constants.set({SfaLogiMdiumCd:{SASM:"SASM",SATP:"SATP",OMNI:"OMNI",SSO:"SSO",WEB:"WEB",LNTP:"LNTP",LNSM:"LNSM",FCCTR:"FCCTR",ZZ:"ZZZZ"},SbsnChnnPopuBlltPsitCd:{MAIN_PP:"01",MENU_PP:"02",MAIN_BIG_PP:"03",ZZ:"ZZ"},ComsChnnCd:{CM:"CM",DM:"DM",GA:"GA",TA:"TA",FC:"FC",HD:"HD",SH:"SH",HY:"HY",ZZ:"ZZ"},OgnzAsrtCd:{INTG_CD_ID:"OGNZ_ASRT_CD",LFC:"01",GA:"02",COOP:"03",HBRD:"04",TEN_TO_FOUR:"05",FINC:"06",BNCS:"07",CST_SUO_CNTR:"08",DAEGU_DICTL:"09",SOHO:"10",FM:"11",SMART_ITRN:"12",WM:"13",EDCT_CNTR:"14",TFC:"15",DRC_SLN:"31",SBSN_1_DRTM:"32",SBSN_2_DRTM:"33",H_CB_CHNN:"34",SBSN_3_DRTM:"35",ETRP_ANN:"36",NEW_PRJC:"37",HDOF:"99",ZZ:"ZZ"},SbsnIptnHtTc:{START_TIME:"0801",DARK_SBSN_IPTN_STRT_HT_TC:"2100",DARK_SBSN_IPTN_END_HT_TC:"0800"},YesNoTyp:{YES:"Y",NO:"N",ZZ:"ZZ",Z:"Z"},SbsnOgnzTypeCd:{IN:"IN",RO:"RO",BO:"BO",LO:"LO",RM:"RM",TO:"TO",ZZ:"ZZ"},UnfcAhrzAhrzTypeCd:{SIMPLE:"simple",SIGN:"sign",IDENTITY:"identity",SSN:"ssn",MID:"mid"},UnfcAhrzSvcIdCd:{CST000000109:"CST000000109",CST000000112:"CST000000112",CST000000118:"CST000000118"},DuesMagOgnzNo:{CD_0993117:"0993117",CD_0993129:"0993129",CD_0993138:"0993138",CD_0995400:"0995400",CD_0980027:"0980027",CD_0993116:"0993116",CD_0993110:"0993110",CD_0993195:"0993195",CD_0993136:"0993136",CD_0995100:"0995100",CD_0993194:"0993194",CD_0995413:"0995413",CD_0993132:"0993132",CD_0993190:"0993190",CD_0993146:"0993146",ZZZZZZZ:"ZZZZZZZ"},SfaScpsCd:{INTG_CD_ID:"SFA_SCPS_CD",RO:"01",BM:"02",SM:"03",FC:"04",BOS:"05",STAFF:"06",STDN:"07",DSAPP:"08",GFC:"09",AGOF_RRSN:"10",BRHE:"11",BRMA:"12",GNRF:"13",GBM:"14",CDPE:"15",GA_BSGL:"16",GA_DSGN_MNGR:"17",GSL:"18",SSL:"19",ESL:"20",DSJ_BRMA:"21",EDU_SUO_MNGR:"22",EXQP:"23",AM:"25",FM:"26",ZZ:"ZZ"},PrafTypeCd:{INTG_CD_ID:"PRAF_TYPE_CD",IDJ:"01",PLNR:"02",AGMA:"03",CLC_USVT:"04",EXQP:"05",SAGB_PRSN:"06",SAGB_EMPL:"07",CROS_CLC_PLNR:"08",CPAG_DUTJ_OFCR:"91",SBCON_STF:"97",SUPS_EMPL:"99",ZZ:"ZZ"},OgnzAsrtDtptCd:{GEN_BROF:"111",RM_BO:"114",GN_BO:"151",WIN_CNTR:"152",FAM_CNTR:"153",PTNR_CNTR:"154",INCU_CNTR:"155",HYB_BO:"156",CA_BO:"157",GEN_HDOF:"990",VM:"461",ACE:"462",GEN_DV:"993",SRTG_DV:"994",CA_DV:"995",ZZZ:"ZZZ"},LicoSseEvntTyp:{GOOD:"GOOD",SENA:"SENA",STRQ:"STRQ",PROG:"PROG",SRIT:"SRIT",INTY:"INTY",ERIT:"ERIT",ERRO:"ERRO"}});</script><script type="text/javascript" src="/resources/library/components/tlc.tab.js?20260205113150074"></script>
+<script type="text/javascript" src="/resources/library/components/tlc.paging.js?20260205113150074"></script>
+<script type="text/javascript" src="/resources/library/components/tlc.table.js?20260205113150074"></script>
+<script type="text/javascript" src="/resources/library/components/tlc.calendar.js?20260205113150074"></script>
+<script type="text/javascript" src="/resources/library/components/tlc.popup.js?20260205113150074"></script>
+<script type="text/javascript" src="/resources/library/components/tlc.fileupload.js?20260205113150074"></script>
+<script type="text/javascript" src="/resources/library/components/tlc.org.js?20260205113150074"></script>
+<script type="text/javascript" src="/resources/library/components/tlc.ai.js?20260205113150074"></script>
+
+<script type="text/javascript" src="/resources/library/orchestra/es6-promise.auto.min.js?20260205113150074"></script>
+<script type="text/javascript" src="/resources/library/orchestra/html2canvas.js?20260205113150074"></script>
+
+<!-- AI Lico -->
+<script>
+$(function() {
+	//화면 meta scale 계산
+	tlc.UI.viewPortInit();
+	
+	// 로그인 사용자 확인
+	if(tlc.Biz.isLogin()) {
+		
+		// 로그인 사용자가 다를 경우 로그아웃 처리
+		if(tlc.Biz.getLoginInfo().fcPrafNo !== "00059005") {
+			
+			tlc.Biz.logout(true);
+		}
+	}
+	
+	// 서버 시간 설정
+	tlc.Utils.setSvrDttm("20260205113150");
+
+	// 상수 파라미터
+	var constants = {};
+	
+	// SYSTEM
+	constants.SYSTEM = {
+			SERVER_TYEP : "PROD",
+			OP_SYS_FLG : "Y",
+			IS_INTERNAL : "false",
+			KEYPAD_VITA_YN : "Y",
+			MDM_USE_FLG : "Y"
+	};
+	
+	// 동영상
+	constants.VID = {
+		vidUrl : "http://epassfn.hscdn.com/FKMS/Orangelife"
+	};
+	
+	// 리포트 호출 URL - RD 업체
+	constants.RD = {
+		reportUrl : "https://eform.shinhanlife.co.kr:10043/PreviewServer/html5/rptviewer.jsp"
+		, eappUrl : "https://eform.shinhanlife.co.kr:10043/PreviewServer/html5/signviewer.jsp"	
+		, eappUrl2 : "https://eform.shinhanlife.co.kr:10043/PreviewServer/html5/omni/mmlSave.jsp"
+		, eappUrl3 	: "https://eform.shinhanlife.co.kr:10043/PreviewServer/html5/omni/mmlViewer.jsp"
+		, pdfUrl : "https://eform.shinhanlife.co.kr:10043/PreviewServer/html5/pdfviewer/web/viewer.jsp"
+		, exeUrl : "https://localhost:19681/CxClientAgent/service/"
+	};
+	constants.Map = {
+			defaultLat : "37.560752013737016",
+			defaultLon : "126.97248786988496",
+			restKey : "ec8ae282ad830d4017f84e48a91193e3"
+	};
+
+	constants.KAKAO = {
+			javascriptKey : "ec8ae282ad830d4017f84e48a91193e3"
+	};
+	
+	constants.OMNIDOMAIN = {
+			url : "https://omni.shinhanlife.co.kr"
+	};
+	
+	// TSA
+	constants.TSA = {
+		caDn 	: "cn=KISA RootCA 4,ou=Korea Certification Authority Central,o=KISA,c=KR"	
+		, dirUrl 	: "ldap://dir.signkorea.com:389"
+		, skipDateCheckThisCN 	: "SignKoreaTS2048"
+	};
+	
+	// 모바일녹취
+	constants.MOBLVREC = {
+		moblVrecUrl 	: "https://mrec.shinhanlife.co.kr:15349"	
+		, moblVrecWssUrl 	: "wss://mrec.shinhanlife.co.kr:28882"
+	};
+	//내부망녹취
+	constants.INTRVREC = {
+		intrVrecUrl 	: "https://sring.shinhanlife.co.kr:28080"
+	};
+	
+	// 상수 등록
+	tlc.Constants.set(constants);
+}());
+$("document").ready(function(e){
+	// 메일팝업
+	$("[data-href='comanga003p']").on('click', function(){
+		var options ={
+			screenId : "comanga003p"
+			, width: 800
+			, height: 650
+			, title: "메일팝업"
+			, param : {
+				loginInfo : tlc.Biz.getLoginInfo()
+			}
+			, Event : {
+				result : function(data){
+					tlc.UI.alert("메일이 보내졌습니다.");
+				}
+			}
+		};
+		tlc.ui.Popup.open(options);
+	});	
+	//전달된 파라미터 있을시(보장분석 전달) 해당 파라미터 저장
+	//보장 분석 연동 임시
+	var _getParam = tlc.Utils.returnSearchObj(location.href)
+	if(!tlc.Utils.isEmpty(_getParam)){
+		//예시 etplNo - >보장 분석 설계 ID
+		if(_getParam.hasOwnProperty("etplNo")){
+			document.cookie = "bojangParam="+encodeURIComponent(JSON.stringify(_getParam))+"; max-age=300";
+		}
+	}
+	
+	// 로그인 사용자 확인
+	if(tlc.Biz.isLogin()) {
+		//SSO 토큰이 유효하지 않을 경우 로그아웃 처리
+		if(!tlc.Biz.isSSO() && "Y" !== "Y") {
+			var helpDeskTelno = "02-3455-4119";	//default
+			tlc.UI.alert("CST00587",helpDeskTelno,function() {
+				tlc.Biz.logout(true);	
+			});			
+		}
+		//미러링 관련 이벤트 수신 연결
+		tlc.Utils.addMirroringMessageEvent();
+		//외부 전달된 파라미터 메인화면(각메뉴 호출 부모창)에서만 처리
+		//보장 분석 연동 임시
+		var bojangParam =  decodeURIComponent(tlc.Utils.nvl(tlc.Utils.getCookie("bojangParam")));
+		if(location.href.indexOf("comansm001m") > -1 && !tlc.Utils.isEmpty(bojangParam)){
+			document.cookie = "bojangParam=; max-age=-1";
+			//추후 이동 화면 확정시 다시 주석 풀기
+			tlc.UI.goTabPage("qmiltsm002m", JSON.parse(bojangParam));
+		}
+	}
+})
+</script><script type="text/javascript" src="../../../resources/biz/co/man/sm/comansm001m.js?20260205113150"></script>
+</head>
+<body class="pc scrollY" oncontextmenu="return false" >
+	<!--추후 CSS 요청 뒤 바꾸기  -->
+	<!-- floatingRecord -->
+	<div class="floatingRecord none">
+		<div class="box">
+			<div class="phone" id="floating_ctctCursCd">소프트폰</div>
+			<div class="name" id="floating_cstHanNm"><span>성정들</span> 님</div>
+			<div class="time" id="floating_tlcaStrtDt">00:00:05</div> <!-- class="on" 추가 시 동그라미 빨간색으로 바뀜 -->
+
+			<!-- 일반통화중 : s -->
+			<div class="callArea" id="floating_genCtlc">
+				<button class="btn" id="floating_mktnAgrIvr">마케팅동의</button>
+				<button class="btn" id="floating_etplAgrIvr">가설동의</button>
+			</div>
+			<!-- 일반통화중 : e -->
+
+			<!-- ARS(마케팅동의/가설동의 녹취) 통화중 : s -->
+			<div class="callArea" id="floating_arsCtlc">
+				<p class="ars">ARS통화중</p>
+				<button class="call" id="floating_arsTlphAgrCan">전화동의 취소</button>
+			</div>
+			<!-- ARS(마케팅동의/가설동의 녹취) 통화중 : e -->
+
+			<button class="btnMute" id="floating_btn_mute">음소거</button>
+			<button class="btnSpeaker" id="floating_btn_speakerPhone">스피커</button>
+			<button class="btnQuit" id="floating_btn_quit">종료</button>
+		</div>
+	</div>
+	<!--// floatingRecord -->
+	
+	<div id="wrap">
+		<header id="header">
+			<div class="headerWrap">
+				<div class="headerCont">
+					<a href="#none" class="btnAllMenu">전체메뉴</a>
+					<h1><a href="#none" class="logo">ShinhanLife</a></h1>
+					<div class="gnbWrap">
+						<ul id="gnb">
+							<li><a href="#none" data-menu-id="100000001000000" data-param="am">AiTOM(활동관리)</a><div class="subBox am"><div class="subWrap" ><div class="subDep" ><a href="#none" data-menu-id="100000001010000" data-sppo-menu-id="100000001000000">소득목표관리</a><ul><li><a href="#none" data-href="isitssm003m" data-menu-nm="소득목표설정" data-menu-id="100000001010300" data-sppo-menu-id="100000001010000">소득목표설정</a></li><li><a href="#none" data-href="isitssm010m" data-menu-nm="소득목표설정조회" data-menu-id="100000001010400" data-sppo-menu-id="100000001010000">소득목표설정조회</a></li></ul></div><div class="subDep" ><a href="#none" data-menu-id="100000001020000" data-sppo-menu-id="100000001000000">AiTOM Planner</a><ul><li><a href="#none" data-href="amitmsm008m" data-menu-nm="aitom calendar" data-menu-id="100000001020200" data-sppo-menu-id="100000001020000">AiTOM Calendar</a></li><li><a href="#none" data-href="amitmsm001m" data-menu-nm="활동 계획" data-menu-id="100000001020100" data-sppo-menu-id="100000001020000">활동 계획</a></li><li><a href="#none" data-href="amitmsm019m" data-menu-nm="활동리포트" data-menu-id="100000001020500" data-sppo-menu-id="100000001020000">활동리포트</a></li></ul></div><div class="subDep" ><a href="#none" data-menu-id="100000001030000" data-sppo-menu-id="100000001000000">코칭</a><ul><li><a href="#none" data-href="amitmsm027m" data-menu-nm="grow 코칭플래너" data-menu-id="100000001030800" data-sppo-menu-id="100000001030000">GROW 코칭플래너</a></li><li><a href="#none" data-href="amccgsm004m" data-menu-nm="grow 코칭플래너 학습현황" data-menu-id="100000001030200" data-sppo-menu-id="100000001030000">GROW 코칭플래너 학습현황</a></li><li><a href="#none" data-href="amccgsm005m" data-menu-nm="grow 코칭플래너 진도현황" data-menu-id="100000001030300" data-sppo-menu-id="100000001030000">GROW 코칭플래너 진도현황</a></li><li><a href="#none" data-href="amitmsm020m" data-menu-nm="코칭면담" data-menu-id="100000001030400" data-sppo-menu-id="100000001030000">코칭면담</a></li><li><a href="#none" data-href="amccgsm006m" data-menu-nm="코칭 리스트" data-menu-id="100000001030500" data-sppo-menu-id="100000001030000">코칭 리스트</a></li><li><a href="#none" data-href="amstssm003m" data-menu-nm="코칭 통계" data-menu-id="100000001030600" data-sppo-menu-id="100000001030000">코칭 통계</a></li></ul></div><div class="subDep" ><a href="#none" data-menu-id="100000001040000" data-sppo-menu-id="100000001000000">통계</a><ul><li><a href="#none" data-href="amitmsm011m" data-menu-nm="fc-고객별 활동내역 조회" data-menu-id="100000001040100" data-sppo-menu-id="100000001040000">FC-고객별 활동내역 조회</a></li><li><a href="#none" data-href="amstssm001m" data-menu-nm="aitom score조회" data-menu-id="100000001040200" data-sppo-menu-id="100000001040000">AiTOM Score조회</a></li><li><a href="#none" data-href="amstssm002m" data-menu-nm="aitom report" data-menu-id="100000001040300" data-sppo-menu-id="100000001040000">AiTOM Report</a></li><li><a href="#none" data-href="amitmsm012m" data-menu-nm="통합 메모 조회" data-menu-id="100000001040400" data-sppo-menu-id="100000001040000">통합 메모 조회</a></li><li><a href="#none" data-href="amccgsm001m" data-menu-nm="fc 입력현황 조회" data-menu-id="100000001040500" data-sppo-menu-id="100000001040000">FC 입력현황 조회</a></li><li><a href="#none" data-href="amccgsm003m" data-menu-nm="접속현황 조회" data-menu-id="100000001040600" data-sppo-menu-id="100000001040000">접속현황 조회</a></li></ul></div><div class="subDep" ><a href="#none" data-menu-id="100000001060000" data-sppo-menu-id="100000001000000">고객감동</a><ul><li><a href="#none" data-href="amitmsm001m" data-menu-nm="따뜻한 행복" data-menu-id="100000001060100" data-sppo-menu-id="100000001060000" data-param="WHPP">따뜻한 행복</a></li><li><a href="#none" data-href="amcspsm027m" data-menu-nm="스마일on" data-menu-id="100000001061300" data-sppo-menu-id="100000001060000">스마일ON</a></li><li><a href="#none" data-href="amcspsm035m" data-menu-nm="스마일on 적립현황" data-menu-id="100000001061400" data-sppo-menu-id="100000001060000">스마일ON 적립현황</a></li><li><a href="#none" data-href="amitmsm001m" data-menu-nm="우수고객프로그램" data-menu-id="100000001060500" data-sppo-menu-id="100000001060000" data-param="CMPGM,N05">우수고객프로그램</a></li><li><a href="#none" data-href="amitmsm001m" data-menu-nm="이관고객캠페인" data-menu-id="100000001061900" data-sppo-menu-id="100000001060000" data-param="CTTR_CST">이관고객캠페인</a></li><li><a href="#none" data-href="amitmsm001m" data-menu-nm="계약고객캠페인" data-menu-id="100000001060400" data-sppo-menu-id="100000001060000" data-param="CMPGM">계약고객캠페인</a></li><li><a href="#none" data-href="amitmsm001m" data-menu-nm="가망고객캠페인" data-menu-id="100000001061800" data-sppo-menu-id="100000001060000" data-param="LEAD">가망고객캠페인</a></li><li><a href="#none" data-href="amcspsm009m" data-menu-nm="가망고객fc배분등록" data-menu-id="100000001060700" data-sppo-menu-id="100000001060000">가망고객FC배분등록</a></li><li><a href="#none" data-href="amcspsm008m" data-menu-nm="계약고객캠페인 통계" data-menu-id="100000001060600" data-sppo-menu-id="100000001060000">계약고객캠페인 통계</a></li><li><a href="#none" data-href="amcspsm011m" data-menu-nm="가망고객캠페인 통계" data-menu-id="100000001060800" data-sppo-menu-id="100000001060000">가망고객캠페인 통계</a></li><li><a href="#none" data-href="amcspsm039m" data-menu-nm="고객기반 활동 현황" data-menu-id="100000001061500" data-sppo-menu-id="100000001060000">고객기반 활동 현황</a></li><li><a href="#none" data-href="amcspsm037m" data-menu-nm="따뜻한 행복 모니터링" data-menu-id="100000001061600" data-sppo-menu-id="100000001060000">따뜻한 행복 모니터링</a></li><li><a href="#none" data-href="amcspsm038m" data-menu-nm="따뜻한 행복 실천현황" data-menu-id="100000001061700" data-sppo-menu-id="100000001060000">따뜻한 행복 실천현황</a></li></ul></div><div class="subDep" ><a href="#none" data-menu-id="100000001110000" data-sppo-menu-id="100000001000000">허브플러스</a><ul><li><a href="#none" data-href="isopfsm001m" data-menu-nm="허브플러스" data-menu-id="100000001110600" data-sppo-menu-id="100000001110000">허브플러스</a><ul><li><a href="#none" data-href="isopfsm060m" data-menu-nm="관심고객" data-menu-id="100000001110610" data-sppo-menu-id="100000001110600">관심고객</a></li><li><a href="#none" data-href="isopfsm070m" data-menu-nm="밸류업db" data-menu-id="100000001110620" data-sppo-menu-id="100000001110600">밸류업DB</a></li></ul></li><li><a href="#none" data-href="isopfsm062m" data-menu-nm="db월간계획" data-menu-id="100000001110800" data-sppo-menu-id="100000001110000">DB월간계획</a></li></ul></div><div class="subDep" ><a href="#none" data-menu-id="100000001080000" data-sppo-menu-id="100000001000000">스마트보장분석</a><ul><li><a href="#none" data-href="fpcvasm001m" data-menu-nm="스마트보장분석" data-menu-id="100000001080100" data-sppo-menu-id="100000001080000">스마트보장분석</a></li></ul></div><div class="subDep" ><a href="#none" data-menu-id="100000001090000" data-sppo-menu-id="100000001000000">Recruiting</a><ul><li><a href="#none" data-href="fmfimsm015m" data-menu-nm="sol recruiting" data-menu-id="100000001091000" data-sppo-menu-id="100000001090000">SOL Recruiting</a></li><li><a href="#none" data-href="fmfimsm001m" data-menu-nm="후보자 등록" data-menu-id="100000001090100" data-sppo-menu-id="100000001090000">후보자 등록</a></li><li><a href="#none" data-href="fmfimsm006m" data-menu-nm="ts(지점) 면접자 조회" data-menu-id="100000001090200" data-sppo-menu-id="100000001090000">TS(지점) 면접자 조회</a></li><li><a href="#none" data-href="fmfimsm010m" data-menu-nm="서류승인(위촉, 갱신 등)" data-menu-id="100000001090500" data-sppo-menu-id="100000001090000">서류승인(위촉, 갱신 등)</a></li><li><a href="#none" data-href="fmfimsm014m" data-menu-nm="후보자 진행상태 조회" data-menu-id="100000001090700" data-sppo-menu-id="100000001090000">후보자 진행상태 조회</a></li><li><a href="#none" data-href="amcncsm001m" data-menu-nm="팝업 이벤트" data-menu-id="100000001090800" data-sppo-menu-id="100000001090000">팝업 이벤트</a></li><li><a href="#none" data-href="fmfimsm018m" data-menu-nm="fc vision center" data-menu-id="100000001091300" data-sppo-menu-id="100000001090000">FC VISION CENTER</a></li></ul></div><div class="subDep" ><a href="#none" data-menu-id="100000001100000" data-sppo-menu-id="100000001000000">오늘</a><ul><li><a href="#none" data-href="coopmsm001m" data-menu-nm="설정" data-menu-id="100000001100100" data-sppo-menu-id="100000001100000">설정</a></li><li><a href="#none" data-href="coopmsm030m" data-menu-nm="dashboard(대시보드)" data-menu-id="100000001100200" data-sppo-menu-id="100000001100000">Dashboard(대시보드)</a></li><li><a href="#none" data-href="coopmsm040m" data-menu-nm="통계" data-menu-id="100000001100300" data-sppo-menu-id="100000001100000">통계</a></li><li><a href="#none" data-href="coopmsm010m" data-menu-nm="fc이벤트설정" data-menu-id="100000001100500" data-sppo-menu-id="100000001100000">FC이벤트설정</a></li><li><a href="#none" data-href="coopmsm020m" data-menu-nm="fc이벤트 현황" data-menu-id="100000001100600" data-sppo-menu-id="100000001100000">FC이벤트 현황</a></li><li><a href="#none" data-href="coopmsm050m" data-menu-nm="1:1문의관리" data-menu-id="100000001101400" data-sppo-menu-id="100000001100000">1:1문의관리</a></li></ul></div><div class="subDep" ><a href="#none" data-menu-id="100000001120000" data-sppo-menu-id="100000001000000">WM센터</a><ul><li><a href="#none" data-href="amfpcsm001m" data-menu-nm="wm센터" data-menu-id="100000001120100" data-sppo-menu-id="100000001120000">WM센터</a></li></ul></div></div></div></li><li><a href="#none" data-menu-id="100000002000000" data-param="cc">고객관리</a><div class="subBox cc"><div class="subWrap" ><div class="subDep" ><a href="#none" data-menu-id="100000002010000" data-sppo-menu-id="100000002000000">고객등록</a><ul><li><a href="#none" data-href="ccrsmsm001m" data-menu-nm="가입설계동의" data-menu-id="100000002010100" data-sppo-menu-id="100000002010000">가입설계동의</a></li><li><a href="#none" data-href="ccismsm004m" data-menu-nm="고객등록(단체고객)" data-menu-id="100000002010300" data-sppo-menu-id="100000002010000">고객등록(단체고객)</a></li></ul></div><div class="subDep" ><a href="#none" data-menu-id="100000002020000" data-sppo-menu-id="100000002000000">고객조회</a><ul><li><a href="#none" data-href="ccismsm024m" data-menu-nm="고객통합정보" data-menu-id="100000002021000" data-sppo-menu-id="100000002020000">고객통합정보</a></li><li><a href="#none" data-href="ccismsm001m" data-menu-nm="고객리스트조회" data-menu-id="100000002020100" data-sppo-menu-id="100000002020000">고객리스트조회</a></li><li><a href="#none" data-href="ccismsm017m" data-menu-nm="고객통합접촉정보" data-menu-id="100000002020200" data-sppo-menu-id="100000002020000">고객통합접촉정보</a></li><li><a href="#none" data-href="ccismsm018m" data-menu-nm="고객삭제예정리스트" data-menu-id="100000002020300" data-sppo-menu-id="100000002020000">고객삭제예정리스트</a></li><li><a href="#none" data-href="ccismsm020m" data-menu-nm="마케팅동의 대상자 조회 " data-menu-id="100000002020400" data-sppo-menu-id="100000002020000">마케팅동의 대상자 조회 </a></li><li><a href="#none" data-href="ccismsm034m" data-menu-nm="연락금지(두낫콜)고객조회" data-menu-id="100000002020900" data-sppo-menu-id="100000002020000">연락금지(두낫콜)고객조회</a></li><li><a href="#none" data-href="ccismsm031m" data-menu-nm="변액적합성 진단이력" data-menu-id="100000002020500" data-sppo-menu-id="100000002020000">변액적합성 진단이력</a></li><li><a href="#none" data-href="ccismsm037m" data-menu-nm="안내장발송이력" data-menu-id="100000002020700" data-sppo-menu-id="100000002020000">안내장발송이력</a></li><li><a href="#none" data-href="ccismsm045m" data-menu-nm="외화적합성 진단이력" data-menu-id="100000002021200" data-sppo-menu-id="100000002020000">외화적합성 진단이력</a></li></ul></div><div class="subDep" ><a href="#none" data-menu-id="100000002030000" data-sppo-menu-id="100000002000000">고객정보변경</a><ul><li><a href="#none" data-href="cccsmsm001m" data-menu-nm="정보변경고객리스트" data-menu-id="100000002030100" data-sppo-menu-id="100000002030000">정보변경고객리스트</a></li></ul></div><div class="subDep" ><a href="#none" data-menu-id="100000002040000" data-sppo-menu-id="100000002000000">SOL 터칭</a><ul><li><a href="#none" data-href="ccismsm015m" data-menu-nm="sol 터칭" data-menu-id="100000002040100" data-sppo-menu-id="100000002040000">SOL 터칭</a></li></ul></div><div class="subDep" ><a href="#none" data-menu-id="100000002060000" data-sppo-menu-id="100000002000000">우수고객관리</a><ul><li><a href="#none" data-href="ccismsm033m" data-menu-nm="우수고객조회" data-menu-id="100000002060100" data-sppo-menu-id="100000002060000">우수고객조회</a></li></ul></div><div class="subDep" ><a href="#none" data-menu-id="100000002070000" data-sppo-menu-id="100000002000000">통계</a><ul><li><a href="#none" data-href="ccismsm042m" data-menu-nm="신계약 고객 마케팅동의 통계" data-menu-id="100000002070100" data-sppo-menu-id="100000002070000">신계약 고객 마케팅동의 통계</a></li><li><a href="#none" data-href="ccismsm043m" data-menu-nm="보유고객 마케팅동의 통계" data-menu-id="100000002070200" data-sppo-menu-id="100000002070000">보유고객 마케팅동의 통계</a></li></ul></div></div></div></li><li><a href="#none" data-menu-id="100000003000000" data-param="qm">설계/청약</a><div class="subBox qm"><div class="subWrap" ><div class="subDep" ><a href="#none" data-menu-id="100000003010000" data-sppo-menu-id="100000003000000">가입설계</a><ul><li><a href="#none" data-href="qmiltsm002m" data-menu-nm="가입설계" data-menu-id="100000003010100" data-sppo-menu-id="100000003010000" data-param="01">가입설계</a></li><li><a href="#none" data-href="qmiltsm022m" data-menu-nm="세트/비교설계" data-menu-id="100000003010800" data-sppo-menu-id="100000003010000">세트/비교설계</a></li><li><a href="#none" data-href="qmiltsm002m" data-menu-nm="전환설계" data-menu-id="100000003010200" data-sppo-menu-id="100000003010000" data-param="02">전환설계</a></li><li><a href="#none" data-href="qmiltsm019m" data-menu-nm="오늘가입설계이력" data-menu-id="100000003010400" data-sppo-menu-id="100000003010000">오늘가입설계이력</a></li><li><a href="#none" data-href="qmiltsm031m" data-menu-nm="dashboard(대쉬보드)" data-menu-id="100000003010600" data-sppo-menu-id="100000003010000">Dashboard(대쉬보드)</a></li><li><a href="#none" data-href="qmiltsm032m" data-menu-nm="통계" data-menu-id="100000003010700" data-sppo-menu-id="100000003010000">통계</a></li><li><a href="#none" data-href="qmiltsm060m" data-menu-nm="wau.uw 신청이력" data-menu-id="100000003011100" data-sppo-menu-id="100000003010000">WAU.UW 신청이력</a></li><li><a href="#none" data-href="qmiltsm080m" data-menu-nm="실손중복확인" data-menu-id="100000003011600" data-sppo-menu-id="100000003010000">실손중복확인</a></li><li><a href="#none" data-href="qmiltsm081m" data-menu-nm="상품판매예규" data-menu-id="100000003011700" data-sppo-menu-id="100000003010000">상품판매예규</a></li><li><a href="#none" data-href="qmiltsm071m" data-menu-nm="설계승인목록조회" data-menu-id="100000003012000" data-sppo-menu-id="100000003010000">설계승인목록조회</a></li></ul></div><div class="subDep" ><a href="#none" data-menu-id="100000003020000" data-sppo-menu-id="100000003000000">청약</a><ul><li><a href="#none" data-href="qmiltsm010m" data-menu-nm="설계이력" data-menu-id="100000003020100" data-sppo-menu-id="100000003020000">설계이력</a></li><li><a href="#none" data-href="qmappsm095m" data-menu-nm="청약진행내역조회" data-menu-id="100000003020036" data-sppo-menu-id="100000003020000">청약진행내역조회</a></li><li><a href="#none" data-href="qmappsm020m" data-menu-nm="계약심사 진행상태 조회" data-menu-id="100000003020200" data-sppo-menu-id="100000003020000">계약심사 진행상태 조회</a></li><li><a href="#none" data-href="qmappsm067m" data-menu-nm="계약서류모바일발송내역" data-menu-id="100000003020028" data-sppo-menu-id="100000003020000">계약서류모바일발송내역</a></li><li><a href="#none" data-href="qmappsm072m" data-menu-nm="계약서류 등기발송내역 조회" data-menu-id="100000003021000" data-sppo-menu-id="100000003020000">계약서류 등기발송내역 조회</a></li><li><a href="#none" data-href="qmappsm060m" data-menu-nm="해피콜처리결과조회" data-menu-id="100000003020030" data-sppo-menu-id="100000003020000">해피콜처리결과조회</a></li><li><a href="#none" data-href="qmappsm070m" data-menu-nm="셀프체킹 건별 현황 및 재발송" data-menu-id="100000003020029" data-sppo-menu-id="100000003020000">셀프체킹 건별 현황 및 재발송</a></li><li><a href="#none" data-href="qmappsm026m" data-menu-nm="신계약 청약관리(e sl이상)" data-menu-id="100000003020300" data-sppo-menu-id="100000003020000">신계약 청약관리(E SL이상)</a></li><li><a href="#none" data-href="pmepmsm034m" data-menu-nm="시그널 계약리스트" data-menu-id="100000003020400" data-sppo-menu-id="100000003020000">시그널 계약리스트</a></li><li><a href="#none" data-href="qmappsm037m" data-menu-nm="시그널 청약관리" data-menu-id="100000003020500" data-sppo-menu-id="100000003020000">시그널 청약관리</a></li><li><a href="#none" data-href="qmappsm035m" data-menu-nm="웰컴패키지(책자) 신청" data-menu-id="100000003020045" data-sppo-menu-id="100000003020000">웰컴패키지(책자) 신청</a></li><li><a href="#none" data-href="qmiltsm082m" data-menu-nm="상품설명서 이미지 조회" data-menu-id="100000003020046" data-sppo-menu-id="100000003020000">상품설명서 이미지 조회</a></li></ul></div><div class="subDep" ><a href="#none" data-menu-id="100000003030000" data-sppo-menu-id="100000003000000">진단신청</a><ul><li><a href="#none" data-href="qmappsm028m" data-menu-nm="건강진단대상현황" data-menu-id="100000003030100" data-sppo-menu-id="100000003030000">건강진단대상현황</a></li></ul></div><div class="subDep" ><a href="#none" data-menu-id="100000003080000" data-sppo-menu-id="100000003000000">부활</a><ul><li><a href="#none" data-href="qmreism001m" data-menu-nm="발행정보조회" data-menu-id="100000003080100" data-sppo-menu-id="100000003080000">발행정보조회</a></li><li><a href="#none" data-href="qmreism002m" data-menu-nm="청약/입금 (개인부활)" data-menu-id="100000003080400" data-sppo-menu-id="100000003080000">청약/입금 (개인부활)</a></li><li><a href="#none" data-href="qmreism006m" data-menu-nm="부활이자" data-menu-id="100000003080200" data-sppo-menu-id="100000003080000">부활이자</a></li><li><a href="#none" data-href="qmreism007m" data-menu-nm="부활대상" data-menu-id="100000003080300" data-sppo-menu-id="100000003080000">부활대상</a></li></ul></div></div></div></li><li><a href="#none" data-menu-id="100000005000000" data-param="pm">계약관리</a><div class="subBox pm"><div class="subWrap" ><div class="subDep" ><a href="#none" data-menu-id="100000005010000" data-sppo-menu-id="100000005000000">기계약관리</a><ul><li><a href="#none" data-href="pmepmsm001m" data-menu-nm="기계약list조회(실시간)" data-menu-id="100000005010100" data-sppo-menu-id="100000005010000">기계약List조회(실시간)</a></li><li><a href="#none" data-href="pmepmsm060m" data-menu-nm="기계약list조회(전일자)" data-menu-id="100000005011000" data-sppo-menu-id="100000005010000">기계약List조회(전일자)</a></li><li><a href="#none" data-href="pmepmsm032m" data-menu-nm="상세보장내용출력" data-menu-id="100000005010800" data-sppo-menu-id="100000005010000">상세보장내용출력</a></li><li><a href="#none" data-href="pmepmsm027m" data-menu-nm="사고보험금조회" data-menu-id="100000005010400" data-sppo-menu-id="100000005010000">사고보험금조회</a></li><li><a href="#none" data-href="pmepmsm024m" data-menu-nm="갱신대상계약list조회" data-menu-id="100000005010500" data-sppo-menu-id="100000005010000">갱신대상계약List조회</a></li><li><a href="#none" data-href="pmepmsm025m" data-menu-nm="더블포스트전환대상list조회" data-menu-id="100000005010600" data-sppo-menu-id="100000005010000">더블포스트전환대상List조회</a></li><li><a href="#none" data-href="pmepmsm031m" data-menu-nm="타수금fc계약list조회" data-menu-id="100000005010700" data-sppo-menu-id="100000005010000">타수금FC계약List조회</a></li><li><a href="#none" data-href="pmepmsm023m" data-menu-nm="기계약통계조회(e sl이상)" data-menu-id="100000005010200" data-sppo-menu-id="100000005010000">기계약통계조회(E SL이상)</a></li></ul></div><div class="subDep" ><a href="#none" data-menu-id="100000005020000" data-sppo-menu-id="100000005000000">청약계약관리</a><ul><li><a href="#none" data-href="pmapmsm001m" data-menu-nm="청약계약list조회" data-menu-id="100000005020100" data-sppo-menu-id="100000005020000">청약계약List조회</a></li><li><a href="#none" data-href="pmapmsm007m" data-menu-nm="청약통계list조회(e sl이상)" data-menu-id="100000005020200" data-sppo-menu-id="100000005020000">청약통계List조회(E SL이상)</a></li></ul></div><div class="subDep" ><a href="#none" data-menu-id="100000005030000" data-sppo-menu-id="100000005000000">계약유지관리</a><ul><li><a href="#none" data-href="pmprmsm001m" data-menu-nm="계약유지 체크리스트" data-menu-id="100000005030100" data-sppo-menu-id="100000005030000">계약유지 체크리스트</a></li><li><a href="#none" data-href="pmprmsm002m" data-menu-nm="제지급 체크리스트" data-menu-id="100000005030200" data-sppo-menu-id="100000005030000">제지급 체크리스트</a></li><li><a href="#none" data-href="pmprmsm008m" data-menu-nm="이체내역조회" data-menu-id="100000005030500" data-sppo-menu-id="100000005030000">이체내역조회</a></li><li><a href="#none" data-href="pmprmsm011m" data-menu-nm="변액알림서비스 조회" data-menu-id="100000005030800" data-sppo-menu-id="100000005030000">변액알림서비스 조회</a></li><li><a href="#none" data-href="pmprmsm013m" data-menu-nm="유지계약관리" data-menu-id="100000005030900" data-sppo-menu-id="100000005030000">유지계약관리</a></li><li><a href="#none" data-href="pmprmsm014m" data-menu-nm="입금관리대장" data-menu-id="100000005031000" data-sppo-menu-id="100000005030000">입금관리대장</a></li></ul></div><div class="subDep" ><a href="#none" data-menu-id="100000005040000" data-sppo-menu-id="100000005000000">가상계좌관리</a><ul><li><a href="#none" data-href="pmvamsm004m" data-menu-nm="가상계좌등록및회수" data-menu-id="100000005040300" data-sppo-menu-id="100000005040000">가상계좌등록및회수</a></li><li><a href="#none" data-href="pmvamsm005m" data-menu-nm="가상계좌확정처리" data-menu-id="100000005040400" data-sppo-menu-id="100000005040000">가상계좌확정처리</a></li><li><a href="#none" data-href="pmvamsm006m" data-menu-nm="가상계좌처리내역" data-menu-id="100000005040500" data-sppo-menu-id="100000005040000">가상계좌처리내역</a></li><li><a href="#none" data-href="pmvamsm009m" data-menu-nm="가상계좌거래내역조회" data-menu-id="100000005040700" data-sppo-menu-id="100000005040000">가상계좌거래내역조회</a></li><li><a href="#none" data-href="pmvamsm011m" data-menu-nm="가상계좌입금대납소명" data-menu-id="100000005040800" data-sppo-menu-id="100000005040000">가상계좌입금대납소명</a></li></ul></div><div class="subDep" ><a href="#none" data-menu-id="100000005050000" data-sppo-menu-id="100000005000000">계약변경</a><ul><li><a href="#none" data-href="pmfcrsm001m" data-menu-nm="감액/특약해약/감액완납 조회" data-menu-id="100000005050100" data-sppo-menu-id="100000005050000">감액/특약해약/감액완납 조회</a></li><li><a href="#none" data-href="pmfcrsm006m" data-menu-nm="종신전환" data-menu-id="100000005050200" data-sppo-menu-id="100000005050000">종신전환</a></li><li><a href="#none" data-href="pmfcrsm015m" data-menu-nm="특약전환" data-menu-id="100000005050400" data-sppo-menu-id="100000005050000">특약전환</a></li><li><a href="#none" data-href="pmfcrsm011m" data-menu-nm="계약변경진행현황" data-menu-id="100000005050300" data-sppo-menu-id="100000005050000">계약변경진행현황</a></li></ul></div></div></div></li><li><a href="#none" data-menu-id="100000010000000" data-param="is">영업업적</a><div class="subBox is"><div class="subWrap" ><div class="subDep" ><a href="#none" data-menu-id="100000010010000" data-sppo-menu-id="100000010000000">진도조회</a><ul><li><a href="#none" data-href="isatssm001m" data-menu-nm="팀진도현황" data-menu-id="100000010010100" data-sppo-menu-id="100000010010000">팀진도현황</a></li><li><a href="#none" data-href="isatssm013m" data-menu-nm="특별시책" data-menu-id="100000010011100" data-sppo-menu-id="100000010010000">특별시책</a></li><li><a href="#none" data-href="isatssm014m" data-menu-nm="마이리워드" data-menu-id="100000010011200" data-sppo-menu-id="100000010010000">마이리워드</a></li><li><a href="#none" data-href="isssism004m" data-menu-nm="업적통계(tfc)" data-menu-id="100000010010700" data-sppo-menu-id="100000010010000">업적통계(TFC)</a></li><li><a href="#none" data-menu-id="100000010010800" data-sppo-menu-id="100000010010000">영업관리지침</a><ul><li><a href="#none" data-href="issaism001m" data-menu-nm="영업관리지침 열람" data-menu-id="100000010010801" data-sppo-menu-id="100000010010800">영업관리지침 열람</a></li></ul></li></ul></div><div class="subDep" ><a href="#none" data-menu-id="100000010020000" data-sppo-menu-id="100000010000000">영업업적조회</a><ul><li><a href="#none" data-href="issaism002m" data-menu-nm="속보" data-menu-id="100000010020100" data-sppo-menu-id="100000010020000">속보</a></li><li><a href="#none" data-href="issaism003m" data-menu-nm="속보 순위 조회" data-menu-id="100000010020200" data-sppo-menu-id="100000010020000">속보 순위 조회</a></li><li><a href="#none" data-href="issaism004m" data-menu-nm="속보 조직별 일일마감" data-menu-id="100000010020300" data-sppo-menu-id="100000010020000">속보 조직별 일일마감</a></li><li><a href="#none" data-href="issaism005m" data-menu-nm="속보 상품별 일일마감" data-menu-id="100000010020400" data-sppo-menu-id="100000010020000">속보 상품별 일일마감</a></li><li><a href="#none" data-href="issaism006m" data-menu-nm="청약업적" data-menu-id="100000010020500" data-sppo-menu-id="100000010020000">청약업적</a></li><li><a href="#none" data-href="issaism007m" data-menu-nm="정산업적" data-menu-id="100000010020600" data-sppo-menu-id="100000010020000">정산업적</a></li><li><a href="#none" data-href="issaism008m" data-menu-nm="보유계약" data-menu-id="100000010020700" data-sppo-menu-id="100000010020000">보유계약</a></li><li><a href="#none" data-href="isssism001m" data-menu-nm="업적 trend 조회" data-menu-id="100000010020800" data-sppo-menu-id="100000010020000">업적 Trend 조회</a></li><li><a href="#none" data-href="issaism018m" data-menu-nm="fc별직도입인원청약업적조회" data-menu-id="100000010021300" data-sppo-menu-id="100000010020000">FC별직도입인원청약업적조회</a></li><li><a href="#none" data-href="issaism019m" data-menu-nm="fc별직도입인원정산업적조회" data-menu-id="100000010021400" data-sppo-menu-id="100000010020000">FC별직도입인원정산업적조회</a></li><li><a href="#none" data-href="issaism022m" data-menu-nm="fc별 프로모션 진도관리" data-menu-id="100000010022000" data-sppo-menu-id="100000010020000">FC별 프로모션 진도관리</a></li></ul></div><div class="subDep" ><a href="#none" data-menu-id="100000010030000" data-sppo-menu-id="100000010000000">Promotion</a><ul><li><a href="#none" data-href="isprmsm001m" data-menu-nm="3w/2w/1w 조회" data-menu-id="100000010030100" data-sppo-menu-id="100000010030000">3W/2W/1W 조회</a></li><li><a href="#none" data-href="isprmsm003m" data-menu-nm="w 신청입력" data-menu-id="100000010030200" data-sppo-menu-id="100000010030000">W 신청입력</a></li><li><a href="#none" data-href="isprmsm004m" data-menu-nm="w 과다자 조회" data-menu-id="100000010030300" data-sppo-menu-id="100000010030000">W 과다자 조회</a></li><li><a href="#none" data-href="isprmsm018m" data-menu-nm="영업대상 일별리포트(tfc)" data-menu-id="100000010031600" data-sppo-menu-id="100000010030000">영업대상 일별리포트(TFC)</a></li><li><a href="#none" data-href="isprmsm012m" data-menu-nm="신인 promotion(new star 외)(tfc)" data-menu-id="100000010031000" data-sppo-menu-id="100000010030000">신인 Promotion(New Star 외)(TFC)</a></li><li><a href="#none" data-href="isprmsm008m" data-menu-nm="partners club 승격/자격유지 조회(tfc)" data-menu-id="100000010030600" data-sppo-menu-id="100000010030000">Partners Club 승격/자격유지 조회(TFC)</a></li><li><a href="#none" data-href="isprmsm009m" data-menu-nm="partners club 진도관리 조회(tfc)" data-menu-id="100000010030700" data-sppo-menu-id="100000010030000">Partners Club 진도관리 조회(TFC)</a></li><li><a href="#none" data-href="isprmsm014m" data-menu-nm="premier fc 승격/자격유지 조회(tfc)" data-menu-id="100000010030800" data-sppo-menu-id="100000010030000">Premier FC 승격/자격유지 조회(TFC)</a></li><li><a href="#none" data-href="isprmsm015m" data-menu-nm="premier fc 진도관리 조회(tfc)" data-menu-id="100000010030900" data-sppo-menu-id="100000010030000">Premier FC 진도관리 조회(TFC)</a></li><li><a href="#none" data-href="isprmsm010m" data-menu-nm="mdrt 조회" data-menu-id="100000010031100" data-sppo-menu-id="100000010030000">MDRT 조회</a></li><li><a href="#none" data-href="isprmsm011m" data-menu-nm="mdrt 정보 입력" data-menu-id="100000010031200" data-sppo-menu-id="100000010030000">MDRT 정보 입력</a></li><li><a href="#none" data-href="isprmsm013m" data-menu-nm="guinness" data-menu-id="100000010031300" data-sppo-menu-id="100000010030000">Guinness</a></li><li><a href="#none" data-href="isprmsm016m" data-menu-nm="incentive trip참가자 정보 입력 및 수정" data-menu-id="100000010031400" data-sppo-menu-id="100000010030000">Incentive Trip참가자 정보 입력 및 수정</a></li><li><a href="#none" data-href="isprmsm017m" data-menu-nm="국내행사 참가자 정보 입력 및 수정" data-menu-id="100000010031500" data-sppo-menu-id="100000010030000">국내행사 참가자 정보 입력 및 수정</a></li></ul></div><div class="subDep" ><a href="#none" data-menu-id="100000010040000" data-sppo-menu-id="100000010000000">Management_FC공통</a><ul><li><a href="#none" data-href="ismgtsm001m" data-menu-nm="fc자격유지(tfc)" data-menu-id="100000010040100" data-sppo-menu-id="100000010040000">FC자격유지(TFC)</a></li><li><a href="#none" data-href="ismgtsm012m" data-menu-nm="적립률 조치 대상자 조회" data-menu-id="100000010040200" data-sppo-menu-id="100000010040000">적립률 조치 대상자 조회</a></li><li><a href="#none" data-href="ismgtsm015m" data-menu-nm="양정조치결과 조회" data-menu-id="100000010040400" data-sppo-menu-id="100000010040000">양정조치결과 조회</a></li><li><a href="#none" data-href="ismgtsm016m" data-menu-nm="가족계약 모니터링 대상건 조회" data-menu-id="100000010040500" data-sppo-menu-id="100000010040000">가족계약 모니터링 대상건 조회</a></li><li><a href="#none" data-href="ismgtsm017m" data-menu-nm="해당유지율 조회(tfc)" data-menu-id="100000010040600" data-sppo-menu-id="100000010040000">해당유지율 조회(TFC)</a></li><li><a href="#none" data-href="ismgtsm018m" data-menu-nm="회차별 유지율 조회(tfc)" data-menu-id="100000010040700" data-sppo-menu-id="100000010040000">회차별 유지율 조회(TFC)</a></li><li><a href="#none" data-href="isprmsm020m" data-menu-nm="sl 승급/자격유지 조회(tfc)" data-menu-id="100000010040800" data-sppo-menu-id="100000010040000">SL 승급/자격유지 조회(TFC)</a></li><li><a href="#none" data-href="isprmsm021m" data-menu-nm="sl 진도관리 조회(tfc)" data-menu-id="100000010040900" data-sppo-menu-id="100000010040000">SL 진도관리 조회(TFC)</a></li><li><a href="#none" data-href="ismgtsm029m" data-menu-nm="불완전판매현황" data-menu-id="100000010041200" data-sppo-menu-id="100000010040000">불완전판매현황</a></li><li><a href="#none" data-href="issaism014m" data-menu-nm="비안율 진도관리 조회" data-menu-id="100000010041800" data-sppo-menu-id="100000010040000">비안율 진도관리 조회</a></li><li><a href="#none" data-href="ismgtsm043m" data-menu-nm="voc목록조회" data-menu-id="100000010042000" data-sppo-menu-id="100000010040000">VOC목록조회</a></li></ul></div><div class="subDep" ><a href="#none" data-menu-id="100000010050000" data-sppo-menu-id="100000010000000">Management_E SL/BM</a><ul><li><a href="#none" data-menu-id="100000010051400" data-sppo-menu-id="100000010050000">E SL승급</a><ul><li><a href="#none" data-href="ismgtsm003m" data-menu-nm="e sl승급 신청 대상자(tfc)" data-menu-id="100000010050100" data-sppo-menu-id="100000010051400">E SL승급 신청 대상자(TFC)</a></li><li><a href="#none" data-href="ismgtsm005m" data-menu-nm="e sl승급 진도관리 및 신청(tfc)" data-menu-id="100000010050300" data-sppo-menu-id="100000010051400">E SL승급 진도관리 및 신청(TFC)</a></li></ul></li><li><a href="#none" data-menu-id="100000010051500" data-sppo-menu-id="100000010050000">E SL자격유지</a><ul><li><a href="#none" data-href="ismgtsm024m" data-menu-nm="e sl자격유지(tfc)" data-menu-id="100000010051700" data-sppo-menu-id="100000010051500">E SL자격유지(TFC)</a></li></ul></li><li><a href="#none" data-menu-id="100000010051800" data-sppo-menu-id="100000010050000">E SL재도전</a><ul><li><a href="#none" data-href="ismgtsm025m" data-menu-nm="e sl 재도전 진도관리 및 신청(tfc)" data-menu-id="100000010051900" data-sppo-menu-id="100000010051800">E SL 재도전 진도관리 및 신청(TFC)</a></li></ul></li><li><a href="#none" data-href="ismgtsm019m" data-menu-nm="bm위임(지점분할) / bm자격유지 관리(tfc)" data-menu-id="100000010051000" data-sppo-menu-id="100000010050000">BM위임(지점분할) / BM자격유지 관리(TFC)</a></li></ul></div><div class="subDep" ><a href="#none" data-menu-id="100000010070000" data-sppo-menu-id="100000010000000">계약이관</a><ul><li><a href="#none" data-menu-id="100000010070200" data-sppo-menu-id="100000010070000">이관승인</a><ul><li><a href="#none" data-href="isptrsm006m" data-menu-nm="이관승인" data-menu-id="100000010070201" data-sppo-menu-id="100000010070200">이관승인</a></li></ul></li><li><a href="#none" data-menu-id="100000010070300" data-sppo-menu-id="100000010070000">이관조회</a><ul><li><a href="#none" data-href="isptrsm017m" data-menu-nm="fc이관자격조회" data-menu-id="100000010070308" data-sppo-menu-id="100000010070300">FC이관자격조회</a></li></ul></li><li><a href="#none" data-menu-id="100000010070400" data-sppo-menu-id="100000010070000">담당FC 변경 신청</a><ul><li><a href="#none" data-href="isptrsm019m" data-menu-nm="담당fc 변경 신청" data-menu-id="100000010070401" data-sppo-menu-id="100000010070400">담당FC 변경 신청</a></li></ul></li></ul></div><div class="subDep" ><a href="#none" data-menu-id="100000010080000" data-sppo-menu-id="100000010000000">문서파기관리</a><ul><li><a href="#none" data-href="isfdmsm001m" data-menu-nm="문서파기관리" data-menu-id="100000010080100" data-sppo-menu-id="100000010080000" data-menu-nm-est-yn="Y">문서파기관리</a></li></ul></div><div class="subDep" ><a href="#none" data-menu-id="100000010090000" data-sppo-menu-id="100000010000000">교육현황</a><ul><li><a href="#none" data-href="isedpsm001m" data-menu-nm="fc별 교육이수 현황" data-menu-id="100000010090100" data-sppo-menu-id="100000010090000">FC별 교육이수 현황</a></li><li><a href="#none" data-href="isedpsm002m" data-menu-nm="fc별 필수 교육이수 현황" data-menu-id="100000010090200" data-sppo-menu-id="100000010090000">FC별 필수 교육이수 현황</a></li><li><a href="#none" data-href="isedpsm003m" data-menu-nm="fc 교육관리" data-menu-id="100000010090300" data-sppo-menu-id="100000010090000">FC 교육관리</a></li></ul></div></div></div></li><li><a href="#none" data-menu-id="100000011000000" data-param="is2">수수료</a><div class="subBox is2"><div class="subWrap" ><div class="subDep" ><a href="#none" data-menu-id="100000011010000" data-sppo-menu-id="100000011000000">유지율/수수료율/적립률</a><ul><li><a href="#none" data-href="isprtsm001m" data-menu-nm="개인통산유지율" data-menu-id="100000011010100" data-sppo-menu-id="100000011010000">개인통산유지율</a></li><li><a href="#none" data-href="isprtsm002m" data-menu-nm="조직통산유지율" data-menu-id="100000011010200" data-sppo-menu-id="100000011010000">조직통산유지율</a></li><li><a href="#none" data-href="isprtsm003m" data-menu-nm="회차통산유지율" data-menu-id="100000011010300" data-sppo-menu-id="100000011010000">회차통산유지율</a></li><li><a href="#none" data-href="iscaism007m" data-menu-nm="수수료율/선지급률" data-menu-id="100000011010400" data-sppo-menu-id="100000011010000">수수료율/선지급률</a></li><li><a href="#none" data-href="iscaism008m" data-menu-nm="ari 등급조회" data-menu-id="100000011010500" data-sppo-menu-id="100000011010000">ARI 등급조회</a></li><li><a href="#none" data-href="iscaism009m" data-menu-nm="수수료 변경신청" data-menu-id="100000011010600" data-sppo-menu-id="100000011010000">수수료 변경신청</a></li></ul></div><div class="subDep" ><a href="#none" data-menu-id="100000011020000" data-sppo-menu-id="100000011000000">수수료 업적 조회</a><ul><li><a href="#none" data-href="iscaism001m" data-menu-nm="건별 업적/수수료" data-menu-id="100000011020100" data-sppo-menu-id="100000011020000">건별 업적/수수료</a></li><li><a href="#none" data-href="iscaism002m" data-menu-nm="주/특 업적/수수료" data-menu-id="100000011020200" data-sppo-menu-id="100000011020000">주/특 업적/수수료</a></li><li><a href="#none" data-href="iscaism004m" data-menu-nm="fc 정산/평가정산canp" data-menu-id="100000011020300" data-sppo-menu-id="100000011020000">FC 정산/평가정산CANP</a></li><li><a href="#none" data-href="iscaism005m" data-menu-nm="팀정산/평가정산" data-menu-id="100000011020400" data-sppo-menu-id="100000011020000">팀정산/평가정산</a></li></ul></div><div class="subDep" ><a href="#none" data-menu-id="100000011030000" data-sppo-menu-id="100000011000000">수수료 상세조회</a><ul><li><a href="#none" data-href="isspism001m" data-menu-nm="수수료명세서" data-menu-id="100000011030100" data-sppo-menu-id="100000011030000">수수료명세서</a></li><li><a href="#none" data-href="isfccsm001m" data-menu-nm="항목별 수수료" data-menu-id="100000011030200" data-sppo-menu-id="100000011030000">항목별 수수료</a></li><li><a href="#none" data-href="isfccsm003m" data-menu-nm="bp현황" data-menu-id="100000011030300" data-sppo-menu-id="100000011030000">BP현황</a></li><li><a href="#none" data-href="iscaism003m" data-menu-nm="증권번호별상세" data-menu-id="100000011030400" data-sppo-menu-id="100000011030000">증권번호별상세</a></li><li><a href="#none" data-href="isspism029m" data-menu-nm="과거수수료명세서" data-menu-id="100000011030700" data-sppo-menu-id="100000011030000">과거수수료명세서</a></li><li><a href="#none" data-href="isspism023m" data-menu-nm="장기활동보너스 조회" data-menu-id="100000011031000" data-sppo-menu-id="100000011030000">장기활동보너스 조회</a></li></ul></div><div class="subDep" ><a href="#none" data-menu-id="100000011040000" data-sppo-menu-id="100000011000000">수수료 예상조회</a><ul><li><a href="#none" data-href="isceism005m" data-menu-nm="수수료율 예상" data-menu-id="100000011040100" data-sppo-menu-id="100000011040000">수수료율 예상</a></li><li><a href="#none" data-href="isceism006m" data-menu-nm="조직별 수수료율 예상" data-menu-id="100000011040200" data-sppo-menu-id="100000011040000">조직별 수수료율 예상</a></li><li><a href="#none" data-href="isceism007m" data-menu-nm="유지율예상" data-menu-id="100000011040300" data-sppo-menu-id="100000011040000">유지율예상</a></li><li><a href="#none" data-href="isceism004m" data-menu-nm="장기활동보너스 예상 및 신청" data-menu-id="100000011040400" data-sppo-menu-id="100000011040000">장기활동보너스 예상 및 신청</a></li><li><a href="#none" data-href="isceism002m" data-menu-nm="보유계약수수료예상" data-menu-id="100000011040600" data-sppo-menu-id="100000011040000">보유계약수수료예상</a></li><li><a href="#none" data-href="isceism003m" data-menu-nm="환수발생예상액" data-menu-id="100000011040700" data-sppo-menu-id="100000011040000">환수발생예상액</a></li><li><a href="#none" data-href="isceism009m" data-menu-nm="신인보너스(rts) 예상" data-menu-id="100000011040800" data-sppo-menu-id="100000011040000">신인보너스(RTS) 예상</a></li><li><a href="#none" data-href="isceism011m" data-menu-nm="신인보너스(bi_rts) 예상" data-menu-id="100000011041000" data-sppo-menu-id="100000011040000">신인보너스(BI_RTS) 예상</a></li></ul></div><div class="subDep" ><a href="#none" data-menu-id="100000011050000" data-sppo-menu-id="100000011000000">수수료 지급지침</a><ul><li><a href="#none" data-href="iscpgsm001m" data-menu-nm="열람" data-menu-id="100000011050100" data-sppo-menu-id="100000011050000">열람</a></li></ul></div><div class="subDep" ><a href="#none" data-menu-id="100000011060000" data-sppo-menu-id="100000011000000">설계사 인사</a><ul><li><a href="#none" data-href="iscrtsm001m" data-menu-nm="증명서 발급" data-menu-id="100000011060100" data-sppo-menu-id="100000011060000">증명서 발급</a></li><li><a href="#none" data-href="ismyism001m" data-menu-nm="수수료계좌변경" data-menu-id="100000011060200" data-sppo-menu-id="100000011060000">수수료계좌변경</a></li><li><a href="#none" data-href="ismyism006m" data-menu-nm="보증제출현황관리" data-menu-id="100000011060600" data-sppo-menu-id="100000011060000">보증제출현황관리</a></li><li><a href="#none" data-href="ismyism005m" data-menu-nm="보증정보관리" data-menu-id="100000011060500" data-sppo-menu-id="100000011060000">보증정보관리</a></li><li><a href="#none" data-href="ismyism002m" data-menu-nm="risk management" data-menu-id="100000011060300" data-sppo-menu-id="100000011060000">Risk Management</a></li><li><a href="#none" data-href="ismyism008m" data-menu-nm="활동지원관리" data-menu-id="100000011060700" data-sppo-menu-id="100000011060000">활동지원관리</a></li><li><a href="#none" data-href="iscrtsm002m" data-menu-nm="증명서 발급현황" data-menu-id="100000011060400" data-sppo-menu-id="100000011060000">증명서 발급현황</a></li></ul></div><div class="subDep" ><a href="#none" data-menu-id="100000011080000" data-sppo-menu-id="100000011000000">원천세</a><ul><li><a href="#none" data-href="iswtism001m" data-menu-nm="선지급원천세현황" data-menu-id="100000011080100" data-sppo-menu-id="100000011080000">선지급원천세현황</a></li><li><a href="#none" data-href="iswtism003m" data-menu-nm="fc별원천세현황" data-menu-id="100000011080200" data-sppo-menu-id="100000011080000">FC별원천세현황</a></li></ul></div><div class="subDep" ><a href="#none" data-menu-id="100000011090000" data-sppo-menu-id="100000011000000">조직별 통계</a><ul><li><a href="#none" data-href="iscsosm003m" data-menu-nm="조직별수수료합계" data-menu-id="100000011090500" data-sppo-menu-id="100000011090000">조직별수수료합계</a></li></ul></div></div></div></li><li><a href="#none" data-menu-id="100000012000000" data-param="kc">지식센터</a><div class="subBox kc"><div class="subWrap" ><div class="subDep" ><a href="#none" data-menu-id="100000012010000" data-sppo-menu-id="100000012000000">통합검색</a><ul><li><a href="#none" data-href="kcschsm001m" data-menu-nm="통합검색" data-menu-id="100000012010100" data-sppo-menu-id="100000012010000">통합검색</a></li></ul></div><div class="subDep" ><a href="#none" data-menu-id="100000012040000" data-sppo-menu-id="100000012000000">공지.뉴스</a><ul><li><a href="#none" data-href="kcnotsm003m" data-menu-nm="공지사항" data-menu-id="100000012040100" data-sppo-menu-id="100000012040000">공지사항</a></li><li><a href="#none" data-href="kcnotsm005m" data-menu-nm="시스템알림" data-menu-id="100000012040200" data-sppo-menu-id="100000012040000">시스템알림</a></li><li><a href="#none" data-href="kcnotsm009m" data-menu-nm="회사공문" data-menu-id="100000012040300" data-sppo-menu-id="100000012040000">회사공문</a></li></ul></div><div class="subDep" ><a href="#none" data-menu-id="100000012050000" data-sppo-menu-id="100000012000000">자료실</a><ul><li><a href="#none" data-href="kcsdtsm001m" data-menu-nm="특별계정운용자료실" data-menu-id="100000012050100" data-sppo-menu-id="100000012050000">특별계정운용자료실</a></li><li><a href="#none" data-href="kcsdtsm004m" data-menu-nm="업무매뉴얼" data-menu-id="100000012050200" data-sppo-menu-id="100000012050000">업무매뉴얼</a></li><li><a href="#none" data-href="kcsdtsm008m" data-menu-nm="마케팅영업자료실" data-menu-id="100000012050400" data-sppo-menu-id="100000012050000">마케팅영업자료실</a></li><li><a href="#none" data-href="kcsdtsm015m" data-menu-nm="회의실예약" data-menu-id="100000012050600" data-sppo-menu-id="100000012050000">회의실예약</a></li><li><a href="#none" data-href="kcsdtsm022m" data-menu-nm="교육자료" data-menu-id="100000012050700" data-sppo-menu-id="100000012050000">교육자료</a></li><li><a href="#none" data-href="kcsdtsm024m" data-menu-nm="my자료실" data-menu-id="100000012050800" data-sppo-menu-id="100000012050000">My자료실</a></li><li><a href="#none" data-href="kcsdtsm028m" data-menu-nm="리크루트 자료실" data-menu-id="100000012050900" data-sppo-menu-id="100000012050000">리크루트 자료실</a></li></ul></div><div class="subDep" ><a href="#none" data-menu-id="100000012060000" data-sppo-menu-id="100000012000000">Q&A</a><ul><li><a href="#none" data-href="kcezosm010m" data-menu-nm="솔루션센터 문의" data-menu-id="100000012060400" data-sppo-menu-id="100000012060000">솔루션센터 문의</a></li><li><a href="#none" data-href="kcezosm013m" data-menu-nm="챗봇" data-menu-id="100000012060500" data-sppo-menu-id="100000012060000">챗봇</a></li></ul></div></div></div></li></ul>
+					</div>
+					<div class="gnbBg"></div>
+					<div class="userInfoArea">
+					
+						<span class="user"><img id="topFcImg" src="/resources/images/common/img_no_user.png" alt=""></span>
+						<span class="name">
+							<a href="#none" id="topFcNm"/>조영민<!-- (00059005)-->
+							</a>
+							<div class="linkLayer" id="divTopFcNmLinkLayer"><!--이름 클릭 시 .on 추가 -->
+								<ul>
+									<li><a href="#none" data-href="comansm003m" data-param="0">개인정보 수정</a></li>
+									<li><a href="#none" data-href="comansm003m" data-param="1">비밀번호 변경</a></li>
+									<!-- 해촉이 아닌 경우에만 인증기기 관리 노출 -->
+									<li><a href="#none" data-href="comansm003m" data-param="2">인증기기 관리</a></li>
+									<li><a href="#none" id="btnLgout">로그아웃</a></li>
+								</ul>
+								<a href="#none" class="btnLinkLayerClose" id="btnTopFcNmLinkLayerClose"><span>닫기</span></a>
+							</div>							
+						</span>
+						<span id="sesnTimeExprs" class="time"></span>
+					</div>
+				</div>
+				<div class="btnMenuTabArea">
+					<a href="#none" class="favorites" id="btnDefaultFavorites">나만의 메뉴</a>
+					<!-- 나만의 메뉴 -->
+					<div class="favoritesMenu" id="divFavoritesMenu"><!-- 노출 시 class="on" 추가 -->
+						<!-- 등록된 나만의 메뉴가 있을 경우 : s -->
+						<ul class="none" id="ulFavoritesMenu"></ul>
+						<!-- 등록된 나만의 메뉴가 있을 경우 : e -->
+						<!-- 등록된 나만의 없을 경우 : s -->
+						<p class="noData none">자주 찾는 메뉴를 모아 사용해보세요!</p>
+						<!-- 등록된 나만의 없을 경우 : e -->
+						<a href="#none" class="btnType02 btnCol04 btnPlus"><span>나만의 메뉴 설정</span></a>
+					</div>
+					<!--// 나만의 메뉴 -->					
+					
+					<a id="btnMainSubToggle" href="#none" class="home">홈으로</a>
+					
+					<div class="menuTabWrap"></div>
+					
+					<div class="btnArea">
+						<!-- 넘어갈 경우 노출 -->
+						<div class="none" id="divLeftRightSide">
+							<a href="#none" class="prev dis" id="btnLeftSide">이전으로</a>
+							<a href="#none" class="next" id="btnRightSide">다음으로</a>
+						</div>
+						<!--// 넘어갈 경우 노출 -->
+						<a href="#none" class="more">더보기</a>
+					</div>
+					<!-- 더보기 메뉴 : s -->
+					<div class="moreMenu"><!-- 노출 시 class="on" 추가, 상단 more 버튼에 class="on" 추가 -->
+						<div>
+							<a href="#none">모든 탭 닫기</a>
+							<a href="#none">현재 탭 이외의 탭 모두 닫기</a>
+						</div>
+					</div>
+					<!-- 더보기 메뉴 : e -->					
+				</div>
+				</div>
+		</header>
+		<div id="container">
+			
+			<script>tlc.Message.putAll({CST00496:"{0} 형식이 올바르지 않습니다.",CST00598:"{0}자 이상 입력해주세요.",CST00474:"{0}(을)를 입력해주세요.",CST00248:"올바른 휴대폰번호가 아닙니다."});</script><script>tlc.Constants.set({CmpgMdclCd:{THCO_GOOD_SVC_NOTI:"A01",ALCO_GOOD_SVC_NOTI:"A02",AFON_GOOD_SVC_NOTI:"A03",CST_STDE_INV:"B01",EVNT_NOTI:"C01",ANX_SVC_COOP_BETR_OFE:"D01",CON_SVC_NOTI_STDE:"E01",CON_CST_NOTI:"K01",CON_CST_ACT:"K02",PCST_NOTI:"L01",PCST_ACT:"L02",WHPP:"N01",SMILE_ON:"N02",SOS_PRGR:"N03",CON_MAG:"N04",SPRR_CSTM:"N05",ARGE_INC_EMCL_CSTM:"N06",HEALTHTALK:"N07",CON_CST_UPSELL_ACT:"O01",PCST_CNSL_ACT:"O02",TODA:"O03",DSN_PCTY_CMPG:"R01",DSAP_FC_CST_ASSG:"P01",HDOF_CCRN_CST_ASSG:"P02",CST_REQ_FC_CHG:"P03",UNCNT_GBK:"P04",CCRN_CST_OHRS:"P05",ZZZ:"ZZZ"},ActvPlanTabTypCd:{HOT:"HOT",SALS:"SALS",PLC:"PLC",CMPGM:"CMPGM",WHPP:"WHPP",LEAD:"LEAD",TODA:"TODA",PTNR:"PTNR",VTUAL:"VTUAL",SELF:"SELF",CTTR_CST:"CTTR_CST",PMSN:"PMSN",ZZ:"ZZ"},SbsnChnnPopuMdiumCd:{POPU_PC:"01",POPU_TB:"02",POPU_SP:"03",ZZ:"ZZ"},BbAsrtCd:{ALL:"ALL",SCSS_KNOWHOW:"001",kckhwsm001m:"001",kckhwsm002m:"001",kckhwsm003m:"001",SCSS_KNOWHOW_DETL_SCR_ID:"kckhwsm002m",VID:"002",kckhwsm004m:"002",kckhwsm005m:"002",VID_DETL_SCR_ID:"kckhwsm005m",SPC_AC_MNG_LIB:"003",SA_MNG_LIB:"003",kcsdtsm001m:"003",kcsdtsm002m:"003",SPC_AC_MNG_LIB_DETL_SCR_ID:"kcsdtsm002m",BIZ_MANL:"004",kcsdtsm004m:"004",kcsdtsm005m:"004",BIZ_MANL_DETL_SCR_ID:"kcsdtsm005m",MKTG_SALS_LIB:"005",kcsdtsm008m:"005",kcsdtsm009m:"005",MKTG_SALS_LIB_DETL_SCR_ID:"kcsdtsm009m",INDIV_SALS_LIB:"006",kcsdtsm010m:"006",kcsdtsm011m:"006",kcsdtsm012m:"006",INDIV_SALS_LIB_DETL_SCR_ID:"kcsdtsm011m",PUBNT_BB:"007",kcnotsm003m:"007",kcnotsm004m:"007",PUBNT_BB_DETL_SCR_ID:"kcnotsm004m",SBSN_NSLT:"036",kcsdtsm036m:"036",kcsdtsm037m:"036",SBSN_NSLTB_DETL_SCR_ID:"kcsdtsm037m",SYS_PUBNT_BB:"008",kcnotsm005m:"008",kcnotsm006m:"008",SYS_PUBNT_BB_DETL_SCR_ID:"kcnotsm006m",CO_OFDOC:"009",kcnotsm009m:"009",kcnotsm010m:"009",CO_OFDOC_DETL_SCR_ID:"kcnotsm010m",OP_QNA:"010",kcezosm001m:"010",kcezosm002m:"010",kcezosm003m:"010",OP_QNA_DETL_SCR_ID:"kcezosm002m",SALS_QNA:"011",kcezosm004m:"011",kcezosm005m:"011",kcezosm006m:"011",SALS_QNA_DETL_SCR_ID:"kcezosm005m",FAQ:"012",kcezosm007m:"012",kcezosm008m:"012",FAQ_DETL_SCR_ID:"kcezosm008m",GA_PUBNT_BB:"014",GA_SALS_BB:"015",GA_BIZ_BB:"016",GA_PUBNT_BB_DETL_SCR_ID:"kcnotga002m",GA_RECM_PROD_DETL_SCR_ID:"kcnotga019m",GA_EVNT_DETL_SCR_ID:"kcnotga008m",kcnotga001m:"014",kcnotga002m:"014",kcnotga004m:"015",kcnotga005m:"015",kcnotga007m:"015",kcnotga008m:"015",kcnotga011m:"014",kcnotga012m:"014",kcnotga013m:"014",kcnotga016m:"015",kcnotga017m:"015",kcnotga018m:"015",kcnotga019m:"015",kcnotga020m:"015",kcnotga021m:"015",kcnotga022m:"016",kcnotga023m:"016",kcnotga024m:"016",kcnotga025m:"016",kcnotga027m:"016",kcnotga028m:"014",kcnotga029m:"014",kcnotga030m:"014",ING_LIB:"017",kcsdtsm022m:"017",ING_LIB_DETL_SCR_ID:"kcsdtsm023p",ASSMT_SCR_ID:"kcmgmsm033m",LSP_LIB:"019",INDIV_SALS_LIB_PUBNT:"kcmgmsm035m",BA_PUBNT_BB:"020",kcnotba001m:"020",kcnotba002m:"020",BA_PUBNT_BB_DETL_SCR_ID:"kcnotba002m",BA_PROD_LIB:"021",kcnotba003m:"021",kcnotba004m:"021",BA_PROD_LIB_DETL_SCR_ID:"kcnotba004m",TA_PUBL_BB:"022",TA_OMNI_PUBL_BB:"023",TODAY_PUBNT_BB:"024",MCHNL_PUBNT_BB:"025",NOTI_LGCLSS_CD:"026",OTOGETHER:"027",DB_SALS_KNOWHOW:"028",kckhwsm007m:"028",kckhwsm008m:"028",DB_SALS_KNOWHOW_DETL_SCR_ID:"kckhwsm008m",WIGT_PUBNT_BB:"029",RCTMT_LIB:"030",kcsdtsm028m:"030",kcsdtsm029m:"030",CCRN_DB:"033",isopfsm060m:"033",isopfsm061m:"033",VALUP_DB:"032",isopfsm070m:"032",isopfsm071m:"032",ZZZ:"ZZZ"},ScdlKndCd:{INDIV_SCDL:"01",JOINT_WORK:"02",HO_TRNG:"03",BO_TRNG:"04",TEAM_TRNG:"05",CUST_MGMT:"06",VIST_PLD:"07",CUST_CNSL:"08",PLC_CON:"09",BTDAY:"10",CMMRT_DAY:"11",CMPAIN:"12",OT:"13",CIS1:"14",CIS2:"15",TS1:"16",TS2:"17",CA:"18",CNCRT_REQ:"31",CNCRT_PTCTN:"32",ZZZ:"ZZ"},SbsnActSchdKdCd:{FC_ACT_SCHD:"0101",SIMBA_EDU_SCHD:"0201",FC_ITRO_ACT_SCHD:"0301",ACT_CCHN:"0401",EDU:"0402",METNG:"0403",RCRT:"0404",EVNT:"0405",JOINT_WORK:"0406",FC_INDV_SCHD:"0501",CNCRT_PET_SCHD:"0601",CNCRT_PTCN_SCHD:"0602",ZZZZ:"ZZZZ"},SapgmStagCd:{FC_CST_MAG:"011",VISI_PRMS:"012",CST_CNSL:"013",CON_CNCL:"014",PROS:"031",OT:"032",CIS1:"033",CIS2:"034",TS1:"035",TS2:"036",CA:"037",OLD_PROS:"201",OLD_OT:"202",OLD_CIS1:"203",OLD_CIS2:"204",OLD_TS1:"205",OLD_TS2:"206",OLD_CA:"299",CNCRT_PET:"301",CNCRT_PTCN:"302",ZZZ:"ZZZ"},CstSrchType:{SBSN_CST:"SBSN_CST",CON_CST:"CON_CST",CON_DTPT:"CON_DTPT",PLC_ETPL_AGR:"PLC_ETPL_AGR",ETPL_AGR:"ETPL_AGR",ACT:"ACT",SUCO:"SUCO",ETPL:"ETPL",BNFC:"BNFC",SPGM:"SPGM",FAMY_CHCK:"FAMY_CHCK",ZZ:"ZZ"},BsduCd:{INTG_CD_ID:"BSDU_CD",FC:"001",SMM:"005",SM:"006",ORM:"008",SRM:"009",SRR:"010",SOHOST:"033",SOHOT:"037",ESL:"051",BMR:"007",IAM:"020",IAT:"022",BMB:"024",SAT:"034",SOFC:"044",SOB:"045",ST:"049",BM:"052",EM:"053",ERM:"054",RM:"055",IRM:"058",C_IRM:"070",IDJ:"104",GA_BRHE:"063",GA_BRMA:"061",BRMA:"101",GA_BSGL:"060",GA_SUO_MNGR:"062",SDM:"056",Z:"Z",ZZZ:"ZZZ"},ComsChnnCd:{CM:"CM",DM:"DM",GA:"GA",TA:"TA",FC:"FC",HD:"HD",SH:"SH",HY:"HY",ZZ:"ZZ"},SbsnChnnPopuBlltPsitCd:{MAIN_PP:"01",MENU_PP:"02",MAIN_BIG_PP:"03",ZZ:"ZZ"},OgnzAsrtCd:{INTG_CD_ID:"OGNZ_ASRT_CD",LFC:"01",GA:"02",COOP:"03",HBRD:"04",TEN_TO_FOUR:"05",FINC:"06",BNCS:"07",CST_SUO_CNTR:"08",DAEGU_DICTL:"09",SOHO:"10",FM:"11",SMART_ITRN:"12",WM:"13",EDCT_CNTR:"14",TFC:"15",DRC_SLN:"31",SBSN_1_DRTM:"32",SBSN_2_DRTM:"33",H_CB_CHNN:"34",SBSN_3_DRTM:"35",ETRP_ANN:"36",NEW_PRJC:"37",HDOF:"99",ZZ:"ZZ"},YesNoTyp:{YES:"Y",NO:"N",ZZ:"ZZ",Z:"Z"},CmpgCtctStatCd:{IACT:"11",VISI_PRMS:"12",VISI_CPL:"13",QSTN_PML:"14",QSTN_RSPN_CPL:"15",COUP_PML_CPL:"16",ZZ:"ZZ"},PrafTypeCd:{INTG_CD_ID:"PRAF_TYPE_CD",IDJ:"01",PLNR:"02",AGMA:"03",CLC_USVT:"04",EXQP:"05",SAGB_PRSN:"06",SAGB_EMPL:"07",CROS_CLC_PLNR:"08",CPAG_DUTJ_OFCR:"91",SBCON_STF:"97",SUPS_EMPL:"99",ZZ:"ZZ"}});</script><!-- 화면 로드중 효과를 위한 opacity 처리 -->
+<style>.mainWrap div.box {opacity:0.2}; </style>
+<!-- 화면개발영역 : s -->
+<div id="contents">
+	<div class="mainBoxArea">
+		<!-- mainWrap -->
+		<div class="mainWrap">
+			<!-- 1열 -->
+			<div class="row">
+
+		<div class="rowInner">
+					<div class="titArea right">
+						<a href="javascript:;"  id="btnBrofInfPop" class="btnBranch">지점현황</a>
+						<!-- 지점현황 레이어팝업 : s -->
+						<div id="divBrofInfPop" class="layerBox popBranch"><!-- 활성화시 class="on" 추가 -->
+							<div class="row">
+								<!-- 지점 MVP : s -->
+								<div id="divMvpArea" class="mvpArea">
+									<h3>지점 MVP</h3>
+									<!-- tabGroup : s -->
+									<div class="tabArea ty02" data-ui-tab="selectIdx:0">
+										<ul class="tab">
+											<li class="on"><a href="#none">건수</a></li>
+											<li><a href="#none">월납화P</a></li>
+											<li><a href="#none">CANP</a></li>
+										</ul>
+				
+										<!-- 건수 : s -->
+										<div class="tabCont on">
+											<ul class="ranking">
+												<li>
+													<span>-</span>
+													<span class="val"><em></em>건</span>
+												</li>
+												<li>
+													<span>-</span>
+													<span class="val"><em></em>건</span>
+												</li>
+												<li>
+													<span>-</span>
+													<span class="val"><em></em>건</span>
+												</li>
+											</ul>
+										</div>
+										<!-- 건수 : e -->
+				
+										<!-- 월납화P : s -->
+										<div class="tabCont">
+											<ul class="ranking">
+												<li>
+													<span>-</span>
+													<span class="val"><em>-</em>원</span>
+												</li>
+												<li>
+													<span>-</span>
+													<span class="val"><em>-</em>원</span>
+												</li>
+												<li>
+													<span>-</span>
+													<span class="val"><em>-</em>원</span>
+												</li>
+											</ul>
+										</div>
+										<!-- 월납화P : e -->
+				
+										<!-- CANP : s -->
+										<div class="tabCont">
+											<ul class="ranking">
+												<li>
+													<span>-</span>
+													<span class="val"><em>-</em>원</span>
+												</li>
+												<li>
+													<span>-</span>
+													<span class="val"><em>-</em>원</span>
+												</li>
+												<li>
+													<span>-</span>
+													<span class="val"><em>-</em>원</span>
+												</li>
+											</ul>
+										</div>
+										<!-- CANP : e -->
+									</div>
+									<!-- tabGroup : e -->
+								</div>
+								<!-- 지점 MVP : e -->
+				
+								<!-- 리크루팅 현황 : s -->
+								<div class="custArea recuruting">
+									<h3>리크루팅 현황</h3>
+									<div id="divRcrtPnco" class="box">
+										<ul>
+											<li class="item10">
+												<p class="tit">PROS</p>
+												<p class="state">-</p>
+											</li>
+											<li class="item11">
+												<p class="tit">OT</p>
+												<p class="state">-</p>
+											</li>
+											<li class="item12">
+												<p class="tit">CIS</p>
+												<p class="state">-</p>
+											</li>
+											<li class="item13">
+												<p class="tit">TS</p>
+												<p class="state">-</p>
+											</li>
+										</ul>
+									</div>
+								</div>
+								<!-- 리크루팅 현황 : e -->	
+							</div>
+							<div class="row">
+								<!-- 지점업적순위 -->
+								<div id="divBrofAchwPrcc" class="box summary rank">
+									<div class="titArea">
+										<h3><a id="btnBrofAchwPrcc" href="#none">업적순위</a></h3>
+										<p class="unit">(<em data-id=todayTxt>____-__-__)</em></p>
+									</div>
+				
+									<div class="flex">
+										<ul class="ranking">
+											<li>
+												<span class="num">1</span>
+												<span>-</span>
+												<span><em>-</em>천원</span>
+											</li>
+											<li>
+												<span class="num">2</span>
+												<span>-</span>
+												<span><em>-</em>천원</span>
+											</li>
+											<li>
+												<span class="num">3</span>
+												<span>-</span>
+												<span><em>-</em>천원</span>
+											</li>
+										</ul>
+				
+										<div class="myRank">
+											<p>우리지점 순위</p>
+											<strong><em data-id="brofRnk">-</em>위</strong>
+											<ul>
+												<li><em data-id="cnt">-</em>건</li>
+												<li><em data-id="cmip">-</em>천원</li>
+											</ul>
+											<span>(당일 <em data-id="todaCnt">-</em>건 <em data-id="todaCmip">-</em>천원)</span>
+										</div>
+									</div>
+				
+									<div class="dimed"></div>
+								</div>
+								<!--// 업적순위 -->
+							</div>
+							<a href="javascript:;" class="btnLinkLayerClose"><span>닫기</span></a>
+						</div>
+						<!-- 지점현황 레이어팝업 : e -->
+					</div>
+	
+					<!-- 빠른 고객 조회 : s -->
+					<div class="quickArea">
+						<h3>빠른 고객 조회</h3>
+						<div class="srchWrap"><!-- 검색 결과 활성화시 class="open" 추가 -->
+							<div class="inputArea">
+								<input type="text" id="inpMainSrchValu" placeholder="고객명 또는 휴대전화번호 입력" autocomplete="new-password">
+								<a class="btnInputReset"><span>삭제</span></a>
+								<a class="btnIcoSrch">검색</a>
+							</div>
+							<div class="srchResultLayer">
+								<ul id="ulQknsSrchList" class="list"></ul>
+							</div>
+						</div>
+						<div class="btnArea">
+							<a href="#none" id="btnNewEtplAgr" class="btnType01 btnCol"><span>신규고객등록</span></a>
+							<div class="flex">
+								<a href="#none" id="btnMovEtplCarh" class="btnType01 btnCol01"><span>설계이력보기</span></a>
+								<a href="#none" id="btnSolPln" class="btnType01 btnCol04 none"><span>Sol Plan</span></a>
+								<!-- <a href="#none" id="btnLico" class="btnType01 btnCol04"><span>LICO</span></a> -->			<!-- LICO 프로젝트 -->					
+							</div>
+						</div>
+					</div>
+					<!-- 빠른 고객 조회 : e -->
+	
+					<!-- 만날 고객 : s -->
+					<div class="custArea">
+						<h3>만날 고객</h3>
+						<div id="dvToDoCst" class="box">
+							<ul data-indvestnm="B01">
+								<li class="item01" data-name="NEW">
+									<a href="#none">
+										<p class="tit">신규 고객</p>
+										<p class="state">-</p>
+									</a>
+								</li>
+								<li class="item02" data-name="INPG">
+									<a href="#none">
+										<p class="tit">상령일 고객</p>
+										<p class="state">-</p>
+									</a>
+									<div id="btnInpgTip" class="layerBox"><!-- 활성화 시 class="on" 추가-->
+										<strong class="tit">상령일 고객 <em></em></strong>
+										
+										<div class="head">
+											<span>이름</span>
+											<span>상령일</span>
+										</div>
+										<div class="body" id="btnInpgTipBody">
+											<div class="row _template none" >
+												<span class="name"></span>
+												<span class="date"></span>
+											</div>									
+										</div>
+									<!-- <a href="#none" class="btnMore"><span>더보기</span></a> -->
+										<a href="#none" class="btnLinkLayerClose"><span>닫기</span></a>
+									</div>
+								</li>
+								<li class="item03" data-name="WHPP">
+									<a href="#none">
+										<p class="tit">따뜻한 행복</p>
+										<p class="state">-</p>
+									</a>
+								</li>
+								<li class="item04" data-name="LEAD">
+									<a href="#none">
+										<p class="tit">가망고객캠페인</p>
+										<p class="state">-</p>
+									</a>
+								</li>							
+								<li class="item06 none" data-name="BIRYMD">
+									<a href="#none">
+										<p class="tit">생일 고객</p>
+										<p class="state">-</p>
+									</a>
+									<div  id="btnBirymdTip" class="layerBox"><!-- 활성화 시 class="on" 추가-->
+										<strong class="tit">생일 고객 <em></em></strong>
+										
+										<div class="head">
+											<span>이름</span>
+											<span>실제 생일</span>
+										</div>
+										<div class="body" id="btnBirymdTipBody">
+											<div class="row _template none" >
+												<span class="name"></span>
+												<span class="date"></span>
+											</div>									
+										</div>
+									<!-- <a href="#none" class="btnMore"><span>더보기</span></a> -->
+										<a href="#none" class="btnLinkLayerClose"><span>닫기</span></a>
+									</div>								
+								</li>
+								<li class="item07 none" data-name="PMSN">
+									<a href="#none">
+										<p class="tit">밸류업고객</p>
+										<p class="state">-</p>
+									</a>
+								</li>
+								<li class="item08 none" data-name="DEL">
+									<a href="#none">
+										<p class="tit">삭제예정 고객</p>
+										<p class="state">-</p>
+									</a>
+								</li>
+								<li class="item09 none" data-name="MINQ">
+									<a href="#none">
+										<p class="tit">오늘 1:1문의</p>
+										<p class="state">-</p>
+									</a>
+								</li>
+								<li class="item14 none" data-name="SMIL">
+									<a href="#none">
+										<p class="tit">스마일ON</p>
+										<p class="state">-</p>
+									</a>
+								</li>
+							</ul>
+						</div>
+					</div>
+					<!-- 만날 고객 : e -->
+				</div>
+			<!-- 배너 : s -->
+				<div id="divMainBanner" class="bannerArea swiper-container box" style="padding:0;">
+					<div class="swiper-wrapper"></div>
+					<div class="banner-pagination"></div>
+					<a href="#none" class="bannerStop on">정지</a>
+					<a href="#none" class="bannerPlay">재생</a>
+					
+					<div class="swiper-button-prev btnLeft"></div>
+					<div class="swiper-button-next btnRight"></div>
+				</div>
+				<!-- 배너 : e -->
+			</div>
+			<!--// 1열 -->
+
+			<!-- 2열 -->
+			<div class="row">
+
+			<div id="divNwcPrsRt" class="box contract">
+					<!-- 신계약 -->
+					<div>
+						<div class="titArea">
+							<h3>신계약/유지율
+							    <!-- 2024-05-28 추가 : s -->
+							    <div class="tooltipWrap">
+							        <a id="btnNwcPrsRtTip" href="javascript:;" class="tooltip"><span class="blind">숨김텍스트</span></a>
+							        <div id="divNwcPrsRtTip" class="layerBox" style="width:400px;">
+							            <div class="inner">							                
+							                <p class="noti">
+							                	전자청약진행, 보완, 해피콜보류, 승낙 건수 기준 : 전월1일 ~ 현재까지
+							                </p>
+							            </div>
+							        </div>
+							    </div>
+							    <!-- 2024-05-28 추가 : e -->
+							</h3>
+							<ul class="linkTab">
+									<li class="on"><a href="#none">개인</a></li><!-- 활성화 시 class="on" 추가 -->
+									<li><a href="#none">팀</a></li>
+								</ul>
+							<a id="btnInitNwcPrsRt" href="javascript:;" class="btnIcoInt"><span>새로고침</span></a>
+						</div>
+						<div class="cont">
+							<ul data-indvestnm="B02">
+								<li data-name="SUCO">
+									<a href="#none">
+										<span>전자청약 진행</span>
+										<strong><span>-</span></strong>
+									</a>
+								</li>
+								<li data-name="CMPM">
+									<a href="#none">
+										<span>보완</span>
+										<strong><span>-</span></strong>
+									</a>
+								</li>
+								<li data-name="HPCA">
+									<a href="#none">
+										<span>해피콜보류</span>
+										<strong><span>-</span></strong>
+									</a>
+								</li>
+								<li data-name="CNSN">
+									<a href="#none">
+										<span>승낙</span>
+										<strong><span>-</span></strong>
+									</a>
+								</li>
+							</ul>
+						</div>
+					</div>
+					<!--// 신계약 -->
+					<!-- 유지율 -->
+					<div>
+						<div class="cont cel3">
+							<ul data-indvestnm="B03">
+								<li class="none" data-name="ORTN">
+									<a href="#none">
+										<span>가동률</span>
+										<strong><span>-</span></strong>
+									</a>
+								</li>
+								<li data-name="DLQ">
+									<a href="#none">
+										<span>연체</span>
+										<strong><span>-</span></strong>
+									</a>
+								</li>
+								<li data-name="NDOR">
+									<a href="#none">
+										<span>당월미입금</span>
+										<strong><span>-</span></strong>
+									</a>
+								</li>
+								<li data-name="CMPRNOTI">
+									<a href="#none">
+										<span>비안율</span>
+										<strong><span>-</span><i>%</i></strong>
+									</a>
+								</li>
+								<li data-name="ORD4S">
+									<a href="#none">
+										<span>4회 통산</span>
+										<strong><span>-</span><i>%</i></strong>
+									</a>
+								</li>								
+								<li data-name="ORD7S">
+									<a href="#none">
+										<span>7회 통산</span>
+										<strong><span>-</span><i>%</i></strong>
+									</a>
+								</li>
+								<li data-name="ORD13S">
+									<a href="#none">
+										<span>13회 통산</span>
+										<strong><span>-</span><i>%</i></strong>
+									</a>
+								</li>
+								<li class="none" data-name="ORD25S">
+									<a href="#none">
+										<span>25회 통산</span>
+										<strong><span>-</span><i>%</i></strong>
+									</a>
+								</li>
+								<li class="none" data-name="ORD37S">
+									<a href="#none">
+										<span>37회 통산</span>
+										<strong><span>-</span><i>%</i></strong>
+									</a>
+								</li>								
+								<li class="none" data-name="ORD234P">
+									<a href="#none">
+										<span>2+3+4 해당</span>
+										<strong><span>-</span><i>%</i></strong>
+									</a>
+								</li>
+								<li class="none" data-name="ORD13C">
+									<a href="#none">
+										<span>13회 확정</span>
+										<strong><span>-</span><i>%</i></strong>
+									</a>
+								</li>
+								<li class="none" data-name="ORD25C">
+									<a href="#none">
+										<span>25회 확정</span>
+										<strong><span>-</span><i>%</i></strong>
+									</a>
+								</li>
+								<li class="none" data-name="ORD413P">
+									<a href="#none">
+										<span>4~13 핵심</span>
+										<strong><span>-</span><i>%</i></strong>
+									</a>
+								</li>
+							</ul>
+						</div>
+					</div>
+				</div>
+				<!--// 신계약/유지율 -->
+
+			<!-- 업적현황 -->
+				<div id="divAchwPnco" class="box summary">
+					<div class="titArea">
+						<h3><a id="btnAchiCustsLink" href="#none">업적현황</a></h3>
+						<ul class="linkTab">
+								<li class="on"><a href="#none">개인</a></li><!-- 활성화 시 class="on" 추가 -->
+								<li><a href="#none">팀</a></li>
+							</ul>
+						</div>										
+					<table>
+						<caption>업적현황</caption>
+						<colgroup>
+							<col style="width:32%">
+							<col style="width:auto;">
+						</colgroup>
+						<tbody>							
+							<tr id="trConCc">
+								<th>건수<br><em>(건)</em></th>
+								<td class="myScore">-</td>
+							</tr>
+							<tr id="trCmip">
+								<th>월납화P<br><em>(천원)</em></th>
+								<td class="myScore">-</td>
+							</tr>
+							<tr id="trCanp">
+								<th>CANP<br><em>(천원)</em></th>
+								<td class="myScore">-</td>
+							</tr>
+							<tr id="trCinFe" class="none">
+								<th>환산P<br><em>(천원)</em></th>
+								<td class="myScore">-</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+				<!--// 업적현황 -->
+
+				<!-- 진도관리 프로모션 -->
+				<div id="divPrAchiPrg"" class="box graph">
+					<h3><a id="btnPrAchiPrgLnk" href="#none">진도관리 프로모션</a></h3>
+					<!-- 그래프 : s -->
+					<div id="divGraphArea" class="graphArea swiper-container">
+						<div id="graphWrap" class="swiper-wrapper">
+							<div id="_prgGrapgTyp1" class="swiper-slide none">
+								<dl>
+									<dt>
+										<strong data-id="prgNm"></strong>
+										<span class="date" data-id="prgYm"></span>
+									</dt>
+									<dd>
+										<div class="graphMonth">
+											<ul>
+												<li>
+													<span class="barWrap barCol04" style="height:0%;">
+														<span class="maxValue" data-id="prgPlcCnt">-</span>
+														<span class="bar"></span>
+													</span>
+													<span class="valTit" data-id="prgTgtPlcCnt">-</span>
+												</li>
+												<li>
+
+													<span class="barWrap barCol01" style="height:0%;">
+														<span class="maxValue" data-id="prgCmip"></span>
+														<span class="bar"></span>
+													</span>
+													<span class="valTit" data-id="prgTgtCmip">-</span>
+												</li>
+												<li>
+													<span class="barWrap barCol08" style="height:0%;">
+														<span class="maxValue" data-id="prgCanp">-</span>
+														<span class="bar"></span>
+													</span>
+													<span class="valTit" data-id="prgTgtCanp">-</span>
+												</li>
+											</ul>
+										</div>
+									</dd>
+								</dl>
+								<div class="graphOption">
+									<ul>
+										<li class="icoCol04">건수</li>
+										<li class="icoCol01">월납화P</li>
+										<li class="icoCol08">CANP</li>
+									</ul>
+								</div>
+							</div>
+							
+								<div id="_prgGrapgTyp2" class="swiper-slide none">
+								<dl>
+									<dt>
+										<strong data-id="prgNm"></strong>
+										<span class="date" data-id="prgYm"></span>
+									</dt>
+									<dd>
+										<div class="graphMonth">
+											<ul>
+												<li>
+
+													<span class="barWrap barCol01" style="height:0%;">
+														<span class="maxValue" data-id="prgCmip" data-column="format:amt"></span>
+														<span class="bar"></span>
+													</span>
+													<span class="valTit" data-id="prgTgtCmip">-</span>
+												</li>
+												<li>
+													<span class="barWrap barCol04" style="height:0%;">
+														<span class="maxValue" data-id="prgPlcCnt" data-column="format:amt">-</span>
+														<span class="bar"></span>
+													</span>
+													<span class="valTit" data-id="prgTgtPlcCnt">-</span>
+												</li>
+										
+			
+											</ul>
+										</div>
+									</dd>
+								</dl>
+								<div class="graphOption">
+									<ul>
+										<li class="icoCol01">건수</li>
+										<li class="icoCol04">환산 P</li>
+									</ul>
+								</div>
+							</div>
+							<div id="_prgGrapgTyp5" class="swiper-slide none">
+								<dl>
+									<dt>
+										<strong data-id="prgNm"></strong>
+										<span class="date" data-id="prgYm"></span>
+									</dt>
+									<dd>
+										<div class="graphMonth col04">
+											<ul>
+												<li>
+													<span class="barWrap barCol04" style="height:100%;">
+														<span class="maxValue" data-id="NbCnt">-</span>
+														<span class="bar"></span>
+													</span>
+													<span class="valTit" data-id="TgtSumNbCnt">-</span>
+												</li>
+												<li>
+													<span class="barWrap barCol01" style="height:0%;">
+														<span class="maxValue" data-id="RookiesCmip">-</span>
+														<span class="bar"></span>
+													</span>
+													<span class="valTit" data-id="TgtSumCmip">-</span>
+												</li>
+												<li>
+													<span class="barWrap barCol09" style="height:0%;">
+														<span class="maxValue" data-id="VrCmip">-</span>
+														<span class="bar"></span>
+													</span>
+													<span class="valTit" data-id="TgtVrSumCmip">-</span>
+												</li>
+												<li>
+													<span class="barWrap barCol08" style="height:0%;">
+														<span class="maxValue" data-id="MktgCnstCustCnt">-</span>
+														<span class="bar"></span>
+													</span>
+													<span class="valTit" data-id="TgtMktgCnstCustCnt">-</span>
+												</li>
+											</ul>
+										</div>
+									</dd>
+								</dl>
+								<div class="graphOption">
+									<ul>
+										<li class="icoCol04">누적건수</li>
+										<li class="icoCol01">누적월납화P</li>
+										<li class="icoCol09">변액월납화P</li>
+										<li class="icoCol08">마동</li>
+									</ul>
+								</div>
+							</div>
+						</div>
+					</div>
+					<div class="graphPagination"></div>
+					<!-- 그래프 : e -->
+				</div>
+				<!--// 진도관리 프로모션 -->				
+			
+			</div>
+			<!--// 2열 -->
+
+			<!-- 3열 -->
+			<div class="row">
+				<!-- 활동현황 -->
+				<div class="calendar">
+					<div class="titArea">
+						<h3><a id="btnWkyActPnco"href="#none"><span id="spLnkMonth"></span>월 <span id="spLnkWeek"></span>주차 활동현황</a></h3>
+						<a id="btnAitomActPncoLnk" href="#none" class="btnAitom">AiTOM 활동현황</a>
+					</div>
+					<div id="divMainCalendar" class="box flex">
+						<div class="util">
+							<p id="calMonth" class="tit"><span id="spYear"></span>년 <br><span id="spMonth"></span>월</p>
+							<div>
+								<a href="#none" id="btnPrev" data-move="-1" class="prev">이전달</a>
+								<a href="#none" id="btnNext" data-move="1" class="next">다음달</a>
+							</div>
+						</div>
+
+						<!-- calendarBoxArea : s -->
+						<div class="calendarBoxArea">
+							<div class="calendarWeekArea">
+								<div class="sunday">Su</div>
+								<div>Mo</div>
+								<div>Tu</div>
+								<div>We</div>
+								<div>Th</div>
+								<div>Fr</div>
+								<div class="saturday">Sa</div>
+							</div>
+							<div id="calrendarDiv" class="calendarDayArea">
+								<div class="row">
+									<div class="calendarDayBox"><div class="calDayCell"><div class="day sunday"></div></div></div>
+									<div class="calendarDayBox"><div class="calDayCell"><div class="day"></div></div></div>
+									<div class="calendarDayBox"><div class="calDayCell"><div class="day"></div></div></div>
+									<div class="calendarDayBox"><div class="calDayCell"><div class="day"></div></div></div>
+									<div class="calendarDayBox"><div class="calDayCell"><div class="day"></div></div></div>
+									<div class="calendarDayBox"><div class="calDayCell"><div class="day"></div></div></div>
+									<div class="calendarDayBox"><div class="calDayCell"><div class="day saturday"></div></div></div>									
+								</div>
+								<div class="row">
+									<div class="calendarDayBox"><div class="calDayCell"><div class="day sunday"></div></div></div>
+									<div class="calendarDayBox"><div class="calDayCell"><div class="day"></div></div></div>
+									<div class="calendarDayBox"><div class="calDayCell"><div class="day"></div></div></div>
+									<div class="calendarDayBox"><div class="calDayCell"><div class="day"></div></div></div>
+									<div class="calendarDayBox"><div class="calDayCell"><div class="day"></div></div></div>
+									<div class="calendarDayBox"><div class="calDayCell"><div class="day"></div></div></div>
+									<div class="calendarDayBox"><div class="calDayCell"><div class="day saturday"></div></div></div>								
+								</div>
+								<div class="row">
+									<div class="calendarDayBox"><div class="calDayCell"><div class="day sunday"></div></div></div>
+									<div class="calendarDayBox"><div class="calDayCell"><div class="day"></div></div></div>
+									<div class="calendarDayBox"><div class="calDayCell"><div class="day"></div></div></div>
+									<div class="calendarDayBox"><div class="calDayCell"><div class="day"></div></div></div>
+									<div class="calendarDayBox"><div class="calDayCell"><div class="day"></div></div></div>
+									<div class="calendarDayBox"><div class="calDayCell"><div class="day"></div></div></div>
+									<div class="calendarDayBox"><div class="calDayCell"><div class="day saturday"></div></div></div>							
+								</div>
+								<div class="row">
+									<div class="calendarDayBox"><div class="calDayCell"><div class="day sunday"></div></div></div>
+									<div class="calendarDayBox"><div class="calDayCell"><div class="day"></div></div></div>
+									<div class="calendarDayBox"><div class="calDayCell"><div class="day"></div></div></div>
+									<div class="calendarDayBox"><div class="calDayCell"><div class="day"></div></div></div>
+									<div class="calendarDayBox"><div class="calDayCell"><div class="day"></div></div></div>
+									<div class="calendarDayBox"><div class="calDayCell"><div class="day"></div></div></div>
+									<div class="calendarDayBox"><div class="calDayCell"><div class="day saturday"></div></div></div>							
+								</div>
+								<div class="row">
+									<div class="calendarDayBox"><div class="calDayCell"><div class="day sunday"></div></div></div>
+									<div class="calendarDayBox"><div class="calDayCell"><div class="day"></div></div></div>
+									<div class="calendarDayBox"><div class="calDayCell"><div class="day"></div></div></div>
+									<div class="calendarDayBox"><div class="calDayCell"><div class="day"></div></div></div>
+									<div class="calendarDayBox"><div class="calDayCell"><div class="day"></div></div></div>
+									<div class="calendarDayBox"><div class="calDayCell"><div class="day"></div></div></div>
+									<div class="calendarDayBox"><div class="calDayCell"><div class="day saturday"></div></div></div>								
+								</div>
+								<div class="row">
+									<div class="calendarDayBox"><div class="calDayCell"><div class="day sunday"></div></div></div>
+									<div class="calendarDayBox"><div class="calDayCell"><div class="day"></div></div></div>
+									<div class="calendarDayBox"><div class="calDayCell"><div class="day"></div></div></div>
+									<div class="calendarDayBox"><div class="calDayCell"><div class="day"></div></div></div>
+									<div class="calendarDayBox"><div class="calDayCell"><div class="day"></div></div></div>
+									<div class="calendarDayBox"><div class="calDayCell"><div class="day"></div></div></div>
+									<div class="calendarDayBox"><div class="calDayCell"><div class="day saturday"></div></div></div>								
+								</div>
+							</div>
+						</div>
+						<!-- calendarBoxArea : e -->
+					</div>
+				</div>
+				<!--// 활동현황 -->
+
+				<!-- 최근소식 -->
+				<div class="news">
+					<div class="titArea">
+						<h3>최근소식</h3>
+						<ul id="divBbTab">
+							<li data-bbid="ulBbTot" class="on"><a href="#none">전체</a></li>
+							<li data-bbid="ulBbPubnt" data-scrid="kcnotsm003m"><a href="#none">공지사항</a></li>
+							<li data-bbid="ulBbOfdoc" data-scrid="kcnotsm009m"><a href="#none">공문</a></li>
+							<li data-bbid="ulBbSys" data-scrid="kcnotsm005m"><a href="#none">시스템알림</a></li>
+						</ul>
+					</div>
+					<div id="divBbList" class="box">
+						<ul id="ulBbTot"></ul>
+						<ul id="ulBbPubnt" class="none"></ul>
+						<ul id="ulBbOfdoc" class="none"></ul>
+						<ul id="ulBbSys" class="none"></ul>
+						<a href="#none" id="bbMoreLink" class="btnLink none"><span>공지사항 더보기</span></a><!-- 2024-04-17 탭이 전체가 아닐 경우 4개만 보이고 더보기 추가 -->
+					</div>
+				</div>
+				<!--// 최근소식 -->
+
+				<!-- 바로가기 -->
+				<div class="bookmark">
+					<h3>바로가기</h3>
+					<ul id="ulDrcLnkg" data-indvestnm="B04" class="box">
+						<li class="item01" data-name="COVAN">
+							<a id="btnSmartCovan" href="#none">
+								<em>스마트<br>보장분석</em>
+							</a>
+						</li>
+						<li class="item02" data-name="TUCH">
+							<a id="btnTouching" href="#none">
+								<em>SOL 터칭</em>
+							</a>
+						</li>
+						<li class="item03" data-name="KNOW">
+							<a id="btnLearning" href="#none">
+								<em>지식인</em>
+							</a>
+						</li>
+						<li class="item04 none" data-name="TODAY">
+							<a href="#none">
+								<em>나의오늘QR</em>
+							</a>
+						</li>
+						<li class="item05 none" data-name="ETPL">
+							<a href="#none">
+								<em>가입설계</em>
+							</a>
+						</li>
+						<li class="item06 none" data-name="PRBU">
+							<a href="#none">
+								<em>기계약조회</em>
+							</a>
+						</li>
+						<li class="item08 none" data-name="LIB">
+							<a href="#none">
+								<em>마케팅자료실</em>
+							</a>
+						</li>
+						<li class="item09 none" data-name="HUBP">
+							<a href="#none">
+								<em>허브플러스</em>
+							</a>
+						</li>
+						<li class="item10 none" data-name="CCHN">
+							<a href="#none">
+								<em>GROW<br>코칭플래너</em>
+							</a>
+						</li>
+					</ul>
+				</div>
+				<!--// 바로가기 -->
+			</div>
+			<!--// 3열 -->
+		</div>	
+	
+		<!-- footer -->
+		<div class="footer">
+			<div class="siteList">
+				<ul>
+
+				<li><a href="javascript:;" class="ftBtn" data-id="InnerLnk" data-href="adcmmsm009m">고충처리 Help Desk</a></li>
+					<li>
+						<a href="#none" class="btnSite">준법제보제도</a>
+						<div class="linkLayer"><!-- 활성화 시 class="on" 추가-->
+							<ul>
+								<li><a href="#none" data-href="https://www.shinhanlife.co.kr/hp/cdhh0120.do">준법제보제도</a></li>
+								<li><a href="#none" data-href="https://www.shinhanlife.co.kr/hp/cdhj0420.do">보험범죄신고센터</a></li>
+							</ul>
+							<a href="#none" class="btnLinkLayerClose"><span>닫기</span></a>
+						</div>
+					</li>
+				<li><a href="#none" data-id="InnerLnk" data-href="comansm002m">FC윤리강령</a></li>
+					<!-- [2024.05.07 한주희프로 삭제요청] <li> 
+						<a href="#none" class="btnSite">업무관련사이트</a>
+						<div class="linkLayer">활성화 시 class="on" 추가
+							<ul id="ulBizRltdSite">
+								<li ><a href="#none">유관기관</a></li>
+								<li ><a href="#none">보험회사 및 공제조합</a></li>
+								<li ><a href="#none">금융정보사이트</a></li>
+							</ul>
+							<a href="#none" class="btnLinkLayerClose"><span>닫기</span></a>
+						</div>
+					</li> -->
+					<li>
+						<a href="#none" class="btnSite">당사관련사이트</a>
+						<div class="linkLayer"><!-- 활성화 시 class="on" 추가-->
+							<ul>
+								<li><a href="#none" data-href="https://www.shinhanlife.co.kr">신한라이프 홈페이지</a></li>
+								<li><a href="#none" data-href="https://www.shinhanlife.co.kr/da/cdapaf0100.do">신한라이프 사이버창구</a></li>						
+								<li><a href="#none" data-href="https://www.shinhanlife.co.kr/hp/cdhi0030.do">신한라이프 상품공시실</a></li>						
+								<li><a href="#none" data-href="https://www.youtube.com/channel/UCMgKAjyrvXcfuGTLDHTdwkQ">신한라이프 유튜브채널</a></li>
+								<li><a href="#none" data-href="https://www.instagram.com/shinhanlife.official">신한라이프 인스타그램</a></li>
+								<li><a href="#none" id="lnkLearning">신한라이프 지식인</a></li>
+								<li><a href="#none" data-href="https://shinhanin.com">그룹사보 신한인</a></li>
+							</ul>
+							<a href="#none" class="btnLinkLayerClose"><span>닫기</span></a>
+						</div>
+					</li>
+					<li>
+						<a href="#none" class="btnSite">시스템바로가기</a>
+						<div class="linkLayer"><!-- 활성화 시 class="on" 추가-->
+							<ul>
+								<li ><a id="btnLinkCardMgmt" href="#none" data-url="http://shinhanlife.artdnp.co.kr">명함관리</a></li>
+								<li ><a href="#none" data-href="http://tpmfc1.shinhanlife.co.kr:8081/help">신도리코 복합기(신한라이프지점전용)</a></li>
+							</ul>
+							<a href="#none" class="btnLinkLayerClose"><span>닫기</span></a>
+						</div>
+					</li>
+				</ul>
+				<div>
+					<a href="javascript:;" id="btnMainScrnIndvEst" class="btnType03 btnCol07 btnMainSet"><span>메인화면 설정</span></a>
+				</div>
+			</div>
+			<div class="cont">
+				<div>
+					<ul>
+						<li>IT Help Desk <strong>02-3455-4119</strong></li>
+						<li>고객주민등록번호 등록 ARS <strong>080-580-5800</strong></li>
+						<li>무선인터넷<strong>02-3455-4119</strong></li>
+						<li>복합기 <strong>02-3455-5430</strong></li>						
+					</ul>
+					<p class="copyright">(C) 2021 Shinhan Life Insurance Co., Ltd.</p>
+				</div>
+				<div class="sum">
+					<ul>
+						<li><span>온(ON)콜센터</span> <strong><a href="tel:1588-5580">1588-5580</a></strong></li>
+						<li><span>해피콜센터</span> <strong><a href="tel:1522-2285">1522-2285</a></strong></li>
+					</ul>
+				</div>
+			</div>
+		</div>
+		<!--// footer -->
+	</div>	
+	<div class="mainTabArea none"></div>
+</div>
+<!-- 화면개발영역 : e -->
+
+<script type="text/javascript" src="../../../../../resources/biz/is/is_common.js"></script>
+<script type="text/javascript" src="../../../../../resources/library/jquery/plugin/swiper.min.js"></script>
+<script type="text/javascript" src="../../../../../resources/library/jquery/plugin/jquery.bxslider.js"></script><!-- 기존 소스가 swiper 대신 bxSlider로 되어있어 유지 -->
+
+<link rel="stylesheet" type="text/css" href="../../../../../resources/css/plugin/jquery.bxslider.css"><!-- 기존 소스가 swiper 대신 bxSlider로 되어있어 유지 -->
+
+<script type="text/javascript" src="../../../../resources/library/fusionchart/fusioncharts.charts.js"></script>
+<script type="text/javascript" src="../../../../resources/library/fusionchart/fusioncharts.excelexport.js"></script>
+<script type="text/javascript" src="../../../../resources/library/fusionchart/fusioncharts.gantt.js"></script>
+<script type="text/javascript" src="../../../../resources/library/fusionchart/fusioncharts.js"></script>
+<script type="text/javascript" src="../../../../resources/library/fusionchart/fusioncharts-lic.js"></script>
+<script type="text/javascript" src="../../../../resources/library/fusionchart/fusioncharts.maps.js"></script>
+<script type="text/javascript" src="../../../../resources/library/fusionchart/fusioncharts.overlappedbar2d.js"></script>
+<script type="text/javascript" src="../../../../resources/library/fusionchart/fusioncharts.overlappedcolumn2d.js"></script>
+<script type="text/javascript" src="../../../../resources/library/fusionchart/fusioncharts.powercharts.js"></script>
+<script type="text/javascript" src="../../../../resources/library/fusionchart/fusioncharts.timeseries.js"></script>
+<script type="text/javascript" src="../../../../resources/library/fusionchart/fusioncharts.treemap.js"></script>
+<script type="text/javascript" src="../../../../resources/library/fusionchart/fusioncharts.vml.js"></script>
+<script type="text/javascript" src="../../../../resources/library/fusionchart/fusioncharts.widgets.js"></script>
+<script type="text/javascript" src="../../../../resources/library/fusionchart/fusioncharts.zoomline.js"></script>
+<script type="text/javascript" src="../../../../resources/library/fusionchart/fusioncharts.zoomscatter.js"></script>
+<script type="text/javascript" src="../../../../resources/library/fusionchart/jquery-fusioncharts.js"></script>
+<script type="text/javascript" src="../../../../resources/library/fusionchart/jquery-fusioncharts.min.js"></script>
+<!--// footer -->
+			<!-- 해촉이 아닌 경우에만 모바일비서 -->
+			<script>tlc.Constants.set({ScdlKndCd:{INDIV_SCDL:"01",JOINT_WORK:"02",HO_TRNG:"03",BO_TRNG:"04",TEAM_TRNG:"05",CUST_MGMT:"06",VIST_PLD:"07",CUST_CNSL:"08",PLC_CON:"09",BTDAY:"10",CMMRT_DAY:"11",CMPAIN:"12",OT:"13",CIS1:"14",CIS2:"15",TS1:"16",TS2:"17",CA:"18",CNCRT_REQ:"31",CNCRT_PTCTN:"32",ZZZ:"ZZ"},YesNoTyp:{YES:"Y",NO:"N",ZZ:"ZZ",Z:"Z"},FcCchnMdCd:{CCHN_MSG:"01",CCHN_EDU:"02",CCHN_CTNS:"03",ZZ:"ZZ"},BbAsrtCd:{ALL:"ALL",SCSS_KNOWHOW:"001",kckhwsm001m:"001",kckhwsm002m:"001",kckhwsm003m:"001",SCSS_KNOWHOW_DETL_SCR_ID:"kckhwsm002m",VID:"002",kckhwsm004m:"002",kckhwsm005m:"002",VID_DETL_SCR_ID:"kckhwsm005m",SPC_AC_MNG_LIB:"003",SA_MNG_LIB:"003",kcsdtsm001m:"003",kcsdtsm002m:"003",SPC_AC_MNG_LIB_DETL_SCR_ID:"kcsdtsm002m",BIZ_MANL:"004",kcsdtsm004m:"004",kcsdtsm005m:"004",BIZ_MANL_DETL_SCR_ID:"kcsdtsm005m",MKTG_SALS_LIB:"005",kcsdtsm008m:"005",kcsdtsm009m:"005",MKTG_SALS_LIB_DETL_SCR_ID:"kcsdtsm009m",INDIV_SALS_LIB:"006",kcsdtsm010m:"006",kcsdtsm011m:"006",kcsdtsm012m:"006",INDIV_SALS_LIB_DETL_SCR_ID:"kcsdtsm011m",PUBNT_BB:"007",kcnotsm003m:"007",kcnotsm004m:"007",PUBNT_BB_DETL_SCR_ID:"kcnotsm004m",SBSN_NSLT:"036",kcsdtsm036m:"036",kcsdtsm037m:"036",SBSN_NSLTB_DETL_SCR_ID:"kcsdtsm037m",SYS_PUBNT_BB:"008",kcnotsm005m:"008",kcnotsm006m:"008",SYS_PUBNT_BB_DETL_SCR_ID:"kcnotsm006m",CO_OFDOC:"009",kcnotsm009m:"009",kcnotsm010m:"009",CO_OFDOC_DETL_SCR_ID:"kcnotsm010m",OP_QNA:"010",kcezosm001m:"010",kcezosm002m:"010",kcezosm003m:"010",OP_QNA_DETL_SCR_ID:"kcezosm002m",SALS_QNA:"011",kcezosm004m:"011",kcezosm005m:"011",kcezosm006m:"011",SALS_QNA_DETL_SCR_ID:"kcezosm005m",FAQ:"012",kcezosm007m:"012",kcezosm008m:"012",FAQ_DETL_SCR_ID:"kcezosm008m",GA_PUBNT_BB:"014",GA_SALS_BB:"015",GA_BIZ_BB:"016",GA_PUBNT_BB_DETL_SCR_ID:"kcnotga002m",GA_RECM_PROD_DETL_SCR_ID:"kcnotga019m",GA_EVNT_DETL_SCR_ID:"kcnotga008m",kcnotga001m:"014",kcnotga002m:"014",kcnotga004m:"015",kcnotga005m:"015",kcnotga007m:"015",kcnotga008m:"015",kcnotga011m:"014",kcnotga012m:"014",kcnotga013m:"014",kcnotga016m:"015",kcnotga017m:"015",kcnotga018m:"015",kcnotga019m:"015",kcnotga020m:"015",kcnotga021m:"015",kcnotga022m:"016",kcnotga023m:"016",kcnotga024m:"016",kcnotga025m:"016",kcnotga027m:"016",kcnotga028m:"014",kcnotga029m:"014",kcnotga030m:"014",ING_LIB:"017",kcsdtsm022m:"017",ING_LIB_DETL_SCR_ID:"kcsdtsm023p",ASSMT_SCR_ID:"kcmgmsm033m",LSP_LIB:"019",INDIV_SALS_LIB_PUBNT:"kcmgmsm035m",BA_PUBNT_BB:"020",kcnotba001m:"020",kcnotba002m:"020",BA_PUBNT_BB_DETL_SCR_ID:"kcnotba002m",BA_PROD_LIB:"021",kcnotba003m:"021",kcnotba004m:"021",BA_PROD_LIB_DETL_SCR_ID:"kcnotba004m",TA_PUBL_BB:"022",TA_OMNI_PUBL_BB:"023",TODAY_PUBNT_BB:"024",MCHNL_PUBNT_BB:"025",NOTI_LGCLSS_CD:"026",OTOGETHER:"027",DB_SALS_KNOWHOW:"028",kckhwsm007m:"028",kckhwsm008m:"028",DB_SALS_KNOWHOW_DETL_SCR_ID:"kckhwsm008m",WIGT_PUBNT_BB:"029",RCTMT_LIB:"030",kcsdtsm028m:"030",kcsdtsm029m:"030",CCRN_DB:"033",isopfsm060m:"033",isopfsm061m:"033",VALUP_DB:"032",isopfsm070m:"032",isopfsm071m:"032",ZZZ:"ZZZ"},SfaScpsCd:{INTG_CD_ID:"SFA_SCPS_CD",RO:"01",BM:"02",SM:"03",FC:"04",BOS:"05",STAFF:"06",STDN:"07",DSAPP:"08",GFC:"09",AGOF_RRSN:"10",BRHE:"11",BRMA:"12",GNRF:"13",GBM:"14",CDPE:"15",GA_BSGL:"16",GA_DSGN_MNGR:"17",GSL:"18",SSL:"19",ESL:"20",DSJ_BRMA:"21",EDU_SUO_MNGR:"22",EXQP:"23",AM:"25",FM:"26",ZZ:"ZZ"},NtcLrclCd:{ALL:"ALL",ACT_EXM:"001",CCHN_INFO:"002",ITRO_INFO:"003",CVAP_INFO:"004",CEO_MSG:"005",Otv:"006",INS_AM_FUR_EXM:"007",DIGT_SLN:"008",COMM:"009",CCHN_PLAN:"010",ENS_LIB:"011",ANN_SVNG_LIB:"012",VARI_LIB:"013",NWP_CLSD_LIB:"015",HNW_WM:"016",GOOD_NTLE_LIB:"065",NEDS_FRSH_LIB:"066",SH_DAIL_LIB:"067",CPNY_GEN_LIB:"068",WM_DATM_LIB:"069",CMKN_MATT:"017",DELR_REQ:"018",YSTR_FNNC_MRKT_ICTR:"019",MTHL_WRKN_ACHR:"020",QUAT_ASST_DST_GUIP:"021",OHRS_LIB:"022",HDOF_CMKNI:"023",SBSN_NS:"024",MKTN_NS:"025",EDU_DATM:"026",MNGR_GUIP:"027",SBSN_OFDO:"028",OPR_OFDO:"029",MKTN_GOOD_OFDO:"030",SYST_OFDO:"031",OHRS_OFDO:"032",SBSN_MANL:"033",OPR_MANL:"034",MKTN_GOOD_MANL:"035",SYST_MANL:"036",FRMT_APLE_MANL:"037",THMA_PCST_MANL:"070",AITOM:"054",GOOD_EDU:"055",FNNC_EDU:"056",CCHN_EDU:"057",RCTMT_EDU:"058",OHRS_EDU:"059",JOIN_WORK:"060",RCTMT:"061",LCT:"062",EVNT:"M05",GOOD_PBAN:"M02",GA_CMKN_MATT:"L01",GOOD_LIB:"M01",GA_GOOD_PBAN:"M02",MPIC_LIB:"M03",FNNC_NS:"M04",GA_EVNT:"M05",DUTJ_MANU:"N02",FRMT_DWNL:"N01",CLC_PRAF:"K03",BA_CMKN_MATT:"O01",BA_GOOD_LIB:"P01",CMKN_MATT_CCRN:"075",BCMPG_GUIP:"076",ACT_GUIP:"077",SPRR_EXM:"078",OHRS_CCRN:"080",CMKN_MATT_VALU:"071",CONJ_GUIP:"072",TGT_GOOD:"073",OHRS_VALU:"079",ZZZ:"ZZZ"},FcCchnMdCd:{CCHN_MSG:"01",CCHN_EDU:"02",CCHN_CTNS:"03",ZZ:"ZZ"}});</script><!-- floatingArea -->
+<div class="floatingArea" id="comscsm001m_floatingArea">
+	<a href="#none" class="btnOpen">모바일비서 열기 <span>N</span></a><!-- 알림 있을 때 class="on" 추가 -->
+	<div class="cont">
+		<a href="#none" class="btnClose">모바일비서 닫기</a>
+		<div>
+			<p class="tit">모바일비서</p>
+			<ul class="menu">
+				<li id="liTdayScdl" data-id="tdayScdlId"><a href="#none">오늘일정</a></li><!-- alert 있을 경우 class="on" 추가 -->
+				<li id="liCocg" data-id="cocgId"><a href="#none">업무코칭</a></li>
+				<li id="liAchi" data-id="achiId"><a href="#none">나의업적</a></li>
+			</ul>
+			<a id="chatbotAion" href="#none" class="aion">챗봇</a>
+			<a id="solutionCenter" href="#none" class="solution">솔루션센터</a>
+		</div>
+	</div>
+</div>
+<!--// floatingArea -->
+
+
+<!-- 오늘일정 : s -->
+<div class="popupCont cocg none" id="scdlPop">
+	<div class="ui-dialog-titlebar">
+		<span class="ui-dialog-title">오늘일정</span>
+		<span class="time">(0000-00-00 00:00)</span>
+		<!-- <a href="#none" class="voice">음성지원</a> -->
+		<button type="button" class="ui-dialog-titlebar-close" title="확인" data-popup="close">
+			<span class="ui-icon"></span>
+		</button>
+	</div>
+	<div  class="scdlList"> 
+		<ul>
+			<!-- <li class="scdl01">
+				<dl>
+					<dt>To Do List <span>(건)</span></dt>
+					<dd>
+						<ul id="ulToDoList" class="blList"></ul>
+					</dd>
+				</dl>
+			</li> -->
+			<li class="scdl02">
+				<dl>
+					<dt>회사일정</dt>
+					<dd>
+						<ul id="ulCpnySchdList" class="blList"></ul>
+					</dd>
+				</dl>
+			</li>	
+			<li class="scdl03">
+				<dl>
+					<dt>오늘일정</dt>
+					<dd>
+						<ul id="ulTdaySchdList" class="blList"></ul>
+					</dd>
+				</dl>
+			</li>
+		</ul>
+	</div>
+	<span class="noData none">내용이 없습니다.</span><!-- 내용 없을 경우 -->
+
+	<div class="btnArea">
+		<a href="#none" class="btnType01 btnCol01" data-popup="close"><span>확인</span></a>
+	</div>
+</div>
+
+
+<!-- 코칭 : s -->
+<div class="popupCont cocg none" id="cocgPopup">
+	<div class="ui-dialog-titlebar">
+		<span class="ui-dialog-title">코칭</span>
+		<span class="time"></span>
+		<button type="button" class="ui-dialog-titlebar-close" title="확인" data-popup="close">
+			<span class="ui-icon"></span>
+		</button>
+	</div>
+
+	<div class="btnLinkArea ty02">
+		<ul>
+			<li><a href="#none" data-cd="01"><span>코칭메세지</span></a></li>
+			<li><a href="#none" data-cd="03"><span>코칭콘텐츠</span></a></li>
+			<li><a href="#none" data-cd="02"><span>코칭교육</span></a></li>
+		</ul>
+	</div>
+
+	<!-- 코칭메세지 -->
+	<div id="divCchnMsgSlider" class="cocgSlider">
+		<ul class="_list">
+			<li class="_item _template none">
+				<dl>
+					<dt>
+					    <span><span data-id="fcScpsNm"></span>님의 코칭메세지입니다.</span>
+						<em class="date">확인 : <span data-id="cchnCfmDt"></span></em>
+					</dt>
+					<dd data-id="cchnCt"></dd>
+				</dl>
+			</li>			
+		</ul>
+		<div class="pagination"><strong data-id="itemCurIdx">0</strong> / <span data-id="itemTotCnt">0</span></div>
+	</div>
+	<!--// 코칭메세지 -->
+
+	<!-- 코칭콘텐츠 -->
+	<div id="divCchnCtnsSlider"class="cocgSlider">
+		<ul class="_list">
+			<li class="_item _template none">
+				<dl>
+					<dt>
+					    <span><span data-id="fcScpsNm"></span>님의 코칭메세지입니다.</span>
+						<em class="date">확인 : <span data-id="cchnCfmDt"></span></em>
+					</dt>
+					<dd>
+						<ul class="thumList">
+							<li>
+								<a href="#none">
+									<div class="thum">
+										<img src="" alt="" style="width:120px;height: 80px;">
+									</div>
+									<dl>
+										<dt class="tit">
+											<strong data-id="cchnCt"></strong>
+											<span data-id="fcNm"></span>
+										</dt>
+										<dd>
+											<span data-id="writDt"></span>
+											<span>조회수 <em data-id="ntcHits"></em></span>
+											<span data-id="rcnmCc" class="like none"></span>
+										</dd>
+									</dl>
+								</a>
+							</li>							
+						</ul>
+					</dd>
+				</dl>
+			</li>		
+		</ul>
+		<div class="pagination"><strong data-id="itemCurIdx">0</strong> / <span data-id="itemTotCnt">0</span></div>
+	</div>
+	<!--// 코칭콘텐츠 -->
+
+	<!-- 코칭교육 -->
+	<div id="divCchnEduSlider" class="cocgSlider">
+		<ul class="_list">
+			<li class="_item _template none">
+				<dl>
+					<dt>
+					    <span><span data-id="fcScpsNm"></span>님의 코칭교육입니다.</span>
+						<em class="date">확인 : <span data-id="cchnCfmDt"></span></em>
+					</dt>
+					<dd>
+						<p class="fCol01" data-id="cocgTime"></p>
+						일정 : <span data-id="cchnCt"></span>
+					</dd>
+				</dl>
+			</li>
+		</ul>
+		<div class="pagination"><strong data-id="itemCurIdx">0</strong> / <span data-id="itemTotCnt">0</span></div>
+	</div>
+	<!--// 코칭교육 -->
+
+	<div class="btnArea">
+		<a href="#none" class="btnType01 btnCol01" data-popup="close"><span>확인</span></a>
+	</div>
+</div>
+<!-- 코칭 : e -->
+
+<!-- 업적 : s -->
+<div class="popupCont cocg none" id="achiPopup">
+	<div class="ui-dialog-titlebar">
+		<span class="ui-dialog-title">업적</span>
+		<span class="time">(2024-03-06 13:25)</span>
+		<button type="button" class="ui-dialog-titlebar-close" title="확인" data-popup="close">
+			<span class="ui-icon"></span>
+		</button>
+	</div>
+
+	<div class="cocgSlider">
+		<ul class="_list">
+			<li class="_item _template none">
+				<dl>
+					<dt>
+						<span data-id="fcPrafNm"></span>님
+						<em class="date">발송 : <span data-id="sngDate"></span></em>					
+					</dt>
+					<dd data-id="notiCt">
+					</dd>
+				</dl>
+			</li>
+		</ul>
+		<div class="pagination"><strong data-id="itemCurIdx">0</strong> / <span data-id="itemTotCnt">0</span></div>
+	</div>
+
+	<div class="btnArea">
+		<a href="#none" class="btnType01 btnCol01" data-popup="close"><span>확인</span></a>
+	</div>
+</div>
+<!-- 업적 : e -->
+
+
+
+
+
+<script type="text/javascript" src="/resources/biz/co/msc/sm/comscsm001m.js"></script>
+</div>
+		</div>
+	</body>
+</html>

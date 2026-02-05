@@ -1,0 +1,1049 @@
+/**************************************************************************
+ * Project				: TLC
+ * File Name			: colgism001m.js
+ * Description			: 로그인 화면
+ * Author				: 박장용
+ * Date Created			: 2017. 8. 2.
+ * -------------------------------------------------------------------------
+ *		변경No			변경일자			변경자			Description
+ * -------------------------------------------------------------------------
+ *		Ver 1.0			2017. 8. 2.			박장용			Initialized
+ *      Ver 2.0         2021. 7. 23         고준호           NL 수정
+ **************************************************************************/
+
+
+/**
+* 해당화면을 관리하는 화면 객체
+* 화면명과 동일하게 객체이름을 정의 한다.
+*/
+var COLGISM001M = {
+
+	/**
+	 * 로그인 객체
+	 */
+	Login:{},
+
+	/**
+	 * 추가인증 객체
+	 */
+	AdtlAutn : {},
+
+	/**
+	 * 화면 내에서 전역으로 사용될 사용자 변수를 정의 한다.
+	 */
+	UserVal : {
+		TLC_ADTL_AUTN_TYP : "TLC_ADTL_AUTN_TYP"
+		, TLC_ADTL_AUTN_TYP_IDX : "TLC_ADTL_AUTN_TYP_IDX"
+		, LOGIN_ID_KEY : "_TBLT_LGIN_ID_"				// FC번호 저장 키
+		, LOGIN_ID_KEY_TEMP : "_TBLT_LGIN_ID_TEMP_"		// FC번호 저장 키
+		, LOGIN_SET_KEY : "_TBLT_LGIN_SET_"				// 로그인 설정화면 저장 키
+		, MDM_DEVICE_ID_KEY : "_TBLT_MDM_DEVICE_ID_"	// MDM 디바이스 ID 저장 키
+		, dvcInfoEnc : ""
+		, memDeviceId : ""								// MDM 디바이스ID
+		, bioType : ""
+		, LST_LOGI_INFO_KEY : "_LST_LOGI_INFO_"			// 최종접속정보키
+		, LOGI_SCRN_EST_INFO_KEY : "_LOGI_SCRN_EST_INFO_INFO_"	// 로그인 화면 설정 정보
+		
+		, LOGIN_USER_DATA : ""
+	},
+
+	/**
+	 * E2E 통신 여부
+	 */
+	useE2E : false
+};
+
+/**
+ * 로그인 인증 처리
+ * @memberOf COLGISM001M.Login
+ */
+COLGISM001M.Login.processLginAutn = function(isAdtlAutn) {
+	// 진행중
+
+	// 로그인 validate
+	if(!COLGISM001M.Login.validateLginData()){
+		return;
+	}
+
+	// 아이디/비밀번호 1차 검증 => PC인증과 로직 통합
+	if($("#txtFcNo").val().length < 8) {
+		//임시사용자의 경우 ex) A0901 5자리 사번이어서 영문 체크
+		if(!/[a-zA-Z]/.test($("#txtFcNo").val())){
+			$("#txtFcNo").val(tlc.Utils.lPad($("#txtFcNo").val(), 8, "0"));
+			$("#txtFcNoTmp").val(tlc.Utils.lPad($("#txtFcNoTmp").val(), 8, "0"));
+		}
+	}
+
+	tlc.Ajax.send({ useE2E : COLGISM001M.useE2E, trId:"COLGISM001M06R", jsonData:{fcPrafNo : $("#txtFcNo").val(),passo : $("#txtPw").val(),deviceId : COLGISM001M.UserVal.memDeviceId,mchnInfoEncr : COLGISM001M.UserVal.dvcInfoEnc}, successFunc : function(res){
+		var param = {
+			fcPrafNo : $("#txtFcNo").val(),
+			passo : $("#txtPw").val(),
+			mchnInfoEncr : COLGISM001M.UserVal.dvcInfoEnc
+		};
+
+		//PC일 경우 PC인증 로그인
+		if(tlc.Utils.isPC()) {
+			COLGISM001M.Login.chkSSOSesn(param);
+		} else {
+			// 추가인증 화면 호출
+			COLGISM001M.AdtlAutn.openAdtlAutn(function(adtlAutnInfo){
+
+				for(var key in adtlAutnInfo){
+					param[key] = adtlAutnInfo[key];
+				}
+
+				tlc.Utils.setLocalStorage(COLGISM001M.UserVal.TLC_ADTL_AUTN_TYP, param.tlcAdixAhrzType);
+
+				COLGISM001M.Login.chkSSOSesn(param);
+
+			});
+		}
+	}
+	});
+};
+
+/**
+ * SSO정책서버 세션상태를 확인한다.
+ * @memberOf COLGISM001M.Login
+ */
+COLGISM001M.Login.chkSSOSesn = function(param){
+	// 완료
+
+	var option = {
+		trId : "COLGISM001M10R"
+		, jsonData : param
+		, successFunc : function(res){
+
+			var sfaLogiMdiumCd = "";
+			//현재 로그인 기기
+			if(tlc.Utils.isPC()) {
+				sfaLogiMdiumCd = "WEB";		//WEB(PC)
+			} else if(tlc.Utils.isApp()) {
+				sfaLogiMdiumCd = "SATP";	//태블릿
+			}
+
+//			$("#sfaLogiMdiumCd").html(sfaLogiMdiumCd);
+			param.sfaLogiMdiumCd = sfaLogiMdiumCd;
+
+			//멀티로그인 체크
+			if(res.isSpLogiYn == "Y" || res.isTbltLogiYn == "Y" || res.isWebLogiYn == "Y") {
+
+				var extAcssDvcArr = [];		//기존접속기기 목록
+				var extAcssDvcStr = "";
+
+				if(res.isSpLogiYn == "Y" || res.isTbltLogiYn == "Y") {
+					extAcssDvcArr.push("모바일");
+				}
+
+				if(res.isWebLogiYn == "Y") {
+					extAcssDvcArr.push("WEB");
+				}
+
+				//기기 사이에 쉼표 추가
+				for(var i=0; i < extAcssDvcArr.length; i++) {
+					extAcssDvcStr += extAcssDvcArr[i];
+
+					if(i < extAcssDvcArr.length-1) {
+						extAcssDvcStr += ",";
+					}
+				}
+
+				var sameDvcLginFlg = "N";
+				if((sfaLogiMdiumCd == "WEB" && res.isWebLogiYn == "Y") || ((sfaLogiMdiumCd == "SASM" || sfaLogiMdiumCd == "SATP") && (res.isSpLogiYn == "Y" || res.isTbltLogiYn == "Y"))) {
+					sameDvcLginFlg = "Y";
+				}
+
+				var msgOption = {
+					msgId : "CST00586"
+					, type : "confirm"
+					, arg : [(sameDvcLginFlg == "Y" ? "동일 기기 로그인" : "중복 로그인"), extAcssDvcStr]
+					, butnNm : [(sameDvcLginFlg == "Y" ? "접속 안함" : "동시 접속"), "차단 후 접속"]
+					, callFunc : function(isConfirm) {
+
+						if(!!isConfirm) {
+							if(sameDvcLginFlg == "Y") {
+								//접속안함
+								return;
+							} else {
+								//동시접속
+								param.exstCnntRscsYn = "N";
+							}
+						} else {
+							//차단접속
+							param.exstCnntRscsYn = "Y";
+						}
+
+						COLGISM001M.Login.prcLgin(param);
+					}
+				};
+
+				tlc.UI.messageBox(msgOption);
+
+			} else {
+				//그냥 로그인 처리
+				param.exstCnntRscsYn = "N";
+
+				COLGISM001M.Login.prcLgin(param);
+			}
+
+		}
+	};
+
+	tlc.Ajax.send(option);
+};
+
+/**
+ * 최종 로그인 처리
+ * @memberOf COLGISM001M.Login
+ */
+COLGISM001M.Login.prcLgin = function(param){
+	COLGISM001M.UserVal.LOGIN_USER_DATA = param;
+
+	//PC인증 로그인
+	if(tlc.Utils.isPC()) {
+		var option = {
+			trId : "COLGISM001M04R"
+			, jsonData : param
+			, useE2E : COLGISM001M.useE2E
+			, successFunc : function(res){
+
+				/**
+				 * 보안서약서 동의 체크
+				 */
+				if(res.scrtPlgeWrcoTgtrYn == "Y"){	// 보안서약동의서대상자여부
+					COLGISM001M.Login.openScurtyPlgeDocCnst(res);
+					return;
+				}
+				
+				/**
+				 * 활동서약서 동의 체크
+				 */
+				if(res.actPlgeWrcoTgtrYn == "Y"){	// 활동서약서 동의 체크
+					COLGISM001M.Login.openActPlgeWrco(res);
+					return;
+				}
+
+				COLGISM001M.Login.processLginAutnCallBackfunc(res);
+			}
+		};
+		tlc.Ajax.send(option);
+	}
+	//추가인증로그인
+	else {
+		var option = {
+			trId : "COLGISM001M01R"
+			, jsonData : param
+			, useE2E : COLGISM001M.useE2E
+			, successFunc : COLGISM001M.Login.processLginAutnCallBackfunc
+		};
+
+		tlc.Ajax.send(option);
+	}
+}
+
+
+/**
+ * FIDO 자동 로그인을 처리한다.
+ * @memberOf COLGISM001M.Login
+ */
+COLGISM001M.Login.processFidoAutoLginStep01 = function(){
+
+	if(tlc.Constants.get("TlcAdtlAutnTyp.FIDO") != tlc.Utils.getLocalStorage(COLGISM001M.UserVal.TLC_ADTL_AUTN_TYP) || $("#txtFcNo").isEmpty()){
+		return false;
+	}
+	if(!tlc.App.isApp()){
+		return false;
+	}
+
+	tlc.UI.loadingShow();
+	setTimeout(function(){
+		tlc.UI.loadingHide();
+		var fcPrafNo = $("#txtFcNo").val();
+		
+		// 생체인증만 하기로 정의
+		var tlcAdtlAuthTypIdx = tlc.Utils.getLocalStorage(COLGISM001M.UserVal.TLC_ADTL_AUTN_TYP_IDX);
+		
+		if(tlcAdtlAuthTypIdx == "3") {
+			var onePassVerifyType = "bio";
+			
+			// [생체 인증 가능한 정보]
+			tlc.App.fIDOGetDeviceInfo(function(dvceInfo) {
+				
+				var param = {
+					fcPrafNo : fcPrafNo,
+					onePassVerifyType : onePassVerifyType,
+					dvceId : dvceInfo.result.deviceId,
+					mappId : dvceInfo.result.appId
+				}
+				
+				COLGISM001M.Login.processFidoAutoLginStep02(param);
+			});
+		}
+	}, 1300);
+}
+/**
+ * FIDO 자동 로그인을 처리한다.
+ * @memberOf COLGISM001M.Login
+ */
+COLGISM001M.Login.processFidoAutoLginStep02 = function(param){
+	if(!tlc.App.isApp()){
+		tlc.UI.alert("CST00546");
+		return;
+	}
+
+	// 인증요청
+	var rgiReqParam = {
+		trId : 'COLGISM006P09R',
+		jsonData : {
+			fcPrafNo : param.fcPrafNo,
+			onePassVerifyType : param.onePassVerifyType,
+			dvceId : param.dvceId,
+			mappId : param.mappId
+		},
+		successFunc : function(reqRslt) {
+			tlc.App.fIDOAuthenticate({
+				type : reqRslt.onePassVerifyType,
+				deviceId : reqRslt.dvceId,
+				userId : reqRslt.fcPrafNo,
+				trId : reqRslt.fidoTraId,
+				svcTrid : reqRslt.svcTraId
+			}, function(nativeRgiRslt) {
+				// native 인증 완료
+				var resultParam = {
+						fidoDeviceId : reqRslt.dvceId,
+						tlcAdixAhrzType : tlc.Constants.get("TlcAdtlAutnTyp.FIDO"),
+						fidoTknValu: reqRslt.fidoTknValu,
+						fcPrafNo : $("#txtFcNo").val()
+				}
+				COLGISM001M.Login.processFidoAutoLginStep03(resultParam);
+			});
+		}
+	}
+	tlc.Ajax.send(rgiReqParam);
+}
+/**
+ * FIDO 자동 로그인을 처리한다.
+ * @memberOf COLGISM001M.Login
+ */
+COLGISM001M.Login.processFidoAutoLginStep03 = function(param){
+	COLGISM001M.Login.chkSSOSesn(param);
+}
+
+/**
+ * SSO 로그인 인증 처리
+ * @memberOf COLGISM001M.Login
+ */
+COLGISM001M.Login.processSsoLginAutn = function() {
+	// 작업중
+
+	tlc.UI.alert("내부 SSO 테스트를 위한 임시 로그인 입니다.");
+
+	// 로그인 validate
+	if(COLGISM001M.Login.validateLginData()) {
+
+		var param = {
+			fcPrafNo : $("#txtFcNo").val(),
+			passo : $("#txtPw").val()
+		};
+
+		var option = {
+			trId : "COLGISM001M99R"
+			, jsonData : param
+			, successFunc : COLGISM001M.Login.processLginAutnCallBackfunc
+		};
+
+		tlc.Ajax.send(option);
+	}
+};
+
+/**
+ * 보안서약문서 동의 팝업 호출
+ * @memberOf COLGISM001M.Login
+ */
+COLGISM001M.Login.openScurtyPlgeDocCnst = function(data){
+	//보안서약서 동의 팝업을 호출한다.
+	var options ={
+       screenId : "COCOMSM023P"
+       , param : {userToken : data.userToken}
+       , width: '1552'
+       , height: '886'
+       , title: "보안서약서동의"
+       , Event : {
+    	   result : function(){
+    		   COLGISM001M.Login.prcLgin(COLGISM001M.UserVal.LOGIN_USER_DATA);
+    	   }
+       		, close : function() {
+       			COLGISM001M.UserVal.LOGIN_USER_DATA = "";
+       		}
+       }
+	};
+	tlc.ui.Popup.open(options);
+}
+
+/**
+ * 활동 서약서 동의 팝업 호출
+ * @memberOf COLGISM001M.Login
+ */
+COLGISM001M.Login.openActPlgeWrco = function(data){
+	//활동 서약서 동의 팝업 호출한다.
+	var options ={
+       screenId : "cocomsm046p"
+       , param : {userToken : data.userToken}
+       , width: '1250'
+       , height: '720'
+       , title: "활동 서약서"
+       , Event : {
+    	   result : function(){
+    		   COLGISM001M.Login.prcLgin(COLGISM001M.UserVal.LOGIN_USER_DATA);
+    	   }
+       		, close : function() {
+       			COLGISM001M.UserVal.LOGIN_USER_DATA = "";
+       		}
+       }
+	};
+	tlc.ui.Popup.open(options);
+}
+
+
+/**
+ * 로그인 인증 처리 콜백
+ * @memberOf COLGISM001M.Login
+ */
+COLGISM001M.Login.processLginAutnCallBackfunc = function(data) {
+	// 작업중 : push 남음
+
+	// FC 번호 저장
+	if(!!window.localStorage) {
+
+		if($("#chkFcNoSave").is(":checked")) {
+			tlc.Utils.setLocalStorage(COLGISM001M.UserVal.LOGIN_ID_KEY_TEMP, $("#txtFcNoTmp").val());
+			tlc.Utils.setLocalStorage(COLGISM001M.UserVal.LOGIN_ID_KEY, $("#txtFcNo").val());
+		} else {
+			tlc.Utils.setLocalStorage(COLGISM001M.UserVal.LOGIN_ID_KEY, "");
+		}
+	}
+
+	/**
+	 * 보안서약서 동의 체크
+	 */
+	if(data.scrtPlgeWrcoTgtrYn == "Y"){	// 보안서약동의서대상자여부
+		COLGISM001M.Login.openScurtyPlgeDocCnst(data);
+		return;
+	}
+	
+	/**
+	 * 활동서약서 동의 체크
+	 */
+	if(data.actPlgeWrcoTgtrYn == "Y"){	// 활동서약서 동의 체크
+		COLGISM001M.Login.openActPlgeWrco(data);
+		return;
+	}
+
+	tlc.Biz.setLoginInfo(data);
+
+	// MDM 정책 적용
+	if(tlc.Constants.get("SYSTEM.SERVER_TYEP") != "DEV") {
+		tlc.App.aplcMdmScurty();
+	}
+	
+	// 로그인 정보
+	var lstLogiInfo = {
+		lstLogiDt : data.lstLogiDt
+		, lstLogiIp : data.lstLogiIp
+		, psLogiIp : data.psLogiIp
+	}
+	
+	tlc.Utils.setLocalStorage(COLGISM001M.UserVal.LST_LOGI_INFO_KEY, lstLogiInfo);
+
+	if(tlc.Utils.isPC()) {
+
+		location.href = "/tlc";
+	} else {
+
+		if(tlc.App.isApp()) {
+			
+			// 위젯호출
+			if(!tlc.Utils.isEmpty(data.wigtTokenInfo)) {
+				tlc.App.callWidget(data.wigtTokenInfo, function(){
+					
+				});
+			}
+			
+			var param = {
+				cuid : $("#txtFcNo").val()	// fc번호
+				, name : data.fcPrafNm			// fc명
+			};
+
+			// push 등록
+			tlc.App.regPush(param, function(){
+
+			});
+
+			location.href = "/tlc";
+
+			//디바이스 사용자 정보 세팅
+			tlc.App.setUserId($("#txtFcNo").val());
+
+
+		} else {
+			location.href = "/tlc";
+		}
+	}
+
+};
+
+
+/**
+ * 비밀번호변경 버튼 클릭
+ * 비말번호변경 팝업을 호출한다.
+ * @memberOf COLGISM001M.Login
+ */
+COLGISM001M.Login.clickBtnChgPw = function(){
+	// 완료
+
+	var options ={
+		screenId : "colgism012p"
+		, width: 750
+		, height: 630
+		, title: "비밀번호 변경"
+		, position : {
+			at : "center center-50"
+		}
+		, Event : {
+			result : function(data){
+			},
+			open : function(){
+				// IOS 화면 이벤트 Support
+				if(tlc.Utils.isIOS()){
+					var $sel = tlc.ui.Popup.$("a, input[type=radio], label");
+					$sel.off("touchstart");
+					$sel.on("touchstart", function(e) {
+						e.preventDefault();
+						e.stopPropagation();
+						var $this = $(this);
+						if($this.hasClass("dis")){
+							return;
+						}
+						$("input:focus").blur();
+						setTimeout(function(){
+							$this.trigger("click");
+						}, 100);
+
+					});
+					var $sel = tlc.ui.Popup.$(".popupCont");
+					$sel.off("touchstart");
+					$sel.on("touchstart", function(e) {
+						var tagName = e.target.tagName.toUpperCase();
+						if (tagName == "INPUT" ||  tagName == "LABEL"){
+							return;
+						}
+
+						e.preventDefault();
+						e.stopPropagation();
+						$("input:focus").blur();
+					});
+				}
+			}
+		}
+	};
+	tlc.ui.Popup.open(options);
+};
+
+
+
+/**
+ * 해촉자 FC코드 확인 버튼 클릭
+ * 해촉자 FC코드 확인 팝업을 호출한다.
+ * @memberOf COLGISM001M.Login
+ */
+COLGISM001M.Login.clickBtnDsmlFcCdCnfirm = function(){
+	// 완료
+
+	var options ={
+		screenId : "colgism003p"
+		, width: 660
+		, height: 400
+		, title: "해촉자 FC코드 확인"
+		, Event : {
+			result : function(data){
+			}
+		}
+	};
+	tlc.ui.Popup.open(options);
+};
+
+
+
+
+
+/**
+ * 로그인 validate.
+ * @memberOf COLGISM001M.Login
+ */
+COLGISM001M.Login.validateLginData = function() {
+	// 완료
+
+	if($("#txtFcNoTmp").isEmpty()) {
+
+		tlc.UI.alert("CST00480", "FC번호", function() {
+			$("#txtFcNoTmp").focus();
+		});
+
+		return false;
+	} else if($("#txtPw").isEmpty()) {
+
+		tlc.UI.alert("CST00480", "비밀번호", function() {
+
+			$("#txtPw").focus();
+		});
+		return false;
+	}
+	// 키보드활성화되어 astx로 로그인할경우는 keydown은 최소 6회이상 입력되어야 한다.
+	// keydownCnt가 6회이하일 경우는 비밀번호 저장해서 사용하는 것으로 간주한다.
+	else if(tlc.Utils.isPC() && tlc.Constants.get("SYSTEM.KEYPAD_VITA_YN") == "Y" && !!tlc.e2e && tlc.e2e.getEncData("txtPw").startsWith("ASTx2") && tlc.e2e.getEncData("txtPw").length <= 6  ){
+		tlc.UI.alert("비밀번호가 입력되지 않거나, 저장된 비밀번호가 입력되었습니다. 키보드로 비밀번호 입력하신다음 로그인 하시기 바랍니다. ");
+		return false;
+	}
+	else if(tlc.Utils.isPC() && tlc.Constants.get("SYSTEM.KEYPAD_VITA_YN") == "Y" && !!tlc.e2e && tlc.e2e.getEncData("txtPw").startsWith("keypad") && !(($("#txtPw").val()).startsWith("keypad")) ){
+		tlc.UI.alert("Browser cache가  정상적으로 로딩되지 않았습니다. 인터넷브라우저 캐쉬삭제후 로그인 해보시기 바랍니다.[2]");
+		return false;
+	}
+	else if(tlc.Utils.isPC() && tlc.Constants.get("SYSTEM.KEYPAD_VITA_YN") == "Y" && !!tlc.e2e && tlc.e2e.getEncData("txtPw").startsWith("ASTx2") && !(($("#txtPw").val()).startsWith("ASTx2")) ){
+		tlc.UI.alert("Browser cache가  정상적으로 로딩되지 않았습니다. 인터넷브라우저 캐쉬삭제후 로그인 해보시기 바랍니다.[3]");
+		return false;
+	}
+
+	return true;
+};
+
+/**
+ * 프로그램설치 버튼 클릭
+ * 프로그램설치 팝업을 호출한다.
+ * @memberOf COLGISM001M.Login
+ */
+COLGISM001M.Login.clickBtnPgmInstall = function(){
+	// 완료
+	var url = "/cocomsm998m.msv?url=" + COLGISM001M.Login.locationHref();
+	location.href = url;
+};
+
+
+/**
+ * 추가인증 등록 팝업화면을 호출하다.
+ * @memberOf COLGISM001M.AdtlAutn
+ */
+COLGISM001M.AdtlAutn.openAdtlAutnReg = function(){
+	var options ={
+		screenId : "colgism010p"
+		, width: 640
+		, height: 530
+		, title: "PC 기기 등록"
+	};
+
+	if(tlc.App.isApp()){
+		options.screenId = "colgism005p";
+		options.width = 1000;
+		options.height = 550;
+		options.title = "추가인증 신규 등록";
+		options.Event = {
+			open : function(){
+				// IOS 화면 이벤트 Support
+				if(tlc.Utils.isIOS()){
+					var $sel = tlc.ui.Popup.$("a, input[type=radio], label");
+					$sel.off("touchstart");
+					$sel.on("touchstart", function(e) {
+						e.preventDefault();
+						e.stopPropagation();
+						var $this = $(this);
+						if($this.hasClass("dis")){
+							return;
+						}
+						$("input:focus").blur();
+						setTimeout(function(){
+							$this.trigger("click");
+						}, 100);
+
+					});
+					var $sel = tlc.ui.Popup.$(".popupCont");
+					$sel.off("touchstart");
+					$sel.on("touchstart", function(e) {
+						var tagName = e.target.tagName.toUpperCase();
+						if (tagName == "INPUT" ||  tagName == "LABEL"){
+							return;
+						}
+
+						e.preventDefault();
+						e.stopPropagation();
+						$("input:focus").blur();
+					});
+
+				}
+			}
+		};
+	}
+
+	tlc.ui.Popup.open(options);
+}
+
+/**
+ * 추가인증 팝업화면을 호출하다.
+ * @memberOf COLGISM001M.AdtlAutn
+ * @param {function} 추가인증 결과 콜백함수
+ */
+COLGISM001M.AdtlAutn.openAdtlAutn = function(callbackFunc){
+	var options ={
+		screenId : "colgism006p"
+		, param : $("#txtFcNo").val()
+		, width: 1000
+//		, height: tlc.Utils.isAndroid() ?  720 : 800
+		, height: 800
+		, isScroll : false
+		, title: "추가인증"
+		, Event : {
+			result : callbackFunc,
+			open : function(){
+				// IOS 화면 이벤트 Support
+				if(tlc.Utils.isIOS()){
+					var $sel = tlc.ui.Popup.$("a, input[type=radio], label");
+					$sel.off("touchstart");
+					$sel.on("touchstart", function(e) {
+						e.preventDefault();
+						e.stopPropagation();
+						var $this = $(this);
+						if($this.hasClass("dis")){
+							return;
+						}
+						$("input:focus").blur();
+						setTimeout(function(){
+							$this.trigger("click");
+						}, 100);
+
+					});
+					var $sel = tlc.ui.Popup.$(".popupCont");
+					$sel.off("touchstart");
+					$sel.on("touchstart", function(e) {
+						var tagName = e.target.tagName.toUpperCase();
+						if (tagName == "INPUT" ||  tagName == "LABEL"){
+							return;
+						}
+
+						e.preventDefault();
+						e.stopPropagation();
+						$("input:focus").blur();
+					});
+
+				}
+			}
+		}
+	};
+	tlc.ui.Popup.open(options);
+}
+
+
+/**
+ * 추가인증 등록을 위한 PC 정보를 추출한다.
+ * @memberOf COLGISM001M.AdtlAutn
+ */
+COLGISM001M.AdtlAutn.getPCInfo = function() {
+	// 완료
+
+	if(tlc.App.isApp()){
+		return;
+	}
+
+	if(typeof window.IPinside == "undefined") {
+		return;
+	}
+
+	IPinside.launchAgent({
+		before : function(data) {
+		},
+		after : function(data) {
+			COLGISM001M.UserVal.dvcInfoEnc = data.udata;
+		},
+		installCheckCallback : function(installCheckResult) {
+			if (installCheckResult == IPinsideInstallCheckResultType.NotInstalled) {
+				return false;
+			} else if (installCheckResult == IPinsideInstallCheckResultType.UpdateRequired) {
+				return false;
+			} else if (installCheckResult == IPinsideInstallCheckResultType.LatestInstalled) {
+				return true;
+			}
+		}
+	});
+}
+
+/**
+ * 로그인 화면 설정
+ * @memberOf COLGISM001M.Login
+ */
+COLGISM001M.Login.setLginScr = function() {
+
+	var param = {};
+
+	var option = {
+		trId : "COLGISM001M12R"
+		, jsonData : param
+		, isLoadingShow : false
+		, successFunc : function(data){
+			COLGISM001M.Login.setLginScrCallBack(data, false);
+		}
+	};
+
+	tlc.Ajax.send(option);
+};
+
+/**
+ * 로그인 화면 설정 데이터 콜백
+ * @memberOf COLGISM001M.Login
+ */
+COLGISM001M.Login.setLginScrCallBack = function(data, isSessiondataYn) {
+	tlc.Utils.setLocalStorage(COLGISM001M.UserVal.LOGI_SCRN_EST_INFO_KEY, data);
+	if(!!data) {
+		var $visualArea = $('.visualArea').eq(0);
+
+		var sfaDutjAsrtList = data.sfaBizClssListDto.sfaDutjAsrtList;
+
+		var bgData = sfaDutjAsrtList.find(function(item){
+			return item.sfaDutjAsrtValu == data.bg;
+		});
+
+		if(!!bgData) {
+			$visualArea.css('backgroundImage', 'url("' + bgData.sfaDutjAsrtDsN01 + '"');
+		}
+
+		if(!!data.titl) {
+			$visualArea.find(".tit").html(data.titl);
+		}
+
+		if(!!data.mpicUrl && !!!isSessiondataYn) {
+			var mpicUrlSrc = data.mpicUrl;
+			mpicUrlSrc += mpicUrlSrc.indexOf("?") > -1 ? "&" : "?"; 
+			mpicUrlSrc += "rel=0"; 				// 광고 없애기 속성
+			mpicUrlSrc += "&autoplay=1&mute=1"; // 자동재생 속성
+			
+			$visualArea.find('iframe').attr("src", mpicUrlSrc);
+			$visualArea.find(".videoArea").removeClass("none");
+			$visualArea.removeClass("noVideo");
+		} else {
+			$visualArea.find(".videoArea").addClass("none");
+			$visualArea.addClass("noVideo");
+		}
+	}
+}
+
+/**
+ * FC.com FAQ 클릭 이벤트
+ * @memberOf COLGISM001M.Login
+ */
+COLGISM001M.Login.clickBtnFaq = function() {
+	// 완료
+
+	var options = {
+			screenId : "colgism009p",
+			width : 1200,
+			height : 820,
+			title : "FAQ",
+	};
+	// Popup 호출
+	tlc.ui.Popup.open(options);
+};
+
+/**
+ * 화면 초기화 객체
+ * 화면 로드 후 최초로 실행 된다.
+ */
+COLGISM001M.init = function(){
+	if(tlc.Utils.isIframe()) {
+		parent.location.href = location.href;
+		return;
+	}
+
+	// 팝업일 경우
+	if($(".loginWrap").parents(".ui-dialog").isExt()) {
+		location.reload();
+		return;
+	}
+
+	// FC번호 설정 local storage
+	if(!!window.localStorage){
+		var lginId = tlc.Utils.getLocalStorage(COLGISM001M.UserVal.LOGIN_ID_KEY);
+		var lginIdTemp = tlc.Utils.getLocalStorage(COLGISM001M.UserVal.LOGIN_ID_KEY_TEMP);
+		if(!tlc.Utils.isEmpty(lginId)) {
+
+			$("#txtFcNo").val(lginId);
+			$("#chkFcNoSave").checked(true);
+
+			if(!tlc.Utils.isEmpty(lginIdTemp)) {
+				$("#txtFcNoTmp").val(lginIdTemp);
+			}
+		}
+	}
+
+	tlc.Utils.clearSessionStorage();
+
+	// fc번호 input 엔터 이벤트
+	$("#txtFcNoTmp").enter(function() {
+		$("#txtPw").focus();
+	});
+
+	// SSO 로그인 클릭 이벤트
+	$("#btnSsoLogin").on("click", COLGISM001M.Login.processSsoLginAutn);
+
+	// 비밀번호 변경
+	$("#btnChgPw,#btnChgPwBig").on("click", COLGISM001M.Login.clickBtnChgPw);
+
+	// 해촉FC코드확인
+	$("#btnDsmlFcCdCnfirm").on("click", COLGISM001M.Login.clickBtnDsmlFcCdCnfirm);
+
+	// 추가인증등록
+	$("#btnAdtlAutnReg").on("click",COLGISM001M.AdtlAutn.openAdtlAutnReg);
+
+	// 프로그램설치
+	$("#btnPgmInstall").on("click", COLGISM001M.Login.clickBtnPgmInstall);
+
+	// FC.com FAQ 클릭 이벤트
+	$("#btnFaq").on("click", COLGISM001M.Login.clickBtnFaq);
+
+	// 로그인 사원번호 임시 처리
+	$("input[name=rdoFcNo]").on("change", function(){
+		$("#txtFcNo").val($("input[name=rdoFcNo]:checked").val());
+	});
+
+	// 첫로딩에 대해 로컬스토리지 데이터 호출
+	var logiScrnEstInfo = tlc.Utils.getLocalStorage(COLGISM001M.UserVal.LOGI_SCRN_EST_INFO_KEY);
+	if(!!logiScrnEstInfo) {
+		COLGISM001M.Login.setLginScrCallBack(logiScrnEstInfo, true);
+	}
+	
+	// 로그인 화면 설정
+	COLGISM001M.Login.setLginScr();
+
+	// PC 단말기 정보 추출
+	COLGISM001M.AdtlAutn.getPCInfo();
+
+	// FC 사번 포커스 아웃 이벤트
+	$("#txtFcNoTmp").on("focusout", function() {
+		$("#txtFcNo").val($("#txtFcNoTmp").val());
+	});
+
+
+	// 운영  외부망 도메인일때
+	if(tlc.Biz.isOpSys() && location.href.indexOf("tlci") < 0) {
+		// 베라포트 설치 여부 확인
+		tlc.library.Veraport.isInstall(function(isInstall) {
+
+			if(isInstall) {
+
+				$("#btnLogin").removeClass("dis");
+
+				// 비밀번호 input 엔터 이벤트
+				$("#txtPw").enter(function(){
+					COLGISM001M.Login.processLginAutn(false);
+				});
+
+				// 로그인 클릭 이벤트
+				$("#btnLogin").on("click", function(){
+					COLGISM001M.Login.processLginAutn(false);
+				});
+			} else {
+
+				// 설치 페이지로 이동
+				location.href = "/cocomsm998m.msv?url=" + COLGISM001M.Login.locationHref();
+			}
+		});
+
+		// FC 사번 포커스 아웃 이벤트
+		$("#txtFcNoTmp").on("focusout", function() {
+			// 대문자로 변환
+			$("#txtFcNoTmp").val($("#txtFcNoTmp").val().toUpperCase());
+			$("#txtFcNo").val($("#txtFcNo").val().toUpperCase());
+		});
+	} else {
+
+		$("#btnLogin").removeClass("dis");
+
+		// 비밀번호 input 엔터 이벤트
+		$("#txtPw").enter(function(){
+			COLGISM001M.Login.processLginAutn(false);
+		});
+
+		// 로그인 클릭 이벤트
+		$("#btnLogin").on("click", function(){
+			COLGISM001M.Login.processLginAutn(false);
+		});
+
+	}	
+	
+	// 앱일 경우
+	if(tlc.App.isApp()) {
+		
+		// 앱버전정보
+		 var appVerInt = tlc.App.getAppVer();
+		 $("#spnAppVersion").html("v" + appVerInt);
+		
+		// 키패드로 인해 밀림현상 방지
+		$(".loginWrap").css("height", $(".loginWrap").height());
+
+		// 로컬스토리지에서 MEM DEVICE ID 가져오기
+		COLGISM001M.UserVal.memDeviceId = tlc.Utils.getLocalStorage(COLGISM001M.UserVal.MDM_DEVICE_ID_KEY);
+
+		if(tlc.App.isApp()) {
+			COLGISM001M.Login.processFidoAutoLginStep01();
+		}
+
+		if(tlc.Utils.isIOS()) {
+	        //PUSH 받도록 설정 (IOS)
+			try {
+	        	M.push.remote.enabled(true);
+			} catch(e) {
+				console.error(e);
+			}
+		}
+	}
+
+	// 로그인 가이드 다운로드 클릭 이벤트
+	$("#btnTempGuide").on("click", function() {
+
+		tlc.Utils.openWindow(location.protocol + "//" + location.host + "/resources/install/login_guide.pdf");
+	});
+
+	// 개인정보처리방침
+	$("#btnIndvIFmdNoti").on("click", function() {
+
+		tlc.Utils.openWindow("https://www.shinhanlife.co.kr/hp/cdhj0110.do");
+	});
+	
+	if( !!tlc.e2e ) {
+		tlc.e2e.init();
+		COLGISM001M.useE2E = true;
+	}
+
+	// [생체 인증 가능한 정보]
+	if(tlc.Utils.isIOS()) {
+		tlc.App.getIosBioType(function(res){
+			COLGISM001M.UserVal.bioType = res.biotype;
+		});
+	} else {
+		tlc.App.getIosBioType(function(res){
+			COLGISM001M.UserVal.bioType = res.biotype;
+		});
+	}
+
+	// MDM연동로직
+	if (tlc.App.isApp()){
+		if(tlc.Constants.get("SYSTEM.SERVER_TYEP") != "DEV") {
+			tlc.App.certificateMDM();
+		}
+	}
+};
+
+/**
+ * filter
+ */
+COLGISM001M.Login.locationHref = function(){
+
+	return location.href;
+}
+
+tlc("COLGISM001M", COLGISM001M.init);

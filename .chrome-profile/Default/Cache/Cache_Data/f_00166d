@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html >
+<head>
+	<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+	<meta http-equiv="X-UA-Compatible" content="IE=edge">
+	<title>신한라이프 SOL FC</title>
+	<link rel="icon" href="/resources/images/favicon.ico" type="image/x-icon"/>
+<link rel="stylesheet" type="text/css" href="/resources/css/spi/style.css?20260203111037538">
+<link rel="stylesheet" type="text/css" href="/resources/library/unfcAuth/shinhan-ux.css?20260203111037538">
+
+<script type="text/javascript" src="/resources/library/jquery/jquery-1.11.3.min.js"></script>
+		<script type="text/javascript" src="/resources/library/jquery/plugin/jquery.blockUI-2.39.js"></script>
+		<script type="text/javascript" src="/resources/library/jquery/plugin/jquery-ui.min.js"></script>
+	<script type="text/javascript" src="/resources/library/polyfill/polyfill.js"></script>
+
+<script type="text/javascript" src="/resources/library/realgrid/realgridjs-lic.js"></script>
+	<script type="text/javascript" src="/resources/library/realgrid/jszip.1.1.48.min.js"></script>
+<script type="text/javascript" src="/resources/library/realgrid/realgridjs.1.1.48.min.js"></script>
+<script type="text/javascript" src="/resources/library/realgrid/realgridjs-api.1.1.48.js"></script>
+
+<script type="text/javascript" src="/resources/library/ckeditor/ckeditor.js"></script>
+
+<script type="text/javascript" src="/resources/library/jquery/plugin/jquery.mask.js?20260203111037539"></script>
+<script type="text/javascript" src="/resources/library/jquery/plugin/jquery.extends.js?20260203111037539"></script>
+<script type="text/javascript" src="/resources/library/jquery/plugin/jquery.form.js"></script>
+<script type="text/javascript" src="/resources/library/tlc.common.js?20260203111037539"></script>
+<script type="text/javascript" src="/resources/library/tlc.constants.js?20260203111037539"></script>
+<script type="text/javascript" src="/resources/library/tlc.message.js?20260203111037539"></script>
+<script type="text/javascript" src="/resources/library/tlc.biz.js?20260203111037539"></script>
+<script type="text/javascript" src="/resources/library/recsee-api.js"></script>
+
+<script type="text/javascript" src="/resources/library/scwb/SCWBCon.js?20260203111037539"></script>
+	<script type="text/javascript">
+			SCWBCon_MULTI_SET_FramePage(window.location.host, document.title, "00110001","000010");
+			</script>
+		<script type="text/javascript" src="/resources/library/mTranskey/transkey/transkey.js"></script>	
+	<script type="text/javascript" src="/transkeyServlet?op=getToken&1770084637539"></script>
+	<script type="text/javascript">
+		var transkey_surl ="/transkeyServlet";
+	</script>
+	<link rel="stylesheet" type="text/css" href="/resources/library/mTranskey/transkey/transkey.css" /> 
+<script type="text/javascript" src="/resources/library/AOS2/include.js"></script>
+	<script type="text/javascript" src="/resources/library/tlc.e2e.js?20260203111037539"></script>
+<script>tlc.Message.putAll({CST00478:"첨부파일의 용량이 초과하였습니다.({0}/{1})",CST00479:"첨부 가능한 확장자가 아닙니다.",CST00484:"조회 결과가 없습니다.",CST00503:"첨부파일은 최대 {0}개 까지 업로드 가능합니다.",CST00393:"잘못된 요청입니다.",CST00515:"{0}은(는) 금칙어 입니다. \n 삭제 처리 되었습니다.",CST00516:"로그아웃 하시겠습니까?",CST00480:"{0}은(는) 필수입력입니다.",CST00523:"{0} 초 이후 세션이 종료됩니다.\n세션시간을 연장 하시겠습니까?",CST00524:"세션 연장 시간이 초과 하였습니다.\n로그아웃 합니다.",CST00536:"다중창은 {0}개까지만 호출 가능합니다.",CST00537:"{0} 화면과 {1} 화면은 동시에 호출할 수 없습니다.",CST00541:"Internet Explorer에서만 지원하는 기능입니다.",CST00436:"M-OTP 인증번호 생성 중 오류가 발생 하였습니다.\n{0}",CST00403:"{0}(은)는 {1}자 까지만 입력 가능합니다.",CST00550:"LSP앱이 설치되지 않았습니다. 설치하시겠습니까?",CST00560:"PC에서만 지원되는 기능입니다.",CST00726:"해당년월은 마감이 되지 않았습니다.",CST00463:"<span style='font-size:20px;font-weight:bold;'>PDF뷰어가 작동되지 않아 진행이 불가합니다. 확인 바랍니다.</span><br><br><span style='font-weight:bold;line-height:2'>1. PDF뷰어(PDFViewerX)가 실행되지 않을 경우</span><br>&nbsp;&nbsp;&nbsp;&nbsp;1) 바탕화면에 <font color='red'><b>PDF뷰어(PDFViewerX)아이콘</b></font>이 있는 지 확인합니다.<br>&nbsp;&nbsp;&nbsp;&nbsp;2) PDF뷰어(PDFViewerX)아이콘을 더블클릭 하여 PDF뷰어(PDFViewerX)를 실행합니다.<br><br><span style='font-weight:bold;line-height:2'>2. PDF뷰어(PDFViewerX)가 정상적으로 설치가 안되어 있을 경우</span><br>&nbsp;&nbsp;&nbsp;&nbsp;1) 바탕화면에 PDF뷰어(PDFViewerX) 아이콘이 없을 경우<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<font color='red'><b>로그인 페이지 하단의 프로그램 설치 버튼 클릭</b></font> 하여 설치 페이지로 이동 후 <br> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PDF뷰어(PDFViewerX)를 반드시 설치하신 뒤에 재접속하시기 바랍니다.",CST00587:"장시간 미사용 또는\n다른 기기에서 접속을 차단하여\n종료됩니다.\n(문의 전화 : {0})",CST00553:"S.ring App이 설치되지 않았습니다.\n신한모바일보안에서 설치 후 사용하시기 바랍니다.",CST00375:"FC님 휴대폰(알림톡)으로<br>연락금지(두낫콜) 해제 / 야간영업 동의를 위한<br>홈페이지 경로(URL)가 전송 되었습니다.",CST00377:"<span style='font-size:18px;font-weight:bold;'>연락금지(두낫콜) 해제 및 야간영업 동의가 필요한 고객입니다.</span><br><span style='text-align:left'>(야간 : 당일 21:00 ~ 익일 08:00)<br></span><br><br><font class='fl' style='text-align:left'>♣ 신청경로</font><br><font class='fl ml15 mb0' style='text-align:left'>신한라이프홈페이지 > 이용안내 및 신고센터 > 개인정보보호 > 연락금지(두낫콜) 및 야간영업금지 해제</font><br><br><font class='fl' style='text-align:left'>♣ [신청경로 URL받기]</font><br><font class='fl ml15 mb0' style='text-align:left'>FC님의 휴대폰(알림톡)으로 전송됩니다.</font>",CST00378:"{0}님은 야간영업 동의 신청 고객입니다.<br><br>신청일자 : {1}<br><br>신청경로 : 신한라이프 홈페이지",CST00379:"<span style='font-size:18px;font-weight:bold;'>연락금지(두낫콜) 해제가 필요한 고객입니다.</span><br><br><font class='fl' style='text-align:left'>♣ 신청경로</font><br><font class='fl ml15 mb0' style='text-align:left'>신한라이프홈페이지 > 이용안내 및 신고센터 > 개인정보보호 > 연락금지(두낫콜) 및 야간영업금지 해제</font><br><br><font class='fl' style='text-align:left'>♣ [신청경로 URL받기]</font><br><font class='fl ml15 mb0' style='text-align:left'>FC님의 휴대폰(알림톡)으로 전송됩니다.</font>",CST00380:"<span style='font-size:18px;font-weight:bold;'>야간영업 동의가 필요한 고객입니다.</span><br><span style='text-align:left'>(야간 : 당일 21:00 ~ 익일 08:00)<br></span><br><br><font class='fl' style='text-align:left'>♣ 신청경로</font><br><font class='fl ml15 mb0' style='text-align:left'>신한라이프홈페이지 > 이용안내 및 신고센터 > 개인정보보호 > 연락금지(두낫콜) 및 야간영업금지 해제</font><br><br><font class='fl' style='text-align:left'>♣ [신청 경로 URL받기]</font><br><font class='fl ml15 mb0' style='text-align:left'>FC님의 휴대폰(알림톡)으로 전송됩니다.</font>",CST00398:"세션이 만료되어 로그인화면으로 이동합니다.",CST00525:"{0}",CST01940:"{0}가 존재하지 않습니다.",CST01941:"{0}이 아닙니다.",CST01954:"{0} 지급부터 조회 가능합니다.",CST01955:"{0} 마감부터 조회 가능합니다.",CST01960:"기존 설계가 초기화됩니다. \n계속 진행하시겠습니까?",CST00392:"{0}에 실패하였습니다.",CST01654:"출력 요청이 완료 되었습니다.",CST00497:"{0}(은)는 최대 {1}까지 가능합니다.",CST00645:"{0} 입니다."});</script><script>tlc.Constants.set({SfaLogiMdiumCd:{SASM:"SASM",SATP:"SATP",OMNI:"OMNI",SSO:"SSO",WEB:"WEB",LNTP:"LNTP",LNSM:"LNSM",FCCTR:"FCCTR",ZZ:"ZZZZ"},SbsnChnnPopuBlltPsitCd:{MAIN_PP:"01",MENU_PP:"02",MAIN_BIG_PP:"03",ZZ:"ZZ"},ComsChnnCd:{CM:"CM",DM:"DM",GA:"GA",TA:"TA",FC:"FC",HD:"HD",SH:"SH",HY:"HY",ZZ:"ZZ"},OgnzAsrtCd:{INTG_CD_ID:"OGNZ_ASRT_CD",LFC:"01",GA:"02",COOP:"03",HBRD:"04",TEN_TO_FOUR:"05",FINC:"06",BNCS:"07",CST_SUO_CNTR:"08",DAEGU_DICTL:"09",SOHO:"10",FM:"11",SMART_ITRN:"12",WM:"13",EDCT_CNTR:"14",TFC:"15",DRC_SLN:"31",SBSN_1_DRTM:"32",SBSN_2_DRTM:"33",H_CB_CHNN:"34",SBSN_3_DRTM:"35",ETRP_ANN:"36",NEW_PRJC:"37",HDOF:"99",ZZ:"ZZ"},SbsnIptnHtTc:{START_TIME:"0801",DARK_SBSN_IPTN_STRT_HT_TC:"2100",DARK_SBSN_IPTN_END_HT_TC:"0800"},YesNoTyp:{YES:"Y",NO:"N",ZZ:"ZZ",Z:"Z"},SbsnOgnzTypeCd:{IN:"IN",RO:"RO",BO:"BO",LO:"LO",RM:"RM",TO:"TO",ZZ:"ZZ"},UnfcAhrzAhrzTypeCd:{SIMPLE:"simple",SIGN:"sign",IDENTITY:"identity",SSN:"ssn",MID:"mid"},UnfcAhrzSvcIdCd:{CST000000109:"CST000000109",CST000000112:"CST000000112",CST000000118:"CST000000118"},DuesMagOgnzNo:{CD_0993117:"0993117",CD_0993129:"0993129",CD_0993138:"0993138",CD_0995400:"0995400",CD_0980027:"0980027",CD_0993116:"0993116",CD_0993110:"0993110",CD_0993195:"0993195",CD_0993136:"0993136",CD_0995100:"0995100",CD_0993194:"0993194",CD_0995413:"0995413",CD_0993132:"0993132",CD_0993190:"0993190",CD_0993146:"0993146",ZZZZZZZ:"ZZZZZZZ"},SfaScpsCd:{INTG_CD_ID:"SFA_SCPS_CD",RO:"01",BM:"02",SM:"03",FC:"04",BOS:"05",STAFF:"06",STDN:"07",DSAPP:"08",GFC:"09",AGOF_RRSN:"10",BRHE:"11",BRMA:"12",GNRF:"13",GBM:"14",CDPE:"15",GA_BSGL:"16",GA_DSGN_MNGR:"17",GSL:"18",SSL:"19",ESL:"20",DSJ_BRMA:"21",EDU_SUO_MNGR:"22",EXQP:"23",AM:"25",FM:"26",ZZ:"ZZ"},PrafTypeCd:{INTG_CD_ID:"PRAF_TYPE_CD",IDJ:"01",PLNR:"02",AGMA:"03",CLC_USVT:"04",EXQP:"05",SAGB_PRSN:"06",SAGB_EMPL:"07",CROS_CLC_PLNR:"08",CPAG_DUTJ_OFCR:"91",SBCON_STF:"97",SUPS_EMPL:"99",ZZ:"ZZ"},OgnzAsrtDtptCd:{GEN_BROF:"111",RM_BO:"114",GN_BO:"151",WIN_CNTR:"152",FAM_CNTR:"153",PTNR_CNTR:"154",INCU_CNTR:"155",HYB_BO:"156",CA_BO:"157",GEN_HDOF:"990",VM:"461",ACE:"462",GEN_DV:"993",SRTG_DV:"994",CA_DV:"995",ZZZ:"ZZZ"},LicoSseEvntTyp:{GOOD:"GOOD",SENA:"SENA",STRQ:"STRQ",PROG:"PROG",SRIT:"SRIT",INTY:"INTY",ERIT:"ERIT",ERRO:"ERRO"}});</script><script type="text/javascript" src="/resources/library/components/tlc.tab.js?20260203111037540"></script>
+<script type="text/javascript" src="/resources/library/components/tlc.paging.js?20260203111037540"></script>
+<script type="text/javascript" src="/resources/library/components/tlc.table.js?20260203111037540"></script>
+<script type="text/javascript" src="/resources/library/components/tlc.calendar.js?20260203111037540"></script>
+<script type="text/javascript" src="/resources/library/components/tlc.popup.js?20260203111037540"></script>
+<script type="text/javascript" src="/resources/library/components/tlc.fileupload.js?20260203111037540"></script>
+<script type="text/javascript" src="/resources/library/components/tlc.org.js?20260203111037540"></script>
+<script type="text/javascript" src="/resources/library/components/tlc.ai.js?20260203111037540"></script>
+
+<script type="text/javascript" src="/resources/library/orchestra/es6-promise.auto.min.js?20260203111037540"></script>
+<script type="text/javascript" src="/resources/library/orchestra/html2canvas.js?20260203111037540"></script>
+
+<!-- AI Lico -->
+<script>
+$(function() {
+	//화면 meta scale 계산
+	tlc.UI.viewPortInit();
+	
+	// 로그인 사용자 확인
+	if(tlc.Biz.isLogin()) {
+		
+		// 로그인 사용자가 다를 경우 로그아웃 처리
+		if(tlc.Biz.getLoginInfo().fcPrafNo !== "52056417") {
+			
+			tlc.Biz.logout(true);
+		}
+	}
+	
+	// 서버 시간 설정
+	tlc.Utils.setSvrDttm("20260203111037");
+
+	// 상수 파라미터
+	var constants = {};
+	
+	// SYSTEM
+	constants.SYSTEM = {
+			SERVER_TYEP : "PROD",
+			OP_SYS_FLG : "Y",
+			IS_INTERNAL : "false",
+			KEYPAD_VITA_YN : "Y",
+			MDM_USE_FLG : "Y"
+	};
+	
+	// 동영상
+	constants.VID = {
+		vidUrl : "http://epassfn.hscdn.com/FKMS/Orangelife"
+	};
+	
+	// 리포트 호출 URL - RD 업체
+	constants.RD = {
+		reportUrl : "https://eform.shinhanlife.co.kr:10043/PreviewServer/html5/rptviewer.jsp"
+		, eappUrl : "https://eform.shinhanlife.co.kr:10043/PreviewServer/html5/signviewer.jsp"	
+		, eappUrl2 : "https://eform.shinhanlife.co.kr:10043/PreviewServer/html5/omni/mmlSave.jsp"
+		, eappUrl3 	: "https://eform.shinhanlife.co.kr:10043/PreviewServer/html5/omni/mmlViewer.jsp"
+		, pdfUrl : "https://eform.shinhanlife.co.kr:10043/PreviewServer/html5/pdfviewer/web/viewer.jsp"
+		, exeUrl : "https://localhost:19681/CxClientAgent/service/"
+	};
+	constants.Map = {
+			defaultLat : "37.560752013737016",
+			defaultLon : "126.97248786988496",
+			restKey : "ec8ae282ad830d4017f84e48a91193e3"
+	};
+
+	constants.KAKAO = {
+			javascriptKey : "ec8ae282ad830d4017f84e48a91193e3"
+	};
+	
+	constants.OMNIDOMAIN = {
+			url : "https://omni.shinhanlife.co.kr"
+	};
+	
+	// TSA
+	constants.TSA = {
+		caDn 	: "cn=KISA RootCA 4,ou=Korea Certification Authority Central,o=KISA,c=KR"	
+		, dirUrl 	: "ldap://dir.signkorea.com:389"
+		, skipDateCheckThisCN 	: "SignKoreaTS2048"
+	};
+	
+	// 모바일녹취
+	constants.MOBLVREC = {
+		moblVrecUrl 	: "https://mrec.shinhanlife.co.kr:15349"	
+		, moblVrecWssUrl 	: "wss://mrec.shinhanlife.co.kr:28882"
+	};
+	//내부망녹취
+	constants.INTRVREC = {
+		intrVrecUrl 	: "https://sring.shinhanlife.co.kr:28080"
+	};
+	
+	// 상수 등록
+	tlc.Constants.set(constants);
+}());
+$("document").ready(function(e){
+	// 메일팝업
+	$("[data-href='comanga003p']").on('click', function(){
+		var options ={
+			screenId : "comanga003p"
+			, width: 800
+			, height: 650
+			, title: "메일팝업"
+			, param : {
+				loginInfo : tlc.Biz.getLoginInfo()
+			}
+			, Event : {
+				result : function(data){
+					tlc.UI.alert("메일이 보내졌습니다.");
+				}
+			}
+		};
+		tlc.ui.Popup.open(options);
+	});	
+	//전달된 파라미터 있을시(보장분석 전달) 해당 파라미터 저장
+	//보장 분석 연동 임시
+	var _getParam = tlc.Utils.returnSearchObj(location.href)
+	if(!tlc.Utils.isEmpty(_getParam)){
+		//예시 etplNo - >보장 분석 설계 ID
+		if(_getParam.hasOwnProperty("etplNo")){
+			document.cookie = "bojangParam="+encodeURIComponent(JSON.stringify(_getParam))+"; max-age=300";
+		}
+	}
+	
+	// 로그인 사용자 확인
+	if(tlc.Biz.isLogin()) {
+		//SSO 토큰이 유효하지 않을 경우 로그아웃 처리
+		if(!tlc.Biz.isSSO() && "Y" !== "Y") {
+			var helpDeskTelno = "02-3455-4119";	//default
+			tlc.UI.alert("CST00587",helpDeskTelno,function() {
+				tlc.Biz.logout(true);	
+			});			
+		}
+		//미러링 관련 이벤트 수신 연결
+		tlc.Utils.addMirroringMessageEvent();
+		//외부 전달된 파라미터 메인화면(각메뉴 호출 부모창)에서만 처리
+		//보장 분석 연동 임시
+		var bojangParam =  decodeURIComponent(tlc.Utils.nvl(tlc.Utils.getCookie("bojangParam")));
+		if(location.href.indexOf("comansm001m") > -1 && !tlc.Utils.isEmpty(bojangParam)){
+			document.cookie = "bojangParam=; max-age=-1";
+			//추후 이동 화면 확정시 다시 주석 풀기
+			tlc.UI.goTabPage("qmiltsm002m", JSON.parse(bojangParam));
+		}
+	}
+})
+</script><script type="text/javascript" src="../../../resources/biz/am/itm/sm/amitmsm027m.js?20260203111037"></script>
+</head>
+
+<body class="iframe" oncontextmenu="return false" >
+	<h2 id="h2IfrmTitl" class="none">GROW 코칭플래너</h2>
+	<!-- <script type="text/javascript" src="/resources/library/fusionchart/FusionCharts.js?20260203111037540"></script>
+<script type="text/javascript" src="/resources/library/fusionchart/FusionCharts.HC.js?20260203111037540"></script>
+<script type="text/javascript" src="/resources/library/fusionchart/FusionCharts.HC.Charts.js?20260203111037540"></script>
+<script type="text/javascript" src="/resources/library/fusionchart/FusionCharts.jqueryplugin.js?20260203111037540"></script> -->
+
+<!-- fusionchart 관련 Javascript -->
+<script type="text/javascript" src="/resources/library/fusionchart/fusioncharts.charts.js?20260203111037540" charset="UTF-8"></script>
+<script type="text/javascript" src="/resources/library/fusionchart/fusioncharts.excelexport.js?20260203111037541" charset="UTF-8"></script>
+<script type="text/javascript" src="/resources/library/fusionchart/fusioncharts.gantt.js?20260203111037541" charset="UTF-8"></script>
+<script type="text/javascript" src="/resources/library/fusionchart/fusioncharts.js?20260203111037541" charset="UTF-8"></script>
+<script type="text/javascript" src="/resources/library/fusionchart/fusioncharts-lic.js?20260203111037541" charset="UTF-8"></script>
+<script type="text/javascript" src="/resources/library/fusionchart/fusioncharts.maps.js?20260203111037541" charset="UTF-8"></script>
+<script type="text/javascript" src="/resources/library/fusionchart/fusioncharts.overlappedbar2d.js?20260203111037541" charset="UTF-8"></script>
+<script type="text/javascript" src="/resources/library/fusionchart/fusioncharts.overlappedcolumn2d.js?20260203111037541" charset="UTF-8"></script>
+<script type="text/javascript" src="/resources/library/fusionchart/fusioncharts.powercharts.js?20260203111037541" charset="UTF-8"></script>
+<script type="text/javascript" src="/resources/library/fusionchart/fusioncharts.timeseries.js?20260203111037541" charset="UTF-8"></script>
+<script type="text/javascript" src="/resources/library/fusionchart/fusioncharts.treemap.js?20260203111037541" charset="UTF-8"></script>
+<script type="text/javascript" src="/resources/library/fusionchart/fusioncharts.vml.js?20260203111037541" charset="UTF-8"></script>
+<script type="text/javascript" src="/resources/library/fusionchart/fusioncharts.widgets.js?20260203111037541" charset="UTF-8"></script>
+<script type="text/javascript" src="/resources/library/fusionchart/fusioncharts.zoomline.js?20260203111037541" charset="UTF-8"></script>
+<script type="text/javascript" src="/resources/library/fusionchart/fusioncharts.zoomscatter.js?20260203111037541" charset="UTF-8"></script>
+<script type="text/javascript" src="/resources/library/fusionchart/jquery-fusioncharts.js?20260203111037541" charset="UTF-8"></script>
+<script type="text/javascript" src="/resources/library/fusionchart/jquery-fusioncharts.min.js?20260203111037541" charset="UTF-8"></script>
+
+<script type="text/javascript" src="/resources/library/jquery/plugin/swiper.min.js"></script>
+
+<script>tlc.Message.putAll({CST00484:"조회 결과가 없습니다.",CST00086:"조회할 FC를 선택하십시오.",CST00474:"{0}(을)를 입력해주세요.",CST00491:"{0} 등록 되었습니다.",CST00499:"{0}(은)는 {1} 보다 클 수 없습니다.",CST00040:"이어서 진행하시겠습니까?",CST00476:"{0}(을)를 선택해주세요.",CST00735:"입력할 수 있는 기간이 아닙니다.",CST00734:"교육이 시작되지 않았습니다.",CST00136:"입력 후 수정 불가합니다.",CST00137:"입력 가능 기간이 아닙니다.",CST00188:"신한:U 코칭플래너 마지막 학습 주차입니다.",CST00480:"{0}은(는) 필수입력입니다.",CST00500:"저장 하시겠습니까?",CST00481:"처리되었습니다. {0}",CST00766:"{0}(을)를 입력할 수 없습니다."});</script><script>tlc.Constants.set({BbAsrtCd:{ALL:"ALL",SCSS_KNOWHOW:"001",kckhwsm001m:"001",kckhwsm002m:"001",kckhwsm003m:"001",SCSS_KNOWHOW_DETL_SCR_ID:"kckhwsm002m",VID:"002",kckhwsm004m:"002",kckhwsm005m:"002",VID_DETL_SCR_ID:"kckhwsm005m",SPC_AC_MNG_LIB:"003",SA_MNG_LIB:"003",kcsdtsm001m:"003",kcsdtsm002m:"003",SPC_AC_MNG_LIB_DETL_SCR_ID:"kcsdtsm002m",BIZ_MANL:"004",kcsdtsm004m:"004",kcsdtsm005m:"004",BIZ_MANL_DETL_SCR_ID:"kcsdtsm005m",MKTG_SALS_LIB:"005",kcsdtsm008m:"005",kcsdtsm009m:"005",MKTG_SALS_LIB_DETL_SCR_ID:"kcsdtsm009m",INDIV_SALS_LIB:"006",kcsdtsm010m:"006",kcsdtsm011m:"006",kcsdtsm012m:"006",INDIV_SALS_LIB_DETL_SCR_ID:"kcsdtsm011m",PUBNT_BB:"007",kcnotsm003m:"007",kcnotsm004m:"007",PUBNT_BB_DETL_SCR_ID:"kcnotsm004m",SBSN_NSLT:"036",kcsdtsm036m:"036",kcsdtsm037m:"036",SBSN_NSLTB_DETL_SCR_ID:"kcsdtsm037m",SYS_PUBNT_BB:"008",kcnotsm005m:"008",kcnotsm006m:"008",SYS_PUBNT_BB_DETL_SCR_ID:"kcnotsm006m",CO_OFDOC:"009",kcnotsm009m:"009",kcnotsm010m:"009",CO_OFDOC_DETL_SCR_ID:"kcnotsm010m",OP_QNA:"010",kcezosm001m:"010",kcezosm002m:"010",kcezosm003m:"010",OP_QNA_DETL_SCR_ID:"kcezosm002m",SALS_QNA:"011",kcezosm004m:"011",kcezosm005m:"011",kcezosm006m:"011",SALS_QNA_DETL_SCR_ID:"kcezosm005m",FAQ:"012",kcezosm007m:"012",kcezosm008m:"012",FAQ_DETL_SCR_ID:"kcezosm008m",GA_PUBNT_BB:"014",GA_SALS_BB:"015",GA_BIZ_BB:"016",GA_PUBNT_BB_DETL_SCR_ID:"kcnotga002m",GA_RECM_PROD_DETL_SCR_ID:"kcnotga019m",GA_EVNT_DETL_SCR_ID:"kcnotga008m",kcnotga001m:"014",kcnotga002m:"014",kcnotga004m:"015",kcnotga005m:"015",kcnotga007m:"015",kcnotga008m:"015",kcnotga011m:"014",kcnotga012m:"014",kcnotga013m:"014",kcnotga016m:"015",kcnotga017m:"015",kcnotga018m:"015",kcnotga019m:"015",kcnotga020m:"015",kcnotga021m:"015",kcnotga022m:"016",kcnotga023m:"016",kcnotga024m:"016",kcnotga025m:"016",kcnotga027m:"016",kcnotga028m:"014",kcnotga029m:"014",kcnotga030m:"014",ING_LIB:"017",kcsdtsm022m:"017",ING_LIB_DETL_SCR_ID:"kcsdtsm023p",ASSMT_SCR_ID:"kcmgmsm033m",LSP_LIB:"019",INDIV_SALS_LIB_PUBNT:"kcmgmsm035m",BA_PUBNT_BB:"020",kcnotba001m:"020",kcnotba002m:"020",BA_PUBNT_BB_DETL_SCR_ID:"kcnotba002m",BA_PROD_LIB:"021",kcnotba003m:"021",kcnotba004m:"021",BA_PROD_LIB_DETL_SCR_ID:"kcnotba004m",TA_PUBL_BB:"022",TA_OMNI_PUBL_BB:"023",TODAY_PUBNT_BB:"024",MCHNL_PUBNT_BB:"025",NOTI_LGCLSS_CD:"026",OTOGETHER:"027",DB_SALS_KNOWHOW:"028",kckhwsm007m:"028",kckhwsm008m:"028",DB_SALS_KNOWHOW_DETL_SCR_ID:"kckhwsm008m",WIGT_PUBNT_BB:"029",RCTMT_LIB:"030",kcsdtsm028m:"030",kcsdtsm029m:"030",CCRN_DB:"033",isopfsm060m:"033",isopfsm061m:"033",VALUP_DB:"032",isopfsm070m:"032",isopfsm071m:"032",ZZZ:"ZZZ"},TrngDetlTimsTyp:{WK_CHK_TYP:"0",WK_1:"1",WK_2:"2",WK_3:"3",WK_4:"4",WK_5:"5"},TrngDetlTimsTyp:{WK_CHK_TYP:"0",WK_1:"1",WK_2:"2",WK_3:"3",WK_4:"4",WK_5:"5"},SfaScpsCd:{INTG_CD_ID:"SFA_SCPS_CD",RO:"01",BM:"02",SM:"03",FC:"04",BOS:"05",STAFF:"06",STDN:"07",DSAPP:"08",GFC:"09",AGOF_RRSN:"10",BRHE:"11",BRMA:"12",GNRF:"13",GBM:"14",CDPE:"15",GA_BSGL:"16",GA_DSGN_MNGR:"17",GSL:"18",SSL:"19",ESL:"20",DSJ_BRMA:"21",EDU_SUO_MNGR:"22",EXQP:"23",AM:"25",FM:"26",ZZ:"ZZ"},FcEduCtAsrtCd:{EDU_THEM:"01",DYTM_CHECK_LIST:"02",DYTM_CORE_DUTJ:"03",EDU_ASS_DATM:"04",EDU_MPIC:"05",RCNM_BOOK:"06",DLY_TASK:"07",DAILY_TASK:"08",DLY_MEMO_TITL:"09",ZZ:"ZZ"},FcEduCtAsrtDtptCd:{EDU_TASK:"01",ACT_TASK:"02",MPIC_TASK:"03",QSTN_TASK:"04",QUIZ_TASK:"05",ZZ:"ZZ"},QstnImhdAsrtCd:{OBJV:"01",ESQU:"02",GRD:"03",ZZ:"ZZ"},YesNoTyp:{YES:"Y",NO:"N",ZZ:"ZZ",Z:"Z"}});</script><section id="contents" class="bgCol01">
+	<div class="intgSrch">
+<!-- 	<h2 id="caleActTitl">활동</h2> -->
+	<!-- 검색영역 : s -->
+	<div class="srchArea">
+		<div class="inputArea none" id="amitmsm001m00SearchDiv">
+			<input type="text" id="txtAmitmsm001m00Fnm" placeholder="FC검색">
+			<a href="javascript:;" class="btnIcoSrch" id="btnAmitmsm001m00FcSearch">검색</a>
+		</div>
+		<a href="javascript:;" class="btnAitom" id="btnAitomSctryPopu"><span>AiTOM 활동현황</span></a>
+		<!-- <a href="javascript:;" class="btnType02 btnCol07 icoGoogle none" id="btnAmitmsm001m00Google"><span>연동</span></a> -->
+		<div class="btnLinkArea ty03">
+			<ul id="tabAmitmsm001m00">
+				<li id="tabAmitmsm001m00Month"><a href="javascript:;" data-href="AMITMSM008M">월</a></li>
+				<li id="tabAmitmsm001m00Week"><a href="javascript:;" data-href="AMITMSM009M">주</a></li>
+				<li id="tabAmitmsm001m00Day"><a href="javascript:;" data-href="AMITMSM010M">일</a></li>
+				<li id="tabAmitmsm001m00ActvPlan"><a href="javascript:;" data-href="AMITMSM001M">활동계획</a></li>
+				<li id="tabAmitmsm001m00ActvAnasis"><a href="javascript:;" data-href="AMITMSM019M">활동리포트</a></li>
+				<li id="tabAmitmsm001m00Cocg" style="display: none;"><a href="javascript:;" data-href="AMITMSM020M">코칭면담</a></li>
+				<li id="tabAmitmsm001m00Simba"><a href="javascript:;" data-href="AMITMSM027M">코칭플래너</a></li>
+			</ul>
+		</div>
+	</div>
+	<!-- 검색영역 : e -->
+</div>
+
+<script type="text/javascript" src="/resources/biz/am/itm/sm/amitmsm001m00.js?20260203111037542"></script>
+
+<script>tlc.Constants.set({SfaScpsCd:{INTG_CD_ID:"SFA_SCPS_CD",RO:"01",BM:"02",SM:"03",FC:"04",BOS:"05",STAFF:"06",STDN:"07",DSAPP:"08",GFC:"09",AGOF_RRSN:"10",BRHE:"11",BRMA:"12",GNRF:"13",GBM:"14",CDPE:"15",GA_BSGL:"16",GA_DSGN_MNGR:"17",GSL:"18",SSL:"19",ESL:"20",DSJ_BRMA:"21",EDU_SUO_MNGR:"22",EXQP:"23",AM:"25",FM:"26",ZZ:"ZZ"}});</script><!-- <header class="sns-active-header">
+		<h1 class="sns-active__title" id="coachingPlannerTitle"></h1>
+		<select class="select" id="studyTheme" style="width:275px;float:left;">
+		</select>
+		<form action="" class="sns-active-search">
+			<label for="learningTast" class="element--hidden">학습과제 검색</label>
+			<input type="text" id="learningTast" class="sns-active-search__input" placeholder="학습과제 검색" name="serchTaskText" />
+			<button type="button" id="btnAmitmsm027mTaskSearch" class="sns-active-search__submit">검색</button>
+		</form>
+	</header> -->
+
+	<!-- shinhanUArea : s -->
+	<div class="shinhanUArea">
+		<!-- left : s -->
+		<div class="left">
+			<!-- top : s -->
+			<div class="top">
+				<div class="dateSltWrap">
+					<div class="calMonth" id="amitmsm001m00CalendarDiv">
+						<div class="btnCalArea">
+							<a href="javascript:;" class="btnPrev" id="amitmsm001m00PrevMonthBtn">이전달</a>
+								<span id="amitmsm001m00Month" class="week"></span>
+							<a href="javascript:;" class="btnNext" id="amitmsm001m00NextMonthBtn">다음달</a>
+						</div>
+						<div class="listOption">
+							<button type="button" id="btnStudyTheme"></button>
+							<div class="opt">
+								<ul id="studyTheme">
+								</ul>
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<div class="inputArea" style="width:208px;">
+					<input type="text" placeholder="학습과제 검색" id="learningTast" name="serchTaskText">
+					<a href="javascript:;" id="btnAmitmsm027mTaskSearch" class="btnIcoSrch">검색</a>
+				</div>
+			</div>
+			<!-- top : e -->
+			<!-- dailyTask : s-->
+			<article class="dailyTask">
+				<div class="box visual">
+					<span>Daily Task</span>
+					<p id="dailyTaskDescription"></p>
+				</div>
+				<ol id="dailyTaskList">
+					<li class="box">
+						<div class="titArea">
+							<p class="tit">1일차</p>
+							<span name="dailyText1"> <img src="../../../../../resources/images/shinhanu/ic_dailysign_b_case_1.png" class="dailyTaskImg" alt=""></span>
+						</div>
+						<div class="cont" id="daily1">
+						</div>
+						<div class="btnArea">
+							<a href="javascript:;" class="btnType03 btnCol07" id="memo1"  name="btnFcCoachingMemo" data-memotype="fc" data-day="1"><span>FC 메모</span></a>
+							<a href="javascript:;" class="btnType03 btnCol07" id="coaching1" name="btnFcCoachingMemo" data-memotype="coaching" data-day="1"><span>코칭</span></a>
+						</div>
+					</li>
+
+					<li class="box">
+						<div class="titArea">
+							<p class="tit">2일차</p>
+							<span name="dailyText2"> <img src="../../../../../resources/images/shinhanu/ic_dailysign_w_case_4.png" class="dailyTaskImg" alt=""></span>
+						</div>
+						<div class="cont" id="daily2">
+						</div>
+						<div class="btnArea">
+							<a href="javascript:;" class="btnType03 btnCol07" id="memo2"  name="btnFcCoachingMemo" data-memotype="fc" data-day="2"><span>FC 메모</span></a>
+							<a href="javascript:;" class="btnType03 btnCol07" id="coaching2" name="btnFcCoachingMemo" data-memotype="coaching" data-day="2"><span>코칭</span></a>
+						</div>
+					</li>
+
+					<li class="box">
+						<div class="titArea">
+							<p class="tit">3일차</p>
+							<span name="dailyText3"> <img src="../../../../../resources/images/shinhanu/ic_dailysign_b_case_3.png" class="dailyTaskImg" alt=""></span>
+						</div>
+						<div class="cont" id="daily3">
+						</div>
+						<div class="btnArea">
+							<a href="javascript:;" class="btnType03 btnCol07" id="memo3" name="btnFcCoachingMemo" data-memotype="fc" data-day="3"><span>FC 메모</span></a>
+							<a href="javascript:;" class="btnType03 btnCol07" id="coaching3" name="btnFcCoachingMemo" data-memotype="coaching" data-day="3"><span>코칭</span></a>
+						</div>
+					</li>
+
+					<li class="box">
+						<div class="titArea">
+							<p class="tit">4일차</p>
+							<span name="dailyText4"> <img src="../../../../../resources/images/shinhanu/ic_dailysign_w_case_1.png" class="dailyTaskImg" alt=""></span>
+						</div>
+						<div class="cont" id="daily4">
+						</div>
+						<div class="btnArea">
+							<a href="javascript:;" class="btnType03 btnCol07" id="memo4" name="btnFcCoachingMemo" data-memotype="fc" data-day="4"><span>FC 메모</span></a>
+							<a href="javascript:;" class="btnType03 btnCol07" id="coaching4" name="btnFcCoachingMemo" data-memotype="coaching" data-day="4"><span>코칭</span></a>
+						</div>
+					</li>
+
+					<li class="box">
+						<div class="titArea">
+							<p class="tit">5일차</p>
+							<span name="dailyText5"> <img src="../../../../../resources/images/shinhanu/ic_dailysign_w_case_2.png" class="dailyTaskImg" alt=""></span>
+						</div>
+						<div class="cont" id="daily5">
+						</div>
+						<div class="btnArea">
+							<a href="javascript:;" class="btnType03 btnCol07" id="memo5" name="btnFcCoachingMemo" data-memotype="fc" data-day="5"><span>FC 메모</span></a>
+							<a href="javascript:;" class="btnType03 btnCol07" id="coaching5" name="btnFcCoachingMemo" data-memotype="coaching" data-day="5"><span>코칭</span></a>
+						</div>
+					</li>
+				</ol>
+			</article>
+			<!-- dailyTask : e-->
+		</div>
+		<!-- left : e -->
+
+		<!-- right : s -->
+		<div class="right">
+			<!-- top : s -->
+			<div class="top">
+				<!-- 코칭 체크리스트 : s -->
+				<article class="weeklyList">
+					<div class="titArea">
+						<h5 class="tit">코칭 체크리스트</h5>
+					</div>
+					<ul class="labelVertical" name="ulWeeklyCheckList">
+					</ul>
+
+					<!--지식인, 나의 즐겨찾기-->
+					<div class="btnArea">
+						<a href="javascript:;" class="btnCampus" id="btnLearning">지식인</a>
+						<a href="javascript:;" class="btnMyFavor" id="btnMyfavor" data-href="kcsdtsm024m" data-menu-nm="나의 즐겨찾기" data-menu-id="100000012050800">즐겨찾기</a>
+					</div>
+					<!--지식인, 나의 즐겨찾기-->
+				</article>
+				<!-- 코칭 체크리스트 : e -->
+
+				<!-- 추천도서 / 영화: s -->
+				<article class="recommendArea">
+					<div class="titArea">
+						<h5>뉴스토픽</h5>
+					</div>
+					<div class="recommendBox">
+						<span id="recommendContentImgArea">
+							<!-- <img src="../../../../../resources/images/shinhanu/img_poster.png" alt="" class="img"> -->
+						</span>
+						<div class="cont">
+							<p class="tit" id="recommendContentSubject"></p>
+							<p class="txt" id="recommendContentDescription"></p>
+						</div>
+						<a href="javascript:;" class="btnRecommend">더보기</a>
+					</div>
+				</article>
+				<!-- 추천도서 / 영화: e -->
+			</div>
+			<!-- top : e -->
+
+			<!-- bottom : s -->
+			<div class="bottom">
+				<div class="contentsArea">
+					<!-- tabGroup : s -->
+					<div class="tabArea ty02" data-ui-tab="selectIdx:0">
+						<ul class="tab">
+							<li class="on"><a href="javascript:;">NEW</a></li>
+							<li><a href="javascript:;" id="ctnsCcrn">인기</a></li>
+						</ul>
+
+						<div class="titArea">
+							<h5>콘텐츠</h5>
+						</div>
+
+						<!-- NEW : s -->
+						<div class="tabCont on" id="contentElementNew">
+							<!-- Swiper : s-->
+							<div class="swiper-container new">
+								<div class="swiper-wrapper">
+									<div class="swiper-slide">
+										<div class="img">
+											<!-- <img src="../../../../../resources/images/temp/@temp_img01.png"> -->
+										</div>
+										<div class="cont">
+											<p class="txt" data-idx="0"></p>
+											<!-- <p class="favorite" data-idx="0"></p> -->
+										</div>
+									</div>
+								</div>
+							</div>
+							<!-- Swiper : e-->
+							<div class="swiper-button-prev btnLeft"></div>
+							<div class="swiper-button-next btnRight"></div>
+						</div>
+						<!-- NEW : e -->
+
+						<!-- 인기 : s -->
+						<div class="tabCont" id="contentElementHot">
+							<!-- Swiper : s-->
+							<div class="swiper-container hot">
+								<div class="swiper-wrapper">
+									<div class="swiper-slide">
+										<div class="img">
+											<!-- <img src="../../../../../resources/images/temp/@temp_img01.png"> -->
+										</div>
+										<div class="cont">
+											<p class="txt" data-idx="0"></p>
+											<p class="favorite" data-idx="0"></p>
+										</div>
+									</div>
+								</div>
+							</div>
+							<!-- Swiper : e-->
+							<div class="swiper-button-prev btnLeft"></div>
+							<div class="swiper-button-next btnRight"></div>
+						</div>
+						<!-- 인기 : e -->
+					</div>
+					<!-- tabGroup : e -->
+				</div>
+
+				<!-- GROW 코칭률 : s -->
+				<div class="coachingArea">
+					<h5>GROW 코칭률
+					<!--
+						<div class="tooltipWrap">
+							<a href="#none" class="tooltip" id="btnHlps"><span class="blind">도움말</span></a>
+							<div id="layBox" class="layerBox">
+								<div class="inner">
+									<p>상기 코칭률은 참고용이며, 수수료 등에 반영되는 코칭률 기준과는 차이가 있을 수 있습니다.</p>
+								</div>
+							</div>
+						</div> -->
+					</h5>
+
+					<div class="cont">
+						<!-- <img src="../../../../../resources/images/shinhanu/img_dummy.png" alt=""> -->
+						<div id="chartContainer"></div>
+						<!-- <p class="simba-coaching__description">* 상기 코칭률은 참고용이며, 수수료 등에 반영되는 코칭률 기준과는 차이가 있을 수 있습니다.</p> -->
+					</div>
+					<div class="notiBoxArea">
+						<p>상기 코칭률은 참고용이며, 수수료 등에 반영되는 코칭률 기준과는 차이가 있을 수 있습니다.</p>
+					</div>
+				</div>
+				<!-- GROW 코칭률 : e -->
+			</div>
+			<!-- bottom : e -->
+		</div>
+		<!-- right : e -->
+	</div>
+	<!-- shinhanUArea : e -->
+
+	<!-- libraryArea: s -->
+	<div class="btnFixArea library">
+		<article class="libraryArea">
+			<p class="tit">교육자료</p>
+			<div class="cont" id="libraryContentItems">
+				<a href="javascript:;" class="btnType03 btnCol07" onclick="AMITMSM027M.SimbaCoachPlan.openPopTrngInfo('/simba/Simba_New/1.jpg')">GROW 입문 교재</a>
+				<a href="javascript:;" class="btnType03 btnCol07" onclick="AMITMSM027M.SimbaCoachPlan.openPopTrngInfo('/simba/Simba_Note/1.jpg')">GROW NOTE</a>
+				<a href="javascript:;" class="btnType03 btnCol07" onclick="AMITMSM027M.SimbaCoachPlan.openPopTrngInfo('/simba/SalesSpeech_AiTOM/3.jpg')">세일즈 화법집  [AiTOM]</a>
+				<a href="javascript:;" class="btnType03 btnCol07" onclick="AMITMSM027M.SimbaCoachPlan.openPopTrngInfo('/simba/SalesSpeech_Assure/3.jpg')">세일즈 화법집 [보장]</a>
+				<a href="javascript:;" class="btnType03 btnCol07" onclick="AMITMSM027M.SimbaCoachPlan.openPopTrngInfo('/simba/SalesSpeech_Retire/3.jpg')">세일즈 화법집 [은퇴]</a>
+				<a href="javascript:;" class="btnType03 btnCol07" onclick="AMITMSM027M.SimbaCoachPlan.openPopTrngInfo('/simba/SalesSpeech_Invest/3.jpg')">세일즈 화법집 [투자]</a>
+			</div>
+		</article>
+	</div>
+	<!-- libraryArea: e -->
+
+	<!--<div class="btnArea fixed">
+		<a href="javascript:;" class="btns btnCol02 btnPrev"><span>이전</span></a>
+		<a href="javascript:;" class="btns btnCol03"><span>FC문의</span></a>
+		<a href="javascript:;" class="btns btnCol04"><span>다음</span></a>
+	</div>-->
+</section>
+<!-- contents : e -->
+
+<!--레이어 팝업 -->
+<div class="popupCont" data-ui-layerpop="divQstnQuizTrrt">
+	<div id="divQstnQuizTrrt">
+		<h3 class="top"></h3>
+		<div class="quTpListWrap" id="divQstnQuizList">
+			<!-- 주관식질문 : s -->
+			<div class="quTpListArea" id="divEsquTplt">
+				<dl>
+					<dt>
+						<span class="questionNum">질문 <span></span></span>
+						<span class="questionTit" name="qstnImhdCt"></span>
+					</dt>
+					<dd>
+						<div class="inputArea" style="width:100%;">
+							<input type="text" id="txtQstnImhdCranCt" placeholder="답변을 입력해주세요.">
+							<a href="javascript:;" class="btnInputReset"><span>삭제</span></a>
+						</div>
+					</dd>
+				</dl>
+				<p class="answer none"></p>
+				<p class="blTxt none"></p>
+			</div>
+			<!-- 주관식질문 : e -->
+
+			<!-- 객관식질문 : s -->
+			<div class="quTpListArea" id="divObjvGenTplt">
+				<dl>
+					<dt>
+						<span class="questionNum">질문 <span></span></span>
+						<span class="questionTit" name="qstnImhdCt"></span>
+					</dt>
+					<dd>
+						<div class="formArea">
+							<ul class="labelVertical">
+								<li>
+									<div class="radioWrap">
+										<span class="radioStyle">
+											<input type="radio" class="inputRadio" id="rdoObjvGenAnsw" name="rdoObjvGenAnsw">
+										</span>
+										<label for="rdoObjvGenAnsw"></label>
+									</div>
+								</li>
+							</ul>
+						</div>
+					</dd>
+				</dl>
+				<p class="answer none"></p>
+				<p class="blTxt none"></p>
+			</div>
+			<!-- 객관식질문 : e -->
+
+			<!-- 객관식질문 (복수 선택) : s -->
+			<div class="quTpListArea" id="divObjvPlrlSlctTplt">
+				<dl>
+					<dt>
+						<span class="questionNum">질문 <span></span></span>
+						<span class="questionTit" name="qstnImhdCt"></span>
+						<em id="spanEssYn" class="required">[필수항목]</em>
+					</dt>
+					<dd>
+						<div class="formArea">
+							<ul class="labelVertical">
+								<li>
+									<div class="checkboxWrap">
+										<span class="checkStyle">
+											<input type="checkbox" class="inputCheckbox" id="chkObjvPlrlSlctAnsw" name="chkObjvPlrlSlctAnsw">
+										</span>
+										<label for="chkObjvPlrlSlctAnsw"></label>
+									</div>
+								</li>
+							</ul>
+						</div>
+					</dd>
+				</dl>
+				<p class="answer none"></p>
+				<p class="blTxt none"></p>
+			</div>
+			<!-- 객관식질문 : e -->
+
+			<!-- OX질문 : s -->
+			<div class="quTpListArea" id="divObjvOxTplt"><!-- 2024-02-05 정답 시 class="on" 추가 -->
+				<dl>
+					<dt>
+						<span class="questionNum">질문 <span></span></span>
+						<span class="questionTit"></span>
+					</dt>
+					<dd>
+						<div class="chkTabWrap ox" name="chkTabWrapAnsw">
+							<div class="radioWrap" name="rdoOxAnsw">
+								<span class="radioStyle">
+									<input type="radio" class="inputRadio" id="rdoObjvOxAnsw" name="rdoObjvOxAnsw">
+								</span>
+								<label for="rdoObjvOxAnsw"></label>
+							</div>
+						</div>
+					</dd>
+				</dl>
+				<p class="answer none"></p>
+				<p class="blTxt none"></p>
+			</div>
+			<!-- OX질문 : e -->
+		</div>
+	</div>
+
+	<!-- 정답확인 후 노출 : s -->
+	<div class="infoBoxArea gapXL" id="divQuizScor">
+		<ul class="tLine">
+			<li></li>
+		</ul>
+<!-- 		<strong class="em">김신한 님의 상속증여 핵심다지기 점수는 198점 입니다.</strong> -->
+	</div>
+	<!-- 정답확인 후 노출 : e -->
+
+	<div class="btnArea" style="margin-bottom:32px;">
+		<a href="javascript:void(0);" class="btnType01 btnCol01" id="btnCranCfm"><span>정답확인</span></a><!-- 정답확인 전 노출 -->
+		<a href="javascript:void(0);" class="btnType01 btnCol01 none" id="btnCfm"><span>확인</span></a><!-- 정답확인 후 노출 -->
+	</div>
+</div>
+<!-- divQstnQuizTrrt 레이어 팝업 : e -->
+
+<!--divFcCoachingMemo 레이어 팝업 -->
+<div class="popupCont" data-ui-layerpop="divFcCoachingMemo">
+	<article class="dailyTask tblDivide">
+		<div class="left">
+			<h3>FC 메모</h3>
+			<div class="box">
+				<div class="cont" id="layerDailyTaskcontentArea"></div>
+			</div>
+		</div>
+		<div class="right">
+			<h3>오늘의 학습 및 활동을 통해 새롭게 알게된 내용이나 원하는 코칭 포인트를 메모해 주세요.</h3>
+			<textarea style="height:220px;" id="fcMemoContent" placeholder="ex) 업무용 SNS계정을 만들었습니다. 지인과 고객들에게 좋은 이미지를 주기 위해 매일 열심히 일하는 모습을 꾸준히 올리도록 하겠습니다. ex) SNS계정을 활용하여 전주차 상담 고객에게 금융 정보를 전달했습니다."></textarea>
+			<div class="btnArea right">
+				<a href="javascript:;" class="btnType02 btnCol04" id="btnFcMemoSave" data-memotype="fc"><span>저장</span></a>
+			</div>
+		</div>
+	</article>
+
+	<article class="weeklyList tblDivide">
+		<div class="left">
+			<h3 class="top">코칭</h3>
+			<div class="box">
+				<p class="tit">코칭 체크리스트</p>
+				<ul class="labelVertical" name="ulPopuWeeklyCheckList">
+				</ul>
+			</div>
+		</div>
+		<div class="right">
+			<h3 class="top" id="fcCchnMemoTitlCt">코칭 체크리스와 오늘의 FC메모를 기반으로 코칭해 주세요.</h3>
+			<textarea style="height:240px;" id="txtCoachingMemoContent" placeholder="ex) 000 FC님! 회사 SNS 가이드를 보셨겠지만 규정은 지키면서 FC님의 성실하고 신뢰있는 모습을 계속적으로 노출시켜 주세요. ex) 이번 주에 3W를 이어 갈 수 있도록 좀 더 집중해 주시기 바랍니다. 이번 금요일 상담은 제가 함께 J/W를 가도 좋을 것 같습니다."></textarea>
+			<div class="btnArea right">
+				<a href="javascript:;" class="btnType02 btnCol04" id="btnCoachingMemoSave" data-memotype="coaching"><span>저장</span></a>
+			</div>
+		</div>
+	</article>
+
+	<div class="btnArea">
+		<a href="javascript:;" class="btnType01 btnCol07" data-layer-popup="close"><span>닫기</span></a>
+	</div>
+</div>
+</body>
+</html>

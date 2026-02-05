@@ -1,0 +1,1689 @@
+/**************************************************************************
+ * Project				: TLC
+ * File Name			: tlc.fileupload.js
+ * Description			: 파일 업로드 Component
+ * Author				: 유민근
+ * Date Created			: 2017. 7. 28.
+ * -------------------------------------------------------------------------
+ *		변경No			변경일자			변경자			Description
+ * -------------------------------------------------------------------------
+ *		Ver 1.0			2017. 7. 28.		유민근			Initialized
+ **************************************************************************/
+
+
+
+/**
+ * Upload Class
+ * @memberOf tlc.Upload
+ */
+tlc.extend("Upload",(function(){
+
+	var _public = {},
+	_private = {
+			componentKey : "div[data-ui-upload]",
+			attr : "data-ui-upload",
+			moblUpldBttn : "data-ui-upldbttn"
+	};
+
+	/**
+	 * 업로드 Component가 가지고 있는 신규파일 총 용량을 반환한다.(byte)
+	 * @param {object} $component 파일업로드UI jQuery Object
+	 * @return {number} 총용량
+	 */
+	_private.getTotalByte = function($component){
+
+		var totalByte = 0, fileCnt = $component.find("form input[type=file]").length;
+		for(var i=0, cnt=fileCnt; i < cnt; i++){
+			totalByte += Number( $component.find("form input[type=file]").eq(i).attr("data-temp-size") );
+		}
+		return totalByte;
+	};
+
+	/**
+	 * 현재 브라우저가 file api 를 지원하는지 여부를 반환한다.
+	 * @return {boolean} file api 지원여부
+	 */
+	_private.isFileApi = function(){
+		return (!!window.File && !!window.FileReader && !!window.FileList && !!window.Blob);
+	}
+
+	/**
+	 * UUID 를 반환한다.
+	 * @return {string} uuid
+	 */
+	_private.getUUID = function(){
+		return  new Date().getTime()+""+Math.floor(tlc.Utils.getRandom()*10000+1);
+	}
+
+	/**
+	 * 선택된 첨부파일을 업로드UI Component에 추가한다.
+	 * @param {object} $component 파일업로드UI jQuery Object
+	 * @param {string} fileName 선택된 파일명. ex.)xxx.확장자
+	 * @param {string} tempKey 임시로사용할 파일의 고유키값(값이 없는경우 신규로 키값을 생성함)
+	 * @return {string} tempKey 파일고유키값
+	 */
+	_private.addFileItem = function($component, fileName, tempKey){
+
+
+		if(typeof tempKey === "undefined" || tempKey == null || tempKey == "") {
+			tempKey = _private.getUUID();
+		}
+
+		var $fileItem = $('<li><span>' + fileName + '</span><a href="#none" class="btnFileDel">삭제</a></li>');
+		$fileItem.find("a").data("tempKey", tempKey);
+		$component.find(".fileListArea > ul").append($fileItem);
+
+		tlc.UI.setIframeHeight();
+
+		return tempKey;
+	}
+
+
+	/**
+	 * 선택된 첨부파일의 확장자를 체크한다.
+	 * @param {string} fileName	파일명
+	 * @param {string} denyExt	업로드불가 확장자목록(; 구분)
+	 * @param {string} allowExt	업로드허용 확장자(; 구분)
+	 * @return {boolean} 정상여부
+	 */
+	_private.checkFileExt = function(fileName, denyExt, allowExt){
+
+		if(fileName.lastIndexOf(".") == -1){
+			// TODO 확장자 없는 파일 선택
+
+			return false;
+		}
+		var ext = fileName.split(".").pop().toUpperCase();
+		denyExt = denyExt == null ? "" : denyExt;
+		allowExt = allowExt == null ? "" : allowExt;
+		denyExt = denyExt.toUpperCase();
+		allowExt = allowExt.toUpperCase();
+
+		var isAllow = false, denyExts = denyExt.split(","), allowExts = allowExt.split(",");
+		// 제외확장자체크
+		for(var i=0,cnt = denyExts.length; i < cnt; i++){
+			if(ext === denyExts[i]){
+				// 첨부 가능한 확장자가 아닙니다.
+				tlc.UI.alert("CST00399");
+				return false;
+			}
+		}
+		// 허용확장자체크
+		for(var i=0,cnt = allowExts.length; i < cnt; i++){
+			if(ext === allowExts[i]){
+				isAllow = true;
+				break;
+			}
+		}
+
+		if(!isAllow){
+			// 첨부 가능한 확장자가 아닙니다.
+			tlc.UI.alert("CST00479");
+			return false;
+		}
+
+		return true;
+	}
+
+	/**
+	 * 업로드(신규, 기존리스트 포함) 파일 갯수를 반환한다.
+	 * @param {object} 업로드 파일정보를 보관하는 객체
+	 * @return {number} 파일수
+	 */
+	_private.getFileCnt = function(fileInfoList){
+		var cnt = 0;
+		var fileCount = fileInfoList.length;
+		if(fileInfoList != null) {
+			for(var i=0; i < fileCount; i++){
+				if(!fileInfoList[i].isDelete){
+					cnt++;
+				}
+			}
+		}
+		return cnt;
+	}
+
+
+
+	/**
+	 * 파일 업로드 Component 객체를 초기화 한다.
+	 */
+	_private.init = function(){
+		if($(_private.componentKey).length == 0){
+			return;
+		}
+
+		// Component 내 모든 이벤트 Clear
+		// TODO 기능 재확인
+		var $uploads = $(_private.componentKey);
+		var $upload;
+
+		$uploads.each(function() {
+
+			$upload = $(this);
+
+			if(!!$upload.data("uploadInit")) {
+
+				return;
+			}
+
+			// 업로드 초기화
+			$upload.data("uploadInit", true);
+
+			$upload.find("a").off();
+			$upload.find("input").off();
+
+			// 스마트 폰일때
+			if(tlc.Utils.isSmartPhone()) {
+				// 파일추가 이벤트 처리-click
+				var tmpFileId = $upload.find(".fileArea > .fileButtonArea > input[name=tempFile]").attr('id');
+				$("label[for="+tmpFileId+"]").closest('a').on("click", function(e){
+					
+					if(tlc.Utils.isAndroid()) {
+						// 사진촬영 활성화 방지용
+						e.preventDefault();
+						e.stopPropagation();
+					}
+					
+					var $this = $('#'+$(this).find('label').attr('for'));
+
+					_private.fileButtonAreaClick($this);
+
+				});
+			} else {
+				
+				// 태블릿 경우 카메라가 뜨는 버그로 인한 조치
+				if(!tlc.Utils.isFmadw() && tlc.Utils.isAndroid()) {
+					$upload.find(".fileArea > .fileButtonArea").find("input[type=file]").attr("type", "button");
+				}
+				
+				// 파일추가 이벤트 처리-click
+				$upload.find(".fileArea > .fileButtonArea").on("click", "input[name=tempFile]", function(e){
+					var $this = $(this);
+					_private.fileButtonAreaClick($this);
+
+				});
+			}
+
+			// 파일추가 이벤트 처리-change
+			$upload.find(".fileArea > .fileButtonArea").on("change", "input[name=tempFile]", function(){
+				var $this = $(this);
+
+				var $component = $this.closest(_private.componentKey), fileInfoList = $component.data("_FILE_INFO_LIST_");
+				fileInfoList = !!!fileInfoList ? [] : fileInfoList;
+				var option = tlc.Utils.convertObject($component.attr(_private.attr));
+				var isMulti	= option.isMulti;
+				var limitCount	= option.limitCount;
+				var $uploadFileList = $(this.files);
+
+				//--변경부분 시작--
+				for(var i = 0; i < $uploadFileList.length; i++) {
+
+						if(!_private.checkFileExt($(this.files)[i].name, option.denyExt, option.allowExt)){
+							$this[0].value = "";
+							$(this).replaceWith($(this).clone(true));
+							return;
+						}
+
+						if(isMulti === "N") {
+							$component.find(".fileArea > .fileListArea ul li a").click();
+						} else {
+							if(limitCount != 0
+									&& _private.getFileCnt(fileInfoList) >= limitCount) {
+
+								// 첨부파일은 최대 {0}개 까지 업로드 가능합니다.
+								tlc.UI.alert("CST00503", limitCount);
+
+								$(this).replaceWith($(this).clone(true));
+								return;
+							}
+						}
+
+						// 파일 id 삭제
+						var $mobFile = $this.clone(true);
+						var tempid = $this.attr("id");
+						$this.removeAttr("id");
+
+						$(this).parent().append($(this).clone(true).val(''));
+						var $file = $this.clone();
+						if(_private.isFileApi()){
+							var fileSize = this.files[0].size;
+							var totalByte = fileSize + _private.getTotalByte($component);
+							if(totalByte > Number(option.maxSize)){
+								// 첨부파일의 용량이 초과하였습니다.({0}/{1})
+								tlc.UI.alert("CST00478", [tlc.Utils.getComma(option.maxSize), tlc.Utils.getComma(totalByte)]);
+								$(this).replaceWith($(this).clone(true));
+								return;
+							}
+							$this.attr("data-temp-size",fileSize);
+						}
+						var tempKey =  _private.getUUID();
+
+						$this.attr("name","file");
+						$this.attr("data-temp-key",tempKey);
+						$this.css("display", "none");
+
+						$this.closest(_private.componentKey).find("form").append($this);
+						$file.replaceWith($file.clone(true));
+
+						// 선택파일 UI 구성
+						_private.addFileItem($component, $uploadFileList[i].name, tempKey, isMulti, limitCount);
+						// 선택된 파일정보 내부 객체에 저장
+						fileInfoList.push({
+							name : $uploadFileList[i].name,
+							isNewAttach : true,
+							fileKey : null,
+							isDelete : false,
+							tempKey : tempKey
+						});
+						$component.data("_FILE_INFO_LIST_", fileInfoList);
+
+						// 스마트일떄 이벤트가 없어지는 현상
+						if(tlc.Utils.isSmartPhone()) {
+							// 스마트폰일때 미리보기를 해야 하는 경우 base64로 인코딩하여 보여줌
+							if(!!option.previewId) {
+								var reader = new FileReader();
+								reader.onload = function(event) {
+									$('#' + option.previewId).attr('src', event.target.result);
+								}
+								reader.readAsDataURL($uploadFileList[0]);
+								/*M.file.read({
+									path: $uploadFileList[i].path
+									, encoding : 'BASE64'
+									, indicator : true
+									, callback : function(status, result) {
+										$('#' + option.previewId).attr('src', 'data:image/png;base64,'+result.data);
+									}
+								})*/
+							}
+
+							if(tempid != undefined) {
+								$this.parent('form').next('div.fileArea').find('.fileButtonArea').find('input[name=tempFile]').attr('id', tempid);
+							}
+
+							$('#' + tempid).replaceWith($mobFile);
+						}
+					}
+
+					//--변경부분--
+			});
+
+			// 선택한 파일 삭제이벤트
+			$upload.find(".fileArea > .fileListArea ul").on("click", "li a", function(){
+				var $this = $(this);
+				var $component = $this.closest(_private.componentKey), fileInfoList = $component.data("_FILE_INFO_LIST_");
+				fileInfoList = !!!fileInfoList ? [] : fileInfoList;
+
+				var tempKey = $this.data("tempKey");
+				for(var i=0, cnt = fileInfoList.length; i < cnt; i++){
+					if(fileInfoList[i].tempKey === tempKey){
+						if(!!fileInfoList[i].isNewAttach){
+							fileInfoList.splice(i,1);
+						}else{
+							fileInfoList[i].isDelete = true;
+						}
+						break;
+					}
+				}
+
+				// 첨부파일(input type file Element 삭제
+				$component.find("input[data-temp-key=" + tempKey + "]").remove();
+
+				// 파일리스트UI 항목 삭제
+				$this.parent("li").remove();
+				$component.data("_FILE_INFO_LIST_", fileInfoList);
+
+			});
+
+
+			// 모바일을 위한 추가 작업
+			var $tmpThis = $(this);
+			var tagId = $tmpThis.attr('id');
+
+			if(!!tagId) {
+				var moblUpldBttnTag = $('['+_private.moblUpldBttn+'='+tagId+']');
+				
+				if(moblUpldBttnTag.length > 0) {
+					if(moblUpldBttnTag.attr('data-ui-upldbttnid') == undefined) {
+						var tempFileId = tagId + '_tempFile';
+						var $lableTag = $('label[for=' + tempFileId + ']').parents('a');
+						
+						var cln = $lableTag.clone(true);
+						
+						// 중복을 위한 제거
+						$lableTag.remove();
+						
+						moblUpldBttnTag.append(cln);
+						
+						moblUpldBttnTag.attr('data-ui-upldbttnid', tempFileId);
+						
+						moblUpldBttnTag.find('a').removeClass('none');
+					}
+				}
+			}
+		});
+	}
+
+
+	/**
+	 * 파일추가 이벤트 처리-click
+	 */
+	_private.fileButtonAreaClick = function($this) {
+		if(tlc.Utils.isAndroid()){
+
+			var $component = $this.closest(_private.componentKey), fileInfoList = $component.data("_FILE_INFO_LIST_");
+
+			fileInfoList = !!!fileInfoList ? [] : fileInfoList;
+			var option = tlc.Utils.convertObject($component.attr(_private.attr));
+			var isMulti	= option.isMulti;
+			var limitCount	= option.limitCount;
+			
+			var $_MMedia = M.media;
+
+			if(tlc.Utils.isIframe()) {
+				$_MMedia = parent.M.media;
+			}
+
+			$_MMedia.picker({
+				mode:"SINGLE",
+				media:"ALL",
+				column:3,
+				callback: function(status, result){
+
+					_public.selImage = result.path;
+					// 여러 개의 파일 처리용
+					$component.data("selImage", result.path);
+
+
+					if(!_private.checkFileExt(result.name, option.denyExt, option.allowExt)){
+						$this.replaceWith($this.clone(true));
+						return;
+					}
+
+					if(isMulti === "N") {
+						$component.find(".fileArea > .fileListArea ul li a").click();
+					} else {
+						tlc.UI.alert("Android는 하나의 파일만 업로드 가능합니다.");
+						return;
+					}
+
+					$this.parent().append($this.clone().val(''));
+					var $file = $this.clone();
+
+					if(_private.isFileApi()){
+						var fileSize = result.size;
+						var totalByte = fileSize;
+						if(totalByte > Number(option.maxSize)){
+							// 첨부파일의 용량이 초과하였습니다.({0}/{1})
+							tlc.UI.alert("CST00478", [tlc.Utils.getComma(option.maxSize), tlc.Utils.getComma(totalByte)]);
+							$this.replaceWith($this.clone(true));
+							return;
+						}
+						$this.attr("data-temp-size",fileSize);
+					}
+
+					var tempKey =  _private.getUUID();
+
+					$this.attr("name","file");
+					$this.attr("data-temp-key",tempKey);
+					$this.css("display", "none");
+					$this.closest(_private.componentKey).find("form").append($this);
+					$file.replaceWith($file.clone(true));
+
+					// 선택파일 UI 구성
+					_private.addFileItem($component, result.name, tempKey, isMulti, limitCount);
+					// 선택된 파일정보 내부 객체에 저장
+					fileInfoList.push({
+						name : result.name,
+						isNewAttach : true,
+						fileKey : null,
+						isDelete : false,
+						tempKey : tempKey
+					});
+					$component.data("_FILE_INFO_LIST_", fileInfoList);
+
+					if(!!option.previewId) {
+						var $_MFile = M.file;
+
+						if(tlc.Utils.isIframe()) {
+							$_MFile = parent.M.file;
+						}
+						
+						$_MFile.read({
+							path: result.path
+							, encoding : 'BASE64'
+							, indicator : true
+							, callback : function(status, result) {
+								$('#' + option.previewId).attr('src', 'data:image/png;base64,'+result.data);
+							}
+						})
+					}
+				}
+
+			});
+		}
+		else{
+			var $component = $this.closest(_private.componentKey), fileInfoList = $component.data("_FILE_INFO_LIST_");
+			fileInfoList = !!! fileInfoList ? [] : fileInfoList;
+			var option = tlc.Utils.convertObject($component.attr(_private.attr));
+
+			/**
+			 * option
+		 {
+		 	policyName
+		 	single
+		 	maxSize(byte)
+		 	denyExt
+			allowExt
+		 }
+			 */
+
+			if(option.single == "Y"){
+				if(_private.getFileCnt(fileInfoList) > 0){
+					// TODO 하나의 파일만 선택 가능 합니다.
+					return false;
+				}
+			}
+		}
+	}//:
+
+	/**
+	 * Upload Component 객체 초기화 한다.
+	 * @memberOf tlc.Upload
+	 */
+	_public.init = function(){
+		_private.init();
+	}
+
+	/**
+	 * 등록한 파일 갯수를 반환한다.
+	 * @memberOf tlc.Upload
+	 */
+	_public.getNewFileCount = function(elementId){
+
+		var newFileCnt = 0;
+		var $upload = $("#" + elementId);
+
+		if($upload.isExt()) {
+
+			var fileInfoList = $upload.data("_FILE_INFO_LIST_");
+
+			if(!!fileInfoList) {
+
+				// 추가된 파일 선정
+				for(var i = 0, len = fileInfoList.length; i < len; i++) {
+
+					if(!!fileInfoList[i].isNewAttach) {
+
+						newFileCnt++;
+					}
+				}
+			}
+		}
+
+		return newFileCnt;
+	}
+
+	/**
+	 * Upload Component 객체 내용을 리셋한다.
+	 * @memberOf tlc.Upload
+	 */
+	_public.reset = function(elementId){
+
+		var $upload = $("#" + elementId);
+
+		$upload.find("form input[type=file]").remove();
+		$upload.find(".fileListArea >ul").empty();
+		$upload.removeData("_FILE_INFO_LIST_");
+	}
+
+	/**
+	 * 업로드한 첨부파일을 설정한다.
+	 * @memberOf tlc.Upload
+	 * @param {string} elementId 업로드Component ID
+	 * @param {object} res 첨부파일 리스트
+	 * @param {function} callbackFunc 업로드 완료 콜백함수
+	 */
+	_public.setUploadFile = function(elementId, res, callbackFunc){
+
+
+		var $upload = $("#" + elementId), fileInfoList = $upload.data("_FILE_INFO_LIST_");
+		fileInfoList = !!!fileInfoList ? [] : fileInfoList;
+
+		if(!!res) {
+
+			var item, tempKey;
+			for(var i = 0, len = res.length; i < len; i++) {
+
+				item = res[i];
+
+				// 파일 추가
+				tempKey = _private.addFileItem($upload, item.atchFileNm);
+
+				// 추가된 파일정보 내부 객체에 저장
+				fileInfoList.push({
+					name : item.atchFileNm,
+					isNewAttach : false,
+					fileKey : null,
+					isDelete : false,
+					tempKey : tempKey,
+					atchFileIdEncr : item.atchFileIdEncr,
+					atchFileSriaNoEncr : item.atchFileSriaNoEncr
+				});
+			}
+
+			$upload.data("_FILE_INFO_LIST_", fileInfoList);
+		}
+	};
+
+	/**
+	 * 안드로이드에서 파일을 업로드한다.
+	 * @memberOf tlc.Upload
+	 * @param {function} callbackFunc 업로드 완료 콜백함수
+	 */
+	_public.uploadAndroid = function(callbackFunc){
+
+		callbackFunc = !!callbackFunc ? callbackFunc : function(){};
+
+		var androidUploadImage = _public.selImage;
+
+		var domain = window.location.protocol + "//" + window.location.hostname + ":" + window.location.port;
+
+		var uploadUrl = domain + "/comFileUpld";
+		
+		var $_MNetHttp = M.net.http;
+		if(tlc.Utils.isIframe()) {
+			$_MNetHttp = parent.M.net.http;
+		}		
+
+		$_MNetHttp.upload({
+			url:uploadUrl,
+			header:{},
+			params:{
+				policy:$("input[name=policy]").val()
+			},
+			body:[
+				{name:"file", content:androidUploadImage, type:"FILE"}
+			],
+			encoding:"UTF-8",
+			finish:function(status,header,body,setting){
+
+				var bodyTemp = JSON.parse(body);
+				var response = bodyTemp.res;
+
+				if(status == "200" && response.header.resCd == "0"){
+					var callbackData = {};
+					callbackData.atchFileIdEncr = response.data.atchFileIdEncr;
+					callbackFunc(callbackData);
+				}
+				else{
+					tlc.UI.alert(body.header.msgs[0].basicMsg, function(){});
+				}
+			},
+			progress: function(total, current){
+				console.log(total, cureent);
+			}
+		});
+	}
+
+
+	/**
+	 * 파일을 업로드한다.
+	 * @memberOf tlc.Upload
+	 * @param {string} elementId 업로드Component ID
+	 * @param {function} callbackFunc 업로드 완료 콜백함수
+	 */
+	_public.upload = function(options, callbackFunc){
+		callbackFunc = !!callbackFunc ? callbackFunc : function(){};
+
+		var item, atchFileIdDelArry = [], atchFileSriaNoDelArry = [];
+		var elementId, uploadUrl;
+		var insertUrl = "/comFileUpld";
+		var deleteUrl = "/comFileUpldDel";
+
+		if(tlc.Utils.isEmpty(options)){
+			tlc.Debug.log("elementId 에가 정의되지 않았습니다.");
+			return;
+		}
+
+		// 업로드 요소 ID
+		if(typeof options == "string") {
+
+			elementId = options;
+		} else if(typeof options == "object") {
+
+			elementId = options.elementId;
+
+			if(!!options.url) {
+
+				insertUrl = options.url;
+			}
+			if(!!options.deleteUrl) {
+
+				deleteUrl = options.deleteUrl;
+			}
+		}
+
+		// 최초 url은 삭제 url로 설정
+		uploadUrl = deleteUrl;
+
+		var $upload 		= $("#" + elementId), fileInfoList = $upload.data("_FILE_INFO_LIST_");
+		var atchFileIdEncr 	= "";
+
+		if(!$upload.isExt()){
+			callbackFunc({newData : [], deleteData : []});
+
+			return;
+		}
+
+		if(tlc.Utils.isAndroid() && !tlc.Utils.isFmadw()){
+			var androidUploadImage = $upload.data().selImage;
+
+			var domain = window.location.protocol + "//" + window.location.hostname + ":" + window.location.port;
+
+			uploadUrl = domain + "/comFileUpld";
+
+			if(!!!fileInfoList || fileInfoList.length == 0){
+				// 업로드대상 파일이 없음.
+				callbackFunc({newData : [], deleteData : []});
+
+				return;
+			}
+
+			// 삭제 대상 조회
+			// 삭제할 대상 선정
+			for(var i = 0, len = fileInfoList.length; i < len; i++) {
+				item = fileInfoList[i];
+
+				if(!item.isNewAttach && item.isDelete) {
+					atchFileIdDelArry.push(item.atchFileIdEncr);
+					atchFileSriaNoDelArry.push(item.atchFileSriaNoEncr);
+				}
+
+				// 첨부파일ID
+				atchFileIdEncr = !!item.atchFileIdEncr ? item.atchFileIdEncr : atchFileIdEncr;
+			}
+
+			var params = {
+				policy 		: $upload.find("input[name=policy]").val()
+				,thumYn 	: tlc.Utils.nvl($upload.find("input[name=thumYn]").val(), "")
+				,resizeYn 	: tlc.Utils.nvl($upload.find("input[name=resizeYn]").val(), "")
+				,atchFileIdEncr : atchFileIdEncr		// 첨부파일ID
+			};
+
+			// 삭제할 첨부파일 정보
+			if(atchFileIdDelArry.length > 0) {
+				// 첨부파일ID
+				params.atchFileIdEncrList = atchFileIdDelArry;
+				// 첨부파일일련번호
+				params.atchFileSriaNoEncrList = atchFileSriaNoDelArry;
+			}
+
+
+			if(tlc.Utils.isNotEmpty(androidUploadImage)){
+				var $_MNetHttp = M.net.http;
+
+				if(tlc.Utils.isIframe()) {
+					$_MNetHttp = parent.M.net.http;
+				}				
+				
+				$_MNetHttp.upload({
+					url:uploadUrl,
+					header:{},
+					params:params,
+					body:[
+					      {name:"file", content:androidUploadImage, type:"FILE"}
+					      ],
+					      encoding:"UTF-8",
+					      finish:function(status,header,body,setting){
+
+					    	  var bodyTemp = JSON.parse(body);
+					    	  var response = bodyTemp.res;
+
+					    	  if(status == "200" && response.header.resCd == "0"){
+					    		  var callbackData = {};
+					    		  callbackData.atchFileIdEncr = response.data.atchFileIdEncr;
+					    		  callbackFunc(callbackData);
+					    	  }
+					    	  else{
+					    		  tlc.UI.alert(body.header.msgs[0].basicMsg, function(){});
+					    	  }
+					      },
+					      progress: function(total, current){
+					    	  console.log(total, cureent);
+					      }
+				});
+			} else {
+				// 업로드대상 파일이 없음.
+				callbackFunc({
+					atchFileIdEncr : atchFileIdEncr
+				});
+			}
+
+		}else{
+
+			// 하위 폴더 입력 값 설정
+			if(!!options.lwrFldrNm) {
+
+				if($upload.find("form input[name=lwrFldrNm]").isExt()) {
+
+					$upload.find("form input[name=lwrFldrNm]").val(options.lwrFldrNm);
+				} else {
+
+					$upload.find("form").append('<input type="hidden" name="lwrFldrNm" value="' + options.lwrFldrNm + '" >');
+				}
+			}
+
+			if(!!!fileInfoList || fileInfoList.length == 0){
+
+				// 업로드대상 파일이 없음.
+				callbackFunc({newData : [], deleteData : []});
+
+				return;
+			}
+
+			// array Deferreds 처리 객체
+			var arr_dfdInitList 		= [];
+			var orientationArrString 	= [];
+
+			// 삭제할 대상 선정
+			for(var i = 0, len = fileInfoList.length; i < len; i++) {
+
+				item = fileInfoList[i];
+
+				if(!item.isNewAttach && item.isDelete) {
+
+					atchFileIdDelArry.push(item.atchFileIdEncr);
+					atchFileSriaNoDelArry.push(item.atchFileSriaNoEncr);
+				}
+
+				// 첨부파일ID
+				atchFileIdEncr = !!item.atchFileIdEncr ? item.atchFileIdEncr : atchFileIdEncr;
+
+				// 업로드 및 삭제 url
+				uploadUrl = item.isNewAttach ? insertUrl : uploadUrl;
+
+				// 스마트폰 이면서 iOS 인 경우 Orientation 값을 추출한다.
+				// 이미지만 처리
+				if(tlc.Utils.isApp() && typeof $upload.find("form [type=file]")[0] != "undefined"){
+					if(typeof $upload.find("form [type=file]")[0].files[i] != "undefined"){
+						arr_dfdInitList.push(
+								tlc.Utils.getImageOrientation($upload.find("form [type=file]")[0].files[i])
+						);
+					}
+				}
+			}
+
+			var fileUploadSubmit = function(orientationArrString){
+				// 전송할 파라미터
+				var param = {
+						atchFileIdEncr 			: atchFileIdEncr		// 첨부파일ID
+						,orientationArrString 	: orientationArrString 	// 스마트폰 이면서 iOS 인 경우 Orientation
+				};
+
+				// 삭제할 첨부파일 정보
+				if(atchFileIdDelArry.length > 0) {
+
+					// 첨부파일ID
+					param.atchFileIdEncrList = atchFileIdDelArry;
+					// 첨부파일일련번호
+					param.atchFileSriaNoEncrList = atchFileSriaNoDelArry;
+				}
+
+				$form = $upload.find("form");
+				$form.attr("enctype", "multipart/form-data");
+				$form.attr("method", "post");
+
+				$form.ajaxForm({
+					url : uploadUrl,
+					dataType : 'json',
+					data : param,
+					beforeSend : function(){
+
+						tlc.UI.progressShow();
+					},
+					uploadProgress : function(event, position, total, percentComplete){
+						var perc = Math.round((event.loaded / event.total) * 100);
+						tlc.UI.progressShow(perc);
+					},
+					success : function(response, status, xhr){
+
+						tlc.UI.progressHide();
+
+						var callbackData = {};
+
+
+						if(response.res.header.resCd === "0"){
+
+							// 업로드 후 첨부파일ID 설정
+							if(!!response.res && response.res.data) {
+
+								callbackData.atchFileIdEncr = response.res.data.atchFileIdEncr;
+								callbackData.atchFileSriaNoEncr = response.res.data.atchFileSriaNoEncr;
+
+							} else {
+
+								if(!!atchFileIdEncr) {
+
+									callbackData.atchFileIdEncr = atchFileIdEncr;
+								}
+								if(!!atchFileSriaNoEncr) {
+
+									callbackData.atchFileSriaNoEncr = atchFileSriaNoEncr;
+								}
+							}
+
+							// 콜백함수
+							callbackFunc(callbackData);
+						}else{
+							tlc.UI.alert(response.res.header.msgs[0].basicMsg, function(){});
+						}
+					}
+				});
+
+				$form.submit();
+			};
+
+			if(arr_dfdInitList.length > 0){
+				$.when.apply($, arr_dfdInitList).then(function(){
+					var orientationArrString = [];
+					for(var i=0; i<arguments.length; i++){
+						orientationArrString.push(arguments[0]);
+					}
+
+					fileUploadSubmit(orientationArrString.join("|"));
+				}, function(errMsg){
+					console.error("upload 실패 : "+errMsg);
+				});
+			} else {
+				fileUploadSubmit("");
+			}
+		}
+
+	}
+
+	/**
+	 * 엑셀 파일을 업로드한다.
+	 * @memberOf tlc.Upload
+	 * @param {string} elementId 업로드Component ID
+	 * @param {object} params 파라미터, 타입이 string일 경우 거래 ID
+	 * @param {function} callbackFunc 업로드 완료 콜백함수
+	 */
+	_public.uploadExcel = function(elementId, params, callbackFunc){
+		callbackFunc = !!callbackFunc ? callbackFunc : function(){};
+
+		if(!typeof elementId == "string" || tlc.Utils.isEmpty(elementId)){
+			tlc.Debug.log("elementId 에가 정의되지 않았습니다.");
+			return;
+		}
+
+		var $upload = $("#" + elementId), fileInfoList = $upload.data("_FILE_INFO_LIST_");
+		if($upload.length == 0){
+			callbackFunc({newData : [], deleteData : []});
+
+			return;
+		}
+
+		if(!!!fileInfoList || fileInfoList.length == 0){
+			// 업로드대상 파일이 없음.
+			callbackFunc({newData : [], deleteData : []});
+
+			return;
+		}
+
+		$form = $upload.find("form");
+		$form.attr("enctype", "multipart/form-data");
+		$form.attr("method", "post");
+
+		var trId = params;
+
+		// 파라미터가 object 타입일 경우
+		if(typeof params === "object") {
+
+			trId = params.trId;
+			// 첨부파일 정보 담을 속성
+			params.atchFile = "atchFileValue";
+
+			$form.append('<input type="hidden" name="param" value='  + JSON.stringify({param:params}) + ' >');
+		}
+
+		// 거래 ID
+		$form.append('<input type="hidden" name="trId" value='  + trId + ' >');
+
+		$form.ajaxForm({
+			url : "/exclFileUpld",
+			dataType : 'json',
+			beforeSend : function(){
+
+				tlc.UI.loadingShow();
+			},
+			uploadProgress : function(event, position, total, percentComplete){
+
+			},
+			success : function(response, status, xhr){
+
+				tlc.UI.loadingHide();
+
+				var callbackData = {};
+
+				if(response.res.header.resCd === "0"){
+
+					// 업로드 후 첨부파일ID 설정
+					if(!!response.res && response.res.data) {
+
+						// 콜백함수
+						callbackFunc(response.res.data);
+					} else {
+
+						// 콜백함수
+						callbackFunc(callbackData);
+					}
+				}else{
+					tlc.UI.alert(response.res.header.msgs[0].basicMsg, function(){});
+				}
+			},
+			error : function() {
+
+				tlc.UI.loadingHide();
+			}
+		});
+
+		$form.submit();
+	}
+
+	/**
+	 * BASE64 로 인코딩된 이미지를 업로드 한다.
+	 * @memberOf tlc.Upload
+	 * @param {string} 업로드 정책명
+	 * @param {object} base64 이미지데이터 배열
+	 * @param {object} {atchFileIdEncr : 첨부파일아이디, dsnFileCursEncr : 암호화 지정파일경로 , dsnFileNmEncr : 암호화 지정파일명, dsnFileFlxn : 지정파일확장자, isProcessLodingYn : 프로세스바여부}
+	 * @param {function} callbackFunc 업로드 완료 콜백함수
+	 * @param {string} 업무유형코드 : 가입설계동의서 IW, 사고보험금 null
+	 */
+	_public.uploadBase64String = function(uploadPolicy, data, option, callbackFunc){
+		if(!!!window.FormData) {
+			tlc.Debug.log("window.FormData 를 지원하지 않습니다.", true);
+			return;
+		}
+
+		if(data == null){
+			tlc.Debug.log("업로드할 데이터가 없습니다.");
+			return;
+		}
+		if(!!option && typeof option.atchFileIdEncr == "undefined"){
+			option.atchFileIdEncr = "";
+		}
+		
+		var formData = new FormData();
+		formData.append('policy', uploadPolicy);
+		formData.append('atchFileIdEncr', option.atchFileIdEncr);
+		formData.append('imageType', "base64");
+		
+		if(!!option && !!option.dsnFileCursEncr) {
+			formData.append('dsnFileCursEncr', option.dsnFileCursEncr);	
+		}
+		
+		var fileNm = "IMG-"+new Date().getTime() + ".png";
+		if(!!option && !!option.dsnFileNmEncr) {
+			formData.append('dsnFileNmEncr', option.dsnFileNmEncr);	
+		}
+		
+		if(!!option && !!option.dsnFileFlxn) {
+			formData.append('dsnFileFlxn', option.dsnFileFlxn);	
+		}
+
+		for(var i=0 ,cnt = data.length; i < cnt; i++){
+			if(!!option.fileNmArr) {
+				formData.append('file', new Blob([data[i]],{type:"image/"+option.dsnFileFlxnArr[i]}), option.fileNmArr[i]);
+			} else {
+				formData.append('file', new Blob([data[i]],{type:"image/png"}), fileNm);
+			}
+		}
+		
+		// 프로그래스바
+		var  isProcessLodingYn = true;
+		if(!!option && typeof option.isProcessLodingYn !== "undefined") {
+			isProcessLodingYn = option.isProcessLodingYn;
+		}
+
+		$.ajax({
+			type : "POST",
+			enctype : "multipart/form-data",
+			url : "/comFileUpld",
+			dataType : 'json',
+			data : formData,
+			processData : false,
+			contentType : false,
+			cache : false,
+			timeout : 1000*60*30,
+			xhr : function() {
+				var xhr = $.ajaxSettings.xhr();
+				xhr.upload.onprogress = function(event){
+					var perc = Math.round((event.loaded / event.total) * 100);
+					
+					// NaN 발생부분조치
+					if(event.total == 0) {
+						perc = 0;
+					}
+					
+					if(!!isProcessLodingYn) {
+						tlc.UI.progressShow(perc);
+					}
+				}
+				return xhr;
+			},
+			success : function(response) {
+				
+				if(!!isProcessLodingYn) {
+					tlc.UI.progressHide();
+				}
+				if(!!callbackFunc){
+					// 업로드 후 첨부파일ID 설정
+					if(!!response.res && response.res.data) {
+						// 콜백함수
+						callbackFunc(response.res.data);
+					}
+				}
+			},
+			error : function(e) {
+
+			}
+		});
+
+	}
+	
+	/**
+	 * form data upload
+	 * @memberOf tlc.Upload
+	 * @param {string} 업로드 정책명
+	 * @param {object} file 객체 배열
+	 * @param {object} {atchFileIdEncr : 첨부파일아이디, dsnFileCursEncr : 암호화 지정파일경로 , dsnFileNmEncr : 암호화 지정파일명, dsnFileFlxn : 지정파일확장자}
+	 * @param {function} callbackFunc 업로드 완료 콜백함수
+	 */
+	_public.uploadFormData = function(uploadPolicy, files, options, callbackFunc){
+		if(!!!window.FormData) {
+			tlc.Debug.log("window.FormData 를 지원하지 않습니다.", true);
+			return;
+		}
+
+		if(files == null){
+			tlc.Debug.log("업로드할 데이터가 없습니다.");
+			return;
+		}
+		
+		var _options = {
+			atchFileIdEncr : undefined	// 첨부파일아이디 
+			, dsnFileCursEncr : ''		// 암호화 지정파일경로
+			, dsnFileNmEncr	  : ''		// 암호화 지정파일명
+			, dsnFileFlxn     : ''		// 지정파일확장자
+			, isProcessLodingYn : true	// 프로그래스바
+			, qrCodeScanYn : "N"  		// QrCode Scan 여부
+			, qrCodeTiffChgYn : "N"     // QrCode Tiff 변경 여부			
+			, qrCodeCameraInfo : ''
+//			, orientationArrString : ''
+		}
+		
+		// options 값 _options 적용
+		for(var key in options){
+			if(_options.hasOwnProperty(key)) {
+				_options[key] = options[key];				
+			}
+//			if(typeof _options[key] !== "undefined"){
+//				_options[key] = options[key];
+//			}
+		}
+		
+		// form Data 적용
+		var formData = new FormData();
+		for(var key in _options){
+			if(typeof _options[key] !== "undefined" && tlc.Utils.isNotEmpty(_options[key])){
+				formData.append(key, _options[key]);
+			}
+		}
+		
+		formData.append("policy", uploadPolicy);		// 정책ID
+		for(var i=0 ,cnt = files.length; i < cnt; i++){	// file 객체 정보
+			formData.append("file", files[i]);
+		}
+		
+		$.ajax({
+			type : "POST",
+			enctype : "multipart/form-data",
+			url : "/comFileUpld",
+			dataType : 'json',
+			data : formData,
+			processData : false,
+			contentType : false,
+			cache : false,
+			timeout : 1000*60*30,
+			xhr : function() {
+				var xhr = $.ajaxSettings.xhr();
+				xhr.upload.onprogress = function(event){
+					var perc = Math.round((event.loaded / event.total) * 100);
+					
+					// NaN 발생부분조치
+					if(event.total == 0) {
+						perc = 0;
+					}
+					
+					if(!!_options.isProcessLodingYn) {
+						tlc.UI.progressShow(perc);
+					}
+					
+				}
+				return xhr;
+			},
+			success : function(response) {
+				if(!!_options.isProcessLodingYn) {
+					tlc.UI.progressHide();
+				}
+				if(!!callbackFunc){
+					// 업로드 후 첨부파일ID 설정
+					if(!!response.res && response.res.data) {
+						// 콜백함수
+						callbackFunc(response.res.data);
+					}else {
+						console.log("no response.res.data")
+					}
+				} else {
+					console.log("no callbackFunc");
+				}
+			},
+			error : function(e) {
+
+			}
+		});
+	}
+
+	/**
+	 * preview 형식
+	 */
+	_public.Preview = (function(){
+		var _prePrivate = {}, _prePublic ={};
+
+		/**
+		 * Upload Component 객체 내용을 리셋한다.
+		 */
+		_prePublic.reset = function(elementId) {
+			var $upload = $("#" + elementId);
+
+			$upload.find('li').not('._template').remove();
+			$upload.removeData("_FILE_INFO_LIST_");
+		},
+
+		/**
+		 * 업로드한 첨부파일을 설정한다.
+		 */
+		_prePublic.setUploadFile = function(elementId, res, isImagAdix, callbackFunc){
+
+			var $upload = $("#" + elementId), fileInfoList = $upload.data("_FILE_INFO_LIST_");
+			fileInfoList = !!!fileInfoList ? [] : fileInfoList;
+
+			if(!!res) {
+
+				var item, tempKey;
+				for(var i = 0, len = res.length; i < len; i++) {
+
+					item = res[i];
+					item.prflType = 'init';
+
+					// 파일 추가
+					tempKey = _prePublic.addFileItem($upload, item, "", isImagAdix);
+
+					// 추가된 파일정보 내부 객체에 저장
+					fileInfoList.push({
+						name : item.atchFileNm,
+						isNewAttach : false,
+						fileKey : null,
+						isDelete : false,
+						tempKey : tempKey,
+						atchFileIdEncr : item.atchFileIdEncr,
+						atchFileSriaNoEncr : item.atchFileSriaNoEncr
+					});
+				}
+				$upload.data("_FILE_INFO_LIST_", fileInfoList);
+			}
+		},
+
+
+		/**
+		 * 선택된 첨부파일을 업로드UI Component에 추가한다.
+		 */
+		_prePublic.addFileItem = function($component, omniImag, tempKey, isImagAdix){
+			if(typeof tempKey === "undefined" || tempKey == null || tempKey == "") {
+				tempKey = _private.getUUID();
+			}
+
+			$component.find('._emptyMsg').hide();
+
+			// 프로필 초기화
+			if(!!!isImagAdix) {
+				$component.find('ul').show().find('li').not('._template').remove();
+			}
+
+			// 프로필 생성
+			var $template = $component.find('._template').clone().show().removeClass('_template');
+
+			var imgSrc = '';
+			if(omniImag.prflType == 'init') {
+				imgSrc = '/comFileDownThum?atchFileIdEncr='+omniImag.atchFileIdEncr + '&atchFileSriaNoEncr=' + omniImag.atchFileSriaNoEncr;
+			} else {
+				imgSrc = omniImag.base64Data;
+			}
+
+			$template.find('img').attr('src', imgSrc);
+			// 삭제버튼을 위한 id셋팅
+			$template.find('._btnPrflDel').data('tempKey', tempKey);
+
+			// 삭제이벤트 재설정
+			$template.find('._btnPrflDel').off('click').on('click', function() {
+
+				var fileInfoList = $(this).closest('.fileInputBox').parent().data("_FILE_INFO_LIST_");
+				var tempKey =  $(this).data("tempKey");
+
+				_prePublic.setFileInfoListIsDelete(fileInfoList, tempKey);
+
+				$tempUl = $(this).closest('div.fileArea');
+				$(this).closest('li').remove();
+
+				if($tempUl.find('ul').find('li').length == 1) {
+					$tempUl.find('._emptyMsg').show();
+					$tempUl.find('.omMainBoxList').css('margin', '10px');
+				}
+			})
+
+			$component.find('ul').append($template);
+			$component.find('ul').find('li:gt(0)').css('display', 'inline-block');
+
+			return tempKey;
+		},
+
+		/**
+		 * 파일정보 삭제여부 설정
+		 */
+		_prePublic.setFileInfoListIsDelete = function(fileInfoList, tempKey) {
+			for(var i=0, cnt = fileInfoList.length; i < cnt; i++){
+				if(fileInfoList[i].tempKey === tempKey){
+					if(!!fileInfoList[i].isNewAttach){
+						fileInfoList.splice(i,1);
+					}else{
+						fileInfoList[i].isDelete = true;
+					}
+					break;
+				}
+			}
+		},
+
+		/**
+		 * base64 업로드
+		 */
+		_prePublic.upload = function(options, callbackFunc){
+			callbackFunc = !!callbackFunc ? callbackFunc : function(){};
+
+			var item, atchFileIdDelArry = [], atchFileSriaNoDelArry = [];
+			var elementId, uploadUrl;
+			var insertUrl = "/comFileUpld";
+			var deleteUrl = "/comFileUpldDel";
+
+			if(tlc.Utils.isEmpty(options)){
+				tlc.Debug.log("elementId 에가 정의되지 않았습니다.");
+				return;
+			}
+
+			elementId = options.elementId;
+
+			if(!!options.url) {
+				insertUrl = options.url;
+			}
+			if(!!options.deleteUrl) {
+				deleteUrl = options.deleteUrl;
+			}
+
+			// 최초 url은 삭제 url로 설정
+			uploadUrl = deleteUrl;
+
+			var $upload 		= $("#" + elementId), fileInfoList = $upload.data("_FILE_INFO_LIST_");
+			var atchFileIdEncr 	= "";
+
+			if(!$upload.isExt()){
+				callbackFunc({newData : [], deleteData : []});
+				return;
+			}
+
+			if(!!!fileInfoList || fileInfoList.length == 0){
+				// 업로드대상 파일이 없음.
+				callbackFunc({newData : [], deleteData : []});
+				return;
+			}
+
+			// array Deferreds 처리 객체
+			var arr_dfdInitList 		= [];
+			var orientationArrString 	= [];
+
+			// 전송할 파라미터
+			var formData = new FormData();
+			formData.append('policy', options.policy);
+			formData.append('imageType', "base64");
+
+			// 삭제할 대상 선정
+			for(var i = 0, len = fileInfoList.length; i < len; i++) {
+
+				item = fileInfoList[i];
+
+				if(!item.isNewAttach && item.isDelete) {
+					atchFileIdDelArry.push(item.atchFileIdEncr);
+					atchFileSriaNoDelArry.push(item.atchFileSriaNoEncr);
+				}
+
+				if(item.isNewAttach && !item.isDelete) {
+					formData.append('file', new Blob([item.base64Data],{type:"image/png"}), item.name);
+				}
+
+				// 첨부파일ID
+				atchFileIdEncr = !!item.atchFileIdEncr ? item.atchFileIdEncr : atchFileIdEncr;
+
+				// 업로드 및 삭제 url
+				uploadUrl = item.isNewAttach ? insertUrl : uploadUrl;
+			}
+
+			formData.append('atchFileIdEncr', atchFileIdEncr);
+
+			// 삭제할 첨부파일 정보
+			if(atchFileIdDelArry.length > 0) {
+				// 첨부파일ID
+				formData.append('atchFileIdEncrList', atchFileIdDelArry);
+				// 첨부파일일련번호
+				formData.append('atchFileSriaNoEncrList', atchFileSriaNoDelArry);
+			}
+
+			$.ajax({
+				type : "POST",
+				enctype : "multipart/form-data",
+				url : uploadUrl,
+				dataType : 'json',
+				data : formData,
+				processData : false,
+				contentType : false,
+				cache : false,
+				timeout : 1000*60*30,
+				xhr : function() {
+					var xhr = $.ajaxSettings.xhr();
+					xhr.upload.onprogress = function(event){
+						var perc = Math.round((event.loaded / event.total) * 100);
+						tlc.UI.progressShow(perc);
+					}
+					return xhr;
+				},
+				success : function(response) {
+					tlc.UI.progressHide();
+
+					var callbackData = {};
+					if(response.res.header.resCd === "0"){
+					// 업로드 후 첨부파일ID 설정
+						if(!!response.res && response.res.data) {
+							callbackData.atchFileIdEncr = response.res.data.atchFileIdEncr;
+							callbackData.atchFileSriaNoEncr = response.res.data.atchFileSriaNoEncr;
+						} else {
+							if(!!atchFileIdEncr) {
+								callbackData.atchFileIdEncr = atchFileIdEncr;
+							}
+
+							if(!!atchFileSriaNoEncr) {
+								callbackData.atchFileSriaNoEncr = atchFileSriaNoEncr;
+							}
+						}
+
+						// 콜백함수
+						callbackFunc(callbackData);
+					}else{
+						tlc.UI.alert(response.res.header.msgs[0].basicMsg, function(){});
+					}
+				},
+				error : function(e) {
+
+				}
+			});
+		}
+
+		return _prePublic;
+	}());
+
+
+	/**
+	 * 파일을 멀티 업로드한다.
+	 * @memberOf tlc.Upload
+	 * @param {string} 업로드할 객체
+	 * @param {function} callbackFunc 업로드 완료 콜백함수
+	 */
+	_public.uploadMultiObj = function($upload, callbackFunc){
+		callbackFunc = !!callbackFunc ? callbackFunc : function(){};
+
+		var item, atchFileIdDelArry = [], atchFileSriaNoDelArry = [];
+		var uploadUrl;
+		var insertUrl = "/comFileUpld";
+		var deleteUrl = "/comFileUpldDel";
+
+		// 최초 url은 삭제 url로 설정
+		uploadUrl = deleteUrl;
+
+		var fileInfoList = [];
+		$.each($upload, function(){
+			fileInfoList = fileInfoList.concat($(this).data("_FILE_INFO_LIST_"))
+		})
+
+		var atchFileIdEncr 	= "";
+
+		if(!$upload.isExt()){
+			callbackFunc({newData : [], deleteData : []});
+
+			return;
+		}
+
+		if(tlc.Utils.isAndroid()){
+
+			var bodyData = [];
+			$.each($upload, function(){
+				var data = {name:"file", content:$(this).data().selImage, type:"FILE"};
+				bodyData.push(data);
+			})
+
+			var domain = window.location.protocol + "//" + window.location.hostname + ":" + window.location.port;
+
+			uploadUrl = domain + "/comFileUpld";
+
+			if(!!!fileInfoList || fileInfoList.length == 0){
+				// 업로드대상 파일이 없음.
+				callbackFunc({newData : [], deleteData : []});
+
+				return;
+			}
+
+			// 삭제 대상 조회
+			// 삭제할 대상 선정
+			for(var i = 0, len = fileInfoList.length; i < len; i++) {
+				item = fileInfoList[i];
+
+				if(!item.isNewAttach && item.isDelete) {
+					atchFileIdDelArry.push(item.atchFileIdEncr);
+					atchFileSriaNoDelArry.push(item.atchFileSriaNoEncr);
+				}
+
+				// 첨부파일ID
+				atchFileIdEncr = !!item.atchFileIdEncr ? item.atchFileIdEncr : atchFileIdEncr;
+			}
+
+			var params = {
+				policy 		: $upload.find("input[name=policy]").val()
+				,thumYn 	: tlc.Utils.nvl($upload.find("input[name=thumYn]").val(), "")
+				,resizeYn 	: tlc.Utils.nvl($upload.find("input[name=resizeYn]").val(), "")
+				,atchFileIdEncr : atchFileIdEncr		// 첨부파일ID
+				,atchFileUpldSriaNoYn : "Y"
+			};
+
+			// 삭제할 첨부파일 정보
+			if(atchFileIdDelArry.length > 0) {
+				// 첨부파일ID
+				params.atchFileIdEncrList = atchFileIdDelArry;
+				// 첨부파일일련번호
+				params.atchFileSriaNoEncrList = atchFileSriaNoDelArry;
+			}
+
+
+			if(tlc.Utils.isNotEmpty(androidUploadImage)){
+				var $_MNetHttp = M.net.http;
+
+				if(tlc.Utils.isIframe()) {
+					$_MNetHttp = parent.M.net.http;
+				}				
+				
+				$_MNetHttp.upload({
+					url:uploadUrl,
+					header:{},
+					params:params,
+					body:bodyData,
+					      encoding:"UTF-8",
+					      finish:function(status,header,body,setting){
+
+					    	  var bodyTemp = JSON.parse(body);
+					    	  var response = bodyTemp.res;
+
+					    	  if(status == "200" && response.header.resCd == "0"){
+					    		  var callbackData = {};
+					    		  callbackData.atchFileIdEncr = response.data.atchFileIdEncr;
+					    		  callbackFunc(callbackData);
+					    	  }
+					    	  else{
+					    		  tlc.UI.alert(body.header.msgs[0].basicMsg, function(){});
+					    	  }
+					      },
+					      progress: function(total, current){
+					    	  console.log(total, cureent);
+					      }
+				});
+			} else {
+				// 업로드대상 파일이 없음.
+				callbackFunc({
+					atchFileIdEncr : atchFileIdEncr
+				});
+			}
+
+		}else{
+
+			if(!!!fileInfoList || fileInfoList.length == 0){
+
+				// 업로드대상 파일이 없음.
+				callbackFunc({newData : [], deleteData : []});
+
+				return;
+			}
+
+			// array Deferreds 처리 객체
+			var arr_dfdInitList 		= [];
+			var orientationArrString 	= [];
+
+			// 삭제할 대상 선정
+			for(var i = 0, len = fileInfoList.length; i < len; i++) {
+
+				item = fileInfoList[i];
+
+				if(!item.isNewAttach && item.isDelete) {
+
+					atchFileIdDelArry.push(item.atchFileIdEncr);
+					atchFileSriaNoDelArry.push(item.atchFileSriaNoEncr);
+				}
+
+				// 첨부파일ID
+				atchFileIdEncr = !!item.atchFileIdEncr ? item.atchFileIdEncr : atchFileIdEncr;
+
+				// 업로드 및 삭제 url
+				uploadUrl = item.isNewAttach ? insertUrl : uploadUrl;
+			}
+
+			var fileUploadSubmit = function(){
+				// 전송할 파라미터
+				var param = {
+						atchFileIdEncr 			: atchFileIdEncr		// 첨부파일ID
+						, atchFileUpldSriaNoYn 	: "Y"
+				};
+
+				// 삭제할 첨부파일 정보
+				if(atchFileIdDelArry.length > 0) {
+
+					// 첨부파일ID
+					param.atchFileIdEncrList = atchFileIdDelArry;
+					// 첨부파일일련번호
+					param.atchFileSriaNoEncrList = atchFileSriaNoDelArry;
+				}
+
+				var $tempForm = $upload.clone();
+				$.each($tempForm, function(idx, iData){
+					if(idx == 0) {
+						$tempForm = $(this).find("form");
+					} else {
+						$tempForm.append($(this).find("form").find("input[name=file]")[0]);
+					}
+				})
+
+				$form = $tempForm;
+				$form.attr("enctype", "multipart/form-data");
+				$form.attr("method", "post");
+
+				$form.ajaxForm({
+					url : uploadUrl,
+					dataType : 'json',
+					data : param,
+					beforeSend : function(){
+
+						tlc.UI.progressShow();
+					},
+					uploadProgress : function(event, position, total, percentComplete){
+						var perc = Math.round((event.loaded / event.total) * 100);
+						tlc.UI.progressShow(perc);
+					},
+					success : function(response, status, xhr){
+
+						tlc.UI.progressHide();
+
+						var callbackData = {};
+
+
+						if(response.res.header.resCd === "0"){
+
+							// 업로드 후 첨부파일ID 설정
+							if(!!response.res && response.res.data) {
+
+								callbackData.atchFileIdEncr = response.res.data.atchFileIdEncr;
+								callbackData.atchFileSriaNoEncr = response.res.data.atchFileSriaNoEncr;
+
+							} else {
+
+								if(!!atchFileIdEncr) {
+
+									callbackData.atchFileIdEncr = atchFileIdEncr;
+								}
+								if(!!atchFileSriaNoEncr) {
+
+									callbackData.atchFileSriaNoEncr = atchFileSriaNoEncr;
+								}
+							}
+
+							// 콜백함수
+							callbackFunc(callbackData);
+						}else{
+							tlc.UI.alert(response.res.header.msgs[0].basicMsg, function(){});
+						}
+					}
+				});
+
+				$form.submit();
+			};
+
+			fileUploadSubmit();
+		}
+	}
+
+
+	return _public;
+
+})());
+//# sourceURL=tlc.fileupload.js

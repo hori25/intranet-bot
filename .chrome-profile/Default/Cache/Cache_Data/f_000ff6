@@ -1,0 +1,1300 @@
+/**************************************************************************
+ * Project				: TLC
+ * File Name			: AMITMSM001M12.js
+ * Description			: AiTOM > 활동계획 > 가망고객
+ * Author				: 오경렬
+ * Date Created		    : 2019. 03. 04.
+ * -------------------------------------------------------------------------
+ *		변경No			변경일자			변경자			Description
+ * -------------------------------------------------------------------------
+ *		Ver 1.0			2019.03.04.		   	오경렬 		    Initialized
+ *		Ver 1.1			2021.05.31.		   	김병석			NL_통합프로젝트
+ *      Ver 1.2			2024.02.21.		   	김병석			Sales Platform Innovation
+ *      Ver 1.3			2025.03.19.			길소현			[SR20250311-0017]제3자동의 체크 기준 추가	
+ *      Ver 1.4			2025.10.30.			이현중			청약매칭 버튼 추가
+ **************************************************************************/
+var AMITMSM001M12 = {
+
+	// 나의 리드(일반리드)
+	GnLead:{},
+
+	// 사용자 변수
+	UserVal : {
+		isInit : false,
+		currPageNum : 1,
+		fcPrafNoParamInfo : "",
+		rowData : null
+	}
+};
+
+/**
+ * 화면 초기화
+ * @memberOf AMITMSM001M12
+ */
+AMITMSM001M12.init = function() {
+
+	if(!AMITMSM001M12.UserVal.isInit) {
+		/* ==============================
+		 * 검색조건 데이터 생성
+		 * ==============================*/
+		// 연령 데이터 생성
+		for (i=0; i <85; i=i+5) {
+			$("#selPcstAg").append("<option value='" + i + "'>" + i + " ~ " + (i+4) + " 세</option>");
+		}
+
+		// SBGrid 초기화
+		var options ={
+				divId : "divGnLeadList",
+				pageCount : 10,
+				check : {
+					type : tlc.ui.Table.CHECK_COLUMN,
+					showAll : tlc.ui.Table.FALSE
+				},
+				pageAllCntId : "allCc",		   		// 전체 건수 DTO column
+				pageNumId 	 : "pageNum",           // 현재 페이지 DTO column
+				pageCallFunc : function(pageNum) { // 페이징 클릭 콜백 이벤트
+
+				// 나의 리드(일반리드) 조회
+				AMITMSM001M12.GnLead.retrieveListGnLead(pageNum);
+			}
+		};
+
+		// 테이블 생성
+		AMITMSM001M12.UserVal.gridGnLeadList = tlc.ui.Table.init(options);
+
+		// 지역리스트
+//		AMITMSM001M12.GnLead.retrieveListCtpvnmInfo();
+
+		//캠페인소분류코드 조회 - 고객분류
+		tlc.Biz.getCdList("CMPG_SMCL_CD", function(res){
+			var option = {
+					defaultText : "전체"
+			};
+
+			var cmpgSmclCdList = [];
+			AMITMSM001M12.UserVal.cmpgSmclCdList = res;
+			for(var i in res){
+				if(res[i].sppoCdVldtValu == tlc.Constants.get("CmpgMdclCd.PCST_CNSL_ACT")){
+					if(res[i].cdVldtValu != tlc.Constants.get("CmpgSmclCd.O0208")
+							&& res[i].cdVldtValu != tlc.Constants.get("CmpgSmclCd.O0209")){	// O0207은 보이게(기존 운영 데이터 안보이는 문제로 이윤숙,신동욱 프로님 요청)
+						cmpgSmclCdList.push(res[i]);
+					}
+				}
+			}
+
+			var selectOption = {
+				 valueKey		: "cdVldtValu",
+				 textKey		: "cdVldtValuNm",
+				 defaultValue 	: "",
+				 defaultText	: "전체"
+			};
+
+			$("#selLeadCstAsrt").setSelect(selectOption, cmpgSmclCdList);
+		});
+
+		//캠페인명 조회
+		AMITMSM001M12.GnLead.retrieveListPcstCmpgNm();
+
+		//고객분류(캠페인소분류코드)에 변경에 따른 이벤트 처리
+		$("#selLeadCstAsrt").on("change", function(){
+			//캠페인명 조회
+			AMITMSM001M12.GnLead.retrieveListPcstCmpgNm();
+		});
+
+		// FC 정보 변경 시 계약고객 캠페인명 목록 조회
+		$("#leadCustOrg").on("change", function(){
+			//계약고객 캠페인명 목록 조회
+			AMITMSM001M12.GnLead.retrieveListPcstCmpgNm();
+		});
+		/*tlc.Org.setChangeEvent('tab04Org', function(res) {
+		});*/
+
+		//캠페인명 변경 시
+		$("#selPcstCmpgNm").on("change", function(e){
+			var txtCmpgNm = $("#txtPcstCmpgNm");
+
+			if(tlc.Utils.isNotEmpty($("#selPcstCmpgNm option:selected").val())){
+				txtCmpgNm.prop("disabled", true);
+				txtCmpgNm.val('');
+			}else{
+				txtCmpgNm.prop("disabled", false);
+			}
+		});
+
+		// 조회 버튼
+		$("#btnLeadCustInq").on("click", function() {
+			AMITMSM001M12.GnLead.retrieveListGnLead(1);
+		});
+
+		// 엑셀다운로드 버튼
+		$("#btnExl").on("click", function() {
+			AMITMSM001M12.GnLead.downloadExcel();
+		});
+
+		// 활동계획 입력 버튼
+		$("#btnLeadCustActvPlanInput").on("click", AMITMSM001M12.GnLead.clickActvPlan);
+
+		// 청약매칭 입력 버튼
+		$("#btnLeadCustSucoMtch").on('click', AMITMSM001M12.GnLead.sucoMatch);
+
+		// 리크루팅후보자등록  버튼 이벤트
+		$("#btnRecruitLeadCust").on("click", AMITMSM001M12.GnLead.processRecruit);
+
+		// 통합하기 버튼
+		$("#btnLeadCustIntg").on("click", AMITMSM001M12.GnLead.clickIntg);
+
+		//조회조건 고객명, 구분  enter 이벤트
+		$("#txtPcstScCt, #txtPcstCmpgNm").on('keyup', function(e){
+			if(e.keyCode == '13'){
+				//AMITMSM001M12.UserVal.gridGnLeadList.clearRows(); // 초기화
+				AMITMSM001M12.GnLead.retrieveListGnLead(1);       // 나의 리드(일반리드) 리스트 조회
+			}
+		});
+
+		// 리스트 전체chk 클릭
+		$("#leadCustChkAll").on("click", AMITMSM001M12.GnLead.clickLeadCustChkAll);
+
+		// 리스트 row chk 클릭
+		$("#divGnLeadList").on("click", "input[name=leadCustChkItem]", AMITMSM001M12.GnLead.clickLeadCustChkItem);
+
+		// 리스트 row 클릭
+		//$("#divGnLeadList").on("click", "tr", AMITMSM001M12.GnLead.gridGnLeadListClick);
+
+		var pageParam = AMITMSM001M00.UserVal.pageParam;
+		if(tlc.Utils.isNotEmpty(pageParam)){
+			if(tlc.Utils.isNotEmpty(pageParam.visiPrmsYn)){
+				$("#selPcstCtctPnco").val(pageParam.visiPrmsYn);
+			}
+			AMITMSM001M12.GnLead.retrieveListGnLead(1);
+		}
+
+		AMITMSM001M12.UserVal.isInit = true;
+	}
+}
+
+
+/**
+ * 가망고객 캠페인명 목록 조회
+ * @memberOf AMITMSM001M12.GnLead
+ */
+AMITMSM001M12.GnLead.retrieveListPcstCmpgNm = function() {
+	//지점,팀,FC, 캠페인소분류 변경되면 캠페인명 목록 조회하여 selectbox 세팅
+	var reqData = {};
+	reqData.ognzAsrtCdEncr = tlc.Org.get("leadCustOrg").ognzAsrtCd;	// 조직분류코드
+	//지점
+	if(tlc.Utils.isEmpty(tlc.Org.get("leadCustOrg").bo)){
+		$("#selPcstCmpgNm").html('<option value="">전체</option>');
+		$("#txtPcstCmpgNm").prop("disabled", false);
+		return;
+	}
+	reqData.sbsnBrofNoEncr = tlc.Org.get("leadCustOrg").bo;
+	reqData.sbsnTeamNoEncr = tlc.Org.get("leadCustOrg").to;		//팀
+	reqData.fcPrafNoEncr 	= tlc.Org.get("leadCustOrg").fcPrafNo;
+	reqData.cmpgSmclCd = $("#selLeadCstAsrt option:selected").val();	// 고객분류 : 캠페인소분류코드
+
+	var option = {
+				trId : "AMITMSM001M23R"
+				, jsonData : reqData
+				, successFunc : function(rspnData) {
+					$("#txtPcstCmpgNm").prop("disabled", false);
+					$("#selPcstCmpgNm").html('<option value="">전체</option>');
+					if(tlc.Utils.isNotEmpty(rspnData)){
+						var cmpgTrgtList = rspnData.cmpgTrgtList;
+						for(var i=0; i<cmpgTrgtList.length; i++){
+							$("#selPcstCmpgNm").append("<option value='"+cmpgTrgtList[i].cmpgNm+"'>"+cmpgTrgtList[i].cmpgNm+"</option>");
+						}
+					}
+				}
+		};
+
+	tlc.Ajax.send(option);
+}
+
+/**
+ * 가망고객(일반리드) 리스트 조회
+ * @memberOf AMITMSM001M12.GnLead.retrieveListGnLead
+ * @return
+ */
+AMITMSM001M12.GnLead.retrieveListGnLead = function(pageNum) {
+
+	var reqData = {};
+
+	reqData.pageCount = 10;
+
+	if(pageNum === undefined) {
+		reqData.pageNum = 1;
+	} else {
+		reqData.pageNum	= pageNum;
+	}
+
+	AMITMSM001M12.UserVal.currPageNum = reqData.pageNum;
+
+	if(tlc.Org.get("leadCustOrg").ognzAsrtCd == "") {
+		tlc.UI.alert ("CST00476", ["조직분류"]);
+		return;
+	}
+	
+	// 지점까지선택
+	if(tlc.Org.get("leadCustOrg").bo == "") {
+		tlc.UI.alert ("CST00476", ["지점"]);
+		return;
+	}
+
+	// 조직분류코드
+	reqData.ognzAsrtCdEncr = tlc.Org.get("leadCustOrg").ognzAsrtCd;
+
+	// 지점
+	if(!!tlc.Org.get("leadCustOrg").bo && tlc.Org.get("leadCustOrg").bo != "ALL") {
+		reqData.sbsnBrofNoEncr = tlc.Org.get("leadCustOrg").bo;
+	}
+
+	// 팀
+	if(!!tlc.Org.get("leadCustOrg").to && tlc.Org.get("leadCustOrg").to != "ALL") {
+		reqData.sbsnTeamNoEncr = tlc.Org.get("leadCustOrg").to;
+	}
+
+	// FC
+	if(!!tlc.Org.get("leadCustOrg").fcPrafNo && tlc.Org.get("leadCustOrg").fcPrafNo != "ALL") {
+		reqData.fcPrafNoEncr = tlc.Org.get("leadCustOrg").fcPrafNo;
+	}
+
+	// 고객분류 : 캠페인소분류코드
+	if(tlc.Utils.isNotEmpty($("#selLeadCstAsrt option:selected").val())) {
+		reqData.cmpgSmclCd = $("#selLeadCstAsrt option:selected").val();
+	}
+
+	//구분
+	if($.trim($("#txtPcstScCt").val()) != "") {
+		const pcstSc = $("#selPcstSc option:selected").val();
+		if("CST_NM" == pcstSc){	//고객명
+			reqData.cstNm	= $("#txtPcstScCt").val();
+		}else if("CRM_CS_NO" == pcstSc){	//CRM고객번호
+			reqData.crmCsNo	= $("#txtPcstScCt").val();
+		}else if("CEPH_NO" == pcstSc){	//휴대전화번호
+			reqData.cephNo	= $("#txtPcstScCt").val();
+			if(!tlc.Utils.isEmpty(reqData.cephNo)){
+				if( !tlc.Utils.validateMbtelno(reqData.cephNo)){
+					tlc.UI.alert("CST00248");
+					return false;
+				}
+				reqData.cephNo = reqData.cephNo.substr(0,3) + ' ' + reqData.cephNo.substr(3,reqData.cephNo.length);
+			}
+		}
+	}
+
+	//성별
+	if($.trim($("#selPcstGndrCd option:selected").val()) != "") {
+		reqData.gndrCd = $("#selPcstGndrCd option:selected").val();
+	}
+
+	//연령
+	reqData.agStrtYmd = !tlc.Utils.isEmpty($("#selPcstAg option:selected").val()) ? AMITMSM001M.ActvPlanComMgmt.validateInsAge(parseInt($("#selPcstAg option:selected").val())+5, 2) : "";		//연령시작일자
+	reqData.agEndYmd = !tlc.Utils.isEmpty($("#selPcstAg option:selected").val()) ? AMITMSM001M.ActvPlanComMgmt.validateInsAge($("#selPcstAg option:selected").val(), 1) : "";		//연령종료일자
+
+	//접촉현황
+	let pcstCtctPnco = $.trim($("#selPcstCtctPnco option:selected").val());
+	if(pcstCtctPnco != "") {
+		if(tlc.Constants.get("CmpgCtctStatCd.IACT") == pcstCtctPnco){	//미활동
+			reqData.visiPrmsYn = tlc.Constants.get("YesNoTyp.NO");
+		}else if(tlc.Constants.get("CmpgCtctStatCd.VISI_PRMS") == pcstCtctPnco){	//방문약속
+			reqData.visiPrmsYn = tlc.Constants.get("YesNoTyp.YES");
+			reqData.cstCnslYn = tlc.Constants.get("YesNoTyp.NO");
+		}else if(tlc.Constants.get("CmpgCtctStatCd.VISI_CPL") == pcstCtctPnco){	//방문완료
+			reqData.cstCnslYn = tlc.Constants.get("YesNoTyp.YES");
+		}
+	}
+	// 방문약속
+//	if($.trim($("#selGenLeadVisiPrmsYn option:selected").val()) != "") {
+//		reqData.visiPrmsYn = $("#selGenLeadVisiPrmsYn option:selected").val();
+//	}
+
+	// 고객상담
+//	if($.trim($("#selGenLeadCstCnslYn option:selected").val()) != "") {
+//		reqData.cstCnslYn = $("#selGenLeadCstCnslYn option:selected").val();
+//	}
+
+	// 캠페인명
+	if(tlc.Utils.isNotEmpty($("#selPcstCmpgNm option:selected").val())){
+		reqData.cmpgNm	= $("#selPcstCmpgNm option:selected").val();
+	}else{
+		var txtCmpgNm = $.trim($("#txtPcstCmpgNm").val());
+		if(txtCmpgNm != "") {
+			reqData.cmpgNm	= txtCmpgNm;
+		}
+	}
+
+	// 지역
+	if($.trim($("#selGenLeadAreaCd option:selected").val()) != "") {
+		reqData.areaCd = $("#selGenLeadAreaCd option:selected").val();
+	}
+
+	// 필수접촉고객(상담요청고객)
+//	var cnslPetYn = ""; // 상담신청여부
+//	if($("#chkGenLeadCnslReqCst").is(":checked")) {
+//		cnslPetYn = tlc.Constants.get("YesNoTyp.YES");
+//	}
+	if($.trim($("#selPcstEssCtctYn option:selected").val()) != "") {
+		reqData.cnslPetYn = $("#selPcstEssCtctYn option:selected").val();
+	}
+
+	//관심보장보험
+	if($.trim($("#selPcstCcrnEnsInsKdCd option:selected").val()) != "") {
+		reqData.ccrnEnsInsKdCd = $("#selPcstCcrnEnsInsKdCd option:selected").val();
+	}
+
+	//관심서비스
+	if($.trim($("#selPcstCcrnSvcCd option:selected").val()) != "") {
+		reqData.ccrnSvcCd = $("#selPcstCcrnSvcCd option:selected").val();
+	}
+
+	//캠페인대상여부
+	if($.trim($("#selPcstCmpgTrgtYn option:selected").val()) != "") {
+		reqData.visiTrgtYn = $("#selPcstCmpgTrgtYn option:selected").val();
+	}
+
+	//가입설계동의
+	if($.trim($("#selGenLeadEtplAgrYn option:selected").val()) != "") {
+		reqData.etplAgrYn = $("#selGenLeadEtplAgrYn option:selected").val();
+	}
+
+	//유입일시
+	var strtInflYmd = $.trim($('#txtPcstStrtInflYmd').val());
+	var endInflYmd = $.trim($('#txtPcstEndInflYmd').val());
+	if(strtInflYmd != "" && endInflYmd != "") {
+		if(strtInflYmd > endInflYmd) {
+			tlc.UI.alert ("CST00499", ["시작년월", "종료년월"]);
+			return;
+		}else{
+			reqData.strtInflYmd = strtInflYmd;
+			reqData.endInflYmd = endInflYmd;
+		}
+	}
+
+//	reqData.cnslPetYn = cnslPetYn;
+	reqData.exclYn = tlc.Constants.get("YesNoTyp.NO");
+
+	var option = {
+			trId : "AMITMSM001M07R",
+			jsonData : reqData,
+			successFunc : AMITMSM001M12.GnLead.retrieveListGnLeadCallBack
+	};
+
+	tlc.Ajax.send(option);
+};
+
+/**
+ * 나의 리드(일반리드) 리스트 조회 콜백
+ * @memberOf AMITMSM001M12.GnLead.retrieveListGnLeadCallBack
+ */
+AMITMSM001M12.GnLead.retrieveListGnLeadCallBack = function(data) {
+	
+	var cmpgTrgtList = data.cmpgTrgtList;
+
+	cmpgTrgtList.forEach(function(res){
+		//상담희망일시 = 상담희망일자 + 상담희망시간
+		res.cnslHopeYmdHtTc = '';
+		var cnslHopeHtTc = res.cnslHopeHtTc;
+		if(tlc.Utils.isNotEmpty(res.cnslHopeYmd)){
+			if(tlc.Utils.isNotEmpty(cnslHopeHtTc) && cnslHopeHtTc.length > 0 && cnslHopeHtTc.length < 6){
+				cnslHopeHtTc = tlc.Utils.rPad(res.cnslHopeHtTc,6, "0");
+			}else{
+				cnslHopeHtTc = '';
+			}
+			var tempTime = tlc.Utils.getFormatting(res.cnslHopeYmd, 'DATE') +" "+ cnslHopeHtTc;
+			res.cnslHopeYmdHtTc = tlc.Utils.getFormatting(tempTime, 'DATETIME');
+		}
+
+		if(tlc.Utils.isNotEmpty(res.bbClassCd)){
+			res.cmpgDatmYn = '상세';
+		}
+	})
+//	data.cmpgTrgtList = cmpgTrgtList;
+
+	AMITMSM001M12.UserVal.gridGnLeadList.refresh(data, "cmpgTrgtList");
+
+	for(var i=0; i<AMITMSM001M12.UserVal.gridGnLeadList.getRowAllCnt(); i++){
+		var rowData = AMITMSM001M12.UserVal.gridGnLeadList.getRowData(i);
+		if(tlc.Utils.isEmpty(rowData)){
+			break;
+		}
+		//캠페인대상 제외 고객 disabled
+		if(rowData.cmpgExctCstDalTypeCd == tlc.Constants.get("CmpgExctCstDalTypeCd.ECPT")){
+			var rowTr = $("#divGnLeadList tbody tr").eq(i);
+			rowTr.find("span[class='checkStyle']").addClass("disabled");
+			rowTr.find("input").prop('disabled', true);
+			rowTr.find("a").removeClass('link').addClass("dis");
+			rowTr.find("[data-id='memo']").remove();
+		}
+	}
+
+	//고객명 클릭 시 마케팅동의여부 체크하고 진행현황 팝업
+	$('#divGnLeadList').off('click', '[data-id=cstNm]').on('click', '[data-id=cstNm]', function(e){
+		AMITMSM001M12.GnLead.gridGnLeadListClick(e);
+	});
+	//캠페인명 클릭 시 마케팅동의여부 체크하고 진행현황 팝업
+	$('#divGnLeadList').off('click', '[data-id=cmpgNm]').on('click', '[data-id=cmpgNm]', function(e){
+		AMITMSM001M12.GnLead.gridGnLeadListClick(e);
+	});
+	//메모 클릭 시 마케팅동의여부 체크하고 진행현황 팝업
+	$('#divGnLeadList').off('click', '[data-id=memo]').on('click', '[data-id=memo]', function(e){
+		AMITMSM001M12.GnLead.gridGnLeadListClick(e);
+	});
+
+	//캠페인세부자료
+	var $tr, item;
+	$('#divGnLeadList').off('click', '[data-id=cmpgDatmYn]').on('click', '[data-id=cmpgDatmYn]', function(){
+		$tr = $(this).closest("tr");
+		item = $tr.data('item');
+		AMITMSM001M12.GnLead.cmpgDatmPoupOpen(item);
+	});
+
+//	$("#divGnLeadList").find('[data-id="cnslPetYn"]').css("color", "#ff0000").addClass("underline");
+
+	if(tlc.Utils.isPC()) {
+		// iframe 높이 값 재 설정
+		tlc.UI.setIframeHeight();
+	}
+};
+
+/**
+ * 리크루팅후보자등록
+ * @memberOf AMITMSM001M12.GnLead
+ */
+AMITMSM001M12.GnLead.processRecruit = function() {
+
+	if($("input[name=leadCustChkItem]:checked").length == 0) {
+		// 고객을 선택해주세요.
+		tlc.UI.alert ("CST00247");
+	} else if($("input[name=leadCustChkItem]:checked").length != 1) {
+		//1건만 선택해주세요.
+		tlc.UI.alert ("CST00052");
+	} else {
+
+		if(tlc.Org.get("leadCustOrg").fcPrafNo != tlc.Biz.getLoginInfo().fcPrafNoEncr) {
+			//본인의 후보자 등록만 가능합니다.
+			tlc.UI.alert ("CST00111");
+			return;
+		}
+
+		var selectedIndex	= $("input[name=leadCustChkItem]").index($("input[name=leadCustChkItem]:checked"));
+		var rowData = AMITMSM001M12.UserVal.gridGnLeadList.getRowData(selectedIndex);
+
+		var reqData = {};
+		reqData.moblDtptInqrYn 			= tlc.Constants.get("YesNoTyp.YES");		//모바일상세조회여부
+		reqData.fcPrafNoEncr 			= rowData.fcPrafNoEncr;
+		reqData.trgtYmEncr 				= rowData.trgtYmEncr;						//대상년월
+		reqData.cmpgExctIdEncr 			= rowData.cmpgExctIdEncr;					//캠페인실행ID
+		reqData.cmpgExctChnnIdEncr 		= rowData.cmpgExctChnnIdEncr;				//캠페인실행채널ID
+		reqData.crmCsNoEncr 			= rowData.crmCsNoEncr;						//CRM고객번호
+		reqData.crmMtchCstSriaNoEncr	= rowData.crmMtchCstSriaNoEncr;				//CRM매칭고객일련번호
+
+		var option = {
+			trId : "AMITMSM001M07R",
+			jsonData : reqData,
+			pageData : {
+				pageNum   : 1,
+				pageCount : 1
+			},
+			successFunc : function (data){
+				var param = {
+					smFcPrafNoEncr 	: tlc.Org.get("leadCustOrg").fcPrafNo
+					, prafNm 				: data.cmpgTrgtList[0].cstNm
+					, prafNmEncr 			: data.cmpgTrgtList[0].cstNmEncr
+					, birymd					: data.cmpgTrgtList[0].birymd
+					, gndrCd				: data.cmpgTrgtList[0].gndrCd
+					, sapgmCstInflTypeCd 	: tlc.Constants.get("SapgmCstInflTypeCd.LEAD_CUST")		// 영업활동프로그램고객유입유형코드
+					, sfaUnfcAstrNo 		: data.cmpgTrgtList[0].crmMtchCstSriaNoEncr				// SFA통합관리번호 암호화
+					, sfaUnfcAstrNoTypeCd 	: tlc.Constants.get("SfaUnfcAstrNoTypeCd.LEAD_ID")		// SFA통합관리번호유형코드
+				};
+
+				AMITMSM001M.Common.openRecruitPop(param);
+			}
+		};
+
+		tlc.Ajax.send(option);
+	}
+};
+
+/**
+ * 활동계획 버튼 클릭 시 마케팅동의여부 조회
+ * @memberOf AMITMSM001M12.GnLead.clickActvPlan
+ */
+AMITMSM001M12.GnLead.clickActvPlan = function() {
+
+	if($("input[name=leadCustChkItem]:checked").length == 1) {
+
+		AMITMSM001M12.UserVal.rowData = null;
+
+		var selectedIndex = $("input[name=leadCustChkItem]").index($("input[name=leadCustChkItem]:checked"));
+		var rowData = AMITMSM001M12.UserVal.gridGnLeadList.getRowData(selectedIndex);
+
+		if(rowData.fcPrafNoEncr != tlc.Biz.getLoginInfo().fcPrafNoEncr) {
+
+			// 본인의 고객만 활동계획 입력 가능합니다.
+			tlc.UI.alert ("CST00125");
+			return;
+		}
+
+		AMITMSM001M12.UserVal.rowData = rowData;
+
+		//20230503 : 캠페인소분류코드의 분류유형정보에 따라 마동호출여부 판단하도록 수정 - 분류유형이 없는 경우에만 마동 호출
+		tlc.Biz.getCdList({unfcCdId : "CMPG_SMCL_CD", cdVldtValu : AMITMSM001M12.UserVal.rowData.cmpgSmclCd}, function(res) {
+			
+			//분류유형이 00000000000000000000 이면 마케팅동의 체크
+			if(res[0].cdAsrtTypeBitCd == "10000000000000000000") {
+				var param = {
+						crmMtchCstSriaNoEncr 	: AMITMSM001M12.UserVal.rowData.crmMtchCstSriaNoEncr	// CRM매칭고객일련번호(암호화)
+						, trgtYmEncr 			: AMITMSM001M12.UserVal.rowData.trgtYmEncr				// 대상년월(암호화)
+						, cmpgExctIdEncr 		: AMITMSM001M12.UserVal.rowData.cmpgExctIdEncr			// 캠페인실행ID(암호화)
+						, cmpgExctChnnIdEncr 	: AMITMSM001M12.UserVal.rowData.cmpgExctChnnIdEncr		// 캠페인실행채널ID(암호화)
+						, crmCsNoEncr 			: AMITMSM001M12.UserVal.rowData.crmCsNoEncr				// CRM고객번호(암호화)
+				};
+
+				// 마케팅 동의여부 조회
+				var option = {
+						trId : "AMITMSM001M21R",
+						jsonData : param,
+						successFunc : function(rspnData){
+							AMITMSM001M12.GnLead.clickActvPlanCallBack(rspnData,"01");
+						}
+				};
+
+				tlc.Ajax.send(option);
+			}
+			//[SR20250311-0017]제3자동의 체크 기준 추가
+			else if(res[0].cdAsrtTypeBitCd == "01000000000000000000"){
+				var param = {
+						crmMtchCstSriaNoEncr 	: AMITMSM001M12.UserVal.rowData.crmMtchCstSriaNoEncr	// CRM매칭고객일련번호(암호화)
+						, trgtYmEncr 			: AMITMSM001M12.UserVal.rowData.trgtYmEncr				// 대상년월(암호화)
+						, cmpgExctIdEncr 		: AMITMSM001M12.UserVal.rowData.cmpgExctIdEncr			// 캠페인실행ID(암호화)
+						, cmpgExctChnnIdEncr 	: AMITMSM001M12.UserVal.rowData.cmpgExctChnnIdEncr		// 캠페인실행채널ID(암호화)
+						, crmCsNoEncr 			: AMITMSM001M12.UserVal.rowData.crmCsNoEncr				// CRM고객번호(암호화)
+				};
+
+				// 제3자동의여부 조회
+				var option = {
+						trId : "AMITMSM001M37R",
+						jsonData : param,
+						successFunc : function(rspnData){
+							AMITMSM001M12.GnLead.clickActvPlanCallBack(rspnData,"02");
+						}
+				};
+
+				tlc.Ajax.send(option);
+			}
+			//[SR20250813-0045] 설계사 활동접촉 제어 강화
+			else if(res[0].cdAsrtTypeBitCd == "00000000000000000000" || res[0].cdAsrtTypeBitCd == "00000100000000000000"){
+				var param = {
+						crmMtchCstSriaNoEncr 	: AMITMSM001M12.UserVal.rowData.crmMtchCstSriaNoEncr	// CRM매칭고객일련번호(암호화)
+						, trgtYmEncr 			: AMITMSM001M12.UserVal.rowData.trgtYmEncr				// 대상년월(암호화)
+						, cmpgExctIdEncr 		: AMITMSM001M12.UserVal.rowData.cmpgExctIdEncr			// 캠페인실행ID(암호화)
+						, cmpgExctChnnIdEncr 	: AMITMSM001M12.UserVal.rowData.cmpgExctChnnIdEncr		// 캠페인실행채널ID(암호화)
+						, crmCsNoEncr 			: AMITMSM001M12.UserVal.rowData.crmCsNoEncr				// CRM고객번호(암호화)
+				};
+
+				// 마케팅 동의여부 조회
+				var option = {
+						trId : "AMITMSM001M21R",
+						jsonData : param,
+						successFunc : function(rspnData){
+							AMITMSM001M12.GnLead.clickActvPlanCallBack(rspnData,"03");
+						}
+				};
+
+				tlc.Ajax.send(option);
+			}
+			//[SR20250813-0045] 설계사 활동접촉 제어 강화
+			else if(res[0].cdAsrtTypeBitCd == "00000010000000000000"){
+				var param = {
+						crmMtchCstSriaNoEncr 	: AMITMSM001M12.UserVal.rowData.crmMtchCstSriaNoEncr	// CRM매칭고객일련번호(암호화)
+						, trgtYmEncr 			: AMITMSM001M12.UserVal.rowData.trgtYmEncr				// 대상년월(암호화)
+						, cmpgExctIdEncr 		: AMITMSM001M12.UserVal.rowData.cmpgExctIdEncr			// 캠페인실행ID(암호화)
+						, cmpgExctChnnIdEncr 	: AMITMSM001M12.UserVal.rowData.cmpgExctChnnIdEncr		// 캠페인실행채널ID(암호화)
+						, crmCsNoEncr 			: AMITMSM001M12.UserVal.rowData.crmCsNoEncr				// CRM고객번호(암호화)
+				};
+
+				// 마케팅 동의여부 조회
+				var option = {
+						trId : "AMITMSM001M21R",
+						jsonData : param,
+						successFunc : function(rspnData){
+							AMITMSM001M12.GnLead.clickActvPlanCallBack(rspnData,"04");
+						}
+				};
+
+				tlc.Ajax.send(option);
+			}
+			//그 외의 유형이면 체크없이 팝업 오픈
+			else {
+				AMITMSM001M12.GnLead.openActvPlan();
+			}
+		},false);
+
+	} else {
+		// 활동계획을 입력할 1명만 선택해주세요.
+		tlc.UI.alert("CST00270");
+	}
+};
+
+/**
+ * 활동계획 버튼 클릭 시 마케팅동의 조회 Callback
+ * @memberOf AMITMSM001M12.GnLead.clickActvPlanCallBack
+ */
+AMITMSM001M12.GnLead.clickActvPlanCallBack = function(resData,inqrScCd) {
+
+	if(inqrScCd == "01") {
+		//개인정보수집이용동의여부가 Y 그리고 광고수신동의여부가 Y인 경우
+		if(tlc.Constants.get("YesNoTyp.YES") == resData.mkcnsYn && tlc.Constants.get("YesNoTyp.YES") == resData.advRcvAgrYn) {
+			AMITMSM001M12.GnLead.openActvPlan();
+		}
+		else{
+			// CST00525 : {0} 마케팅동의가 유효하지 않습니다
+			tlc.UI.alert("CST00525", "마케팅동의가 유효하지 않습니다.");
+			return;
+		}
+	}
+	
+	if(inqrScCd == "02") {
+		//제3자정보수집이용동의여부가 Y인 경우
+		if(tlc.Constants.get("YesNoTyp.YES") == resData.thpsnInfoOfeAgrYn
+				&& tlc.Constants.get("YesNoTyp.YES") == resData.shmsRcvAgrYn
+				&& tlc.Constants.get("YesNoTyp.YES") == resData.tlphRcvAgrYn) {
+			AMITMSM001M12.GnLead.openActvPlan();
+		}
+		else{
+			// CST00525 : {0} 제3자동의가 유효하지 않습니다.
+			tlc.UI.alert("CST00525", "제3자동의가 유효하지 않습니다.");
+			return;
+		}
+	}
+	
+	if(inqrScCd == "03") {
+		//제3자정보수집이용동의여부가 Y인 경우
+		if(tlc.Constants.get("YesNoTyp.YES") == resData.mkcnsYn
+				&& tlc.Constants.get("YesNoTyp.YES") == resData.advRcvAgrYn
+				&& tlc.Constants.get("YesNoTyp.YES") == resData.shmsRcvAgrYn
+				&& tlc.Constants.get("YesNoTyp.YES") == resData.tlphRcvAgrYn) {
+			AMITMSM001M12.GnLead.openActvPlan();
+		}
+		else{
+			// CST00525 : {0} 제3자동의가 유효하지 않습니다.
+			tlc.UI.alert("CST00525", "마케팅동의가 유효하지 않습니다.");
+			return;
+		}
+	}
+	
+	if(inqrScCd == "04") {
+		//제3자정보수집이용동의여부가 Y인 경우
+		if(tlc.Constants.get("YesNoTyp.YES") == resData.mkcnsYn
+				&& tlc.Constants.get("YesNoTyp.YES") == resData.advRcvAgrYn
+				&& tlc.Constants.get("YesNoTyp.YES") == resData.tlphRcvAgrYn) {
+			AMITMSM001M12.GnLead.openActvPlan();
+		}
+		else{
+			// CST00525 : {0} 제3자동의가 유효하지 않습니다.
+			tlc.UI.alert("CST00525", "마케팅동의가 유효하지 않습니다.");
+			return;
+		}
+	}
+};
+
+/**
+ * 청약매칭 입력 버튼 클릭 시
+ * @memberOf AMITMSM001M12.GnLead
+ */
+AMITMSM001M12.GnLead.sucoMatch	= function() {
+	if( tlc.Biz.getLoginInfo().isAitomCstHubTodayMngrRole == tlc.Constants.get("YesNoTyp.YES")) {
+		tlc.UI.alert("CST00773", ["관리자는 청약매칭"]);	//본인 고객만 상세 조회 가능합니다.
+		return;
+	}
+	var selectCnt = $("input[name=leadCustChkItem]:checked").length;
+	if(selectCnt == 1) {
+
+		var selectedIndex	= $("input[name=leadCustChkItem]").index($("input[name=leadCustChkItem]:checked"));
+		var rowData			= AMITMSM001M12.UserVal.gridGnLeadList.getRowData(selectedIndex);
+		var data ={
+			trgtYmEncr: rowData.trgtYmEncr,
+			cmpgExctIdEncr: rowData.cmpgExctIdEncr,
+			cmpgExctChnnIdEncr: rowData.cmpgExctChnnIdEncr,
+			crmCsNoEncr: rowData.crmCsNoEncr,
+			crmMtchCstSriaNoEncr: rowData.crmMtchCstSriaNoEncr,
+			crmCsNo: rowData.crmCsNo,
+			crmCstNm: rowData.cstNm,
+			crmCstNmEncr: rowData.cstNmEncr,
+			crmAssgFcPrafNm: rowData.fcNm,
+			crmAssgFcPrafNo: rowData.fcPrafNo,
+			crmGndrCd: rowData.gndrCd,
+			crmCstBirymd: rowData.insBirymd,
+		}
+		var param = {
+			data: data,
+			mode: "create" 
+		}
+		var options = {
+			screenId: "isopfsm074p"
+		  , width:  1000
+		  , height: "auto"
+		  , title: "청약매칭"
+		  , param : param
+		  , Event : {
+			}
+		}
+		
+		tlc.ui.Popup.open(options);
+
+	} else if (selectCnt == 0) {
+		//1건만 선택해주세요.
+		tlc.UI.alert("CST00247");
+	} else {
+		tlc.UI.alert ("CST00052");
+	}
+}
+
+/**
+ * 리스트 row 클릭 시 마케팅동의여부 조회
+ * @memberOf AMITMSM001M12.GnLead.gridGnLeadListClick
+ */
+AMITMSM001M12.GnLead.gridGnLeadListClick = function(e) {
+
+	if($(e.target).parents("tbody").length > 0) {
+
+		var index	= $(e.target).closest('tr').index();
+		var rowData = AMITMSM001M12.UserVal.gridGnLeadList.getRowData(index);
+		
+		if(rowData.fcPrafNoEncr != tlc.Biz.getLoginInfo().fcPrafNoEncr && tlc.Constants.get("YesNoTyp.YES") == tlc.Biz.getLoginInfo().isFm2StRole) {
+			tlc.UI.alert("CST01949");	//본인 고객만 상세 조회 가능합니다.
+			return;
+		}
+		
+		if(rowData != null) {
+			
+			//20230503 : 캠페인소분류코드의 분류유형정보에 따라 마동호출여부 판단하도록 수정 - 분류유형이 없는 경우에만 마동 호출
+			tlc.Biz.getCdList({unfcCdId : "CMPG_SMCL_CD", cdVldtValu : rowData.cmpgSmclCd}, function(res) {
+				
+				//분류유형이 00000000000000000000 이면 마케팅동의 체크
+				if(res[0].cdAsrtTypeBitCd == "10000000000000000000") {
+					var param = {
+							crmMtchCstSriaNoEncr 	: rowData.crmMtchCstSriaNoEncr	// CRM매칭고객일련번호(암호화)
+							, trgtYmEncr 			: rowData.trgtYmEncr				// 대상년월(암호화)
+							, cmpgExctIdEncr 		: rowData.cmpgExctIdEncr			// 캠페인실행ID(암호화)
+							, cmpgExctChnnIdEncr 	: rowData.cmpgExctChnnIdEncr		// 캠페인실행채널ID(암호화)
+							, crmCsNoEncr 			: rowData.crmCsNoEncr				// CRM고객번호(암호화)
+							, fcPrafNoEncr			: rowData.fcPrafNoEncr				// fc번호(암호화)
+					};
+
+					// 마케팅 동의여부 조회
+					var option = {
+							trId : "AMITMSM001M21R",
+							jsonData : param,
+							successFunc : function(rspnData){
+
+								rspnData.crmMtchCstSriaNoEncr = param.crmMtchCstSriaNoEncr;
+								rspnData.trgtYmEncr = param.trgtYmEncr;
+								rspnData.cmpgExctIdEncr = param.cmpgExctIdEncr;
+								rspnData.cmpgExctChnnIdEncr = param.cmpgExctChnnIdEncr;
+								rspnData.crmCsNoEncr = param.crmCsNoEncr;
+								rspnData.fcPrafNoEncr = param.fcPrafNoEncr;
+
+								AMITMSM001M12.GnLead.gridGnLeadListClickCallBack(rspnData, rowData, "01");
+							}
+					};
+
+					tlc.Ajax.send(option);
+				}
+				//[SR20250311-0017]제3자동의 체크 기준 추가
+				else if(res[0].cdAsrtTypeBitCd == "01000000000000000000"){
+					var param = {
+							crmMtchCstSriaNoEncr 	: rowData.crmMtchCstSriaNoEncr	// CRM매칭고객일련번호(암호화)
+							, trgtYmEncr 			: rowData.trgtYmEncr				// 대상년월(암호화)
+							, cmpgExctIdEncr 		: rowData.cmpgExctIdEncr			// 캠페인실행ID(암호화)
+							, cmpgExctChnnIdEncr 	: rowData.cmpgExctChnnIdEncr		// 캠페인실행채널ID(암호화)
+							, crmCsNoEncr 			: rowData.crmCsNoEncr				// CRM고객번호(암호화)
+							, fcPrafNoEncr			: rowData.fcPrafNoEncr				// fc번호(암호화)
+					};
+
+					// 마케팅 동의여부 조회
+					var option = {
+							trId : "AMITMSM001M37R",
+							jsonData : param,
+							successFunc : function(rspnData){
+
+								rspnData.crmMtchCstSriaNoEncr = param.crmMtchCstSriaNoEncr;
+								rspnData.trgtYmEncr = param.trgtYmEncr;
+								rspnData.cmpgExctIdEncr = param.cmpgExctIdEncr;
+								rspnData.cmpgExctChnnIdEncr = param.cmpgExctChnnIdEncr;
+								rspnData.crmCsNoEncr = param.crmCsNoEncr;
+								rspnData.fcPrafNoEncr = param.fcPrafNoEncr;
+
+								AMITMSM001M12.GnLead.gridGnLeadListClickCallBack(rspnData, rowData, "02");
+							}
+					};
+
+					tlc.Ajax.send(option);
+				}
+				//[SR20250813-0045] 설계사 활동접촉 제어 강화
+				else if(res[0].cdAsrtTypeBitCd == "00000000000000000000" || res[0].cdAsrtTypeBitCd == "00000100000000000000"){
+					
+					var param = {
+							crmMtchCstSriaNoEncr 	: rowData.crmMtchCstSriaNoEncr	// CRM매칭고객일련번호(암호화)
+							, trgtYmEncr 			: rowData.trgtYmEncr				// 대상년월(암호화)
+							, cmpgExctIdEncr 		: rowData.cmpgExctIdEncr			// 캠페인실행ID(암호화)
+							, cmpgExctChnnIdEncr 	: rowData.cmpgExctChnnIdEncr		// 캠페인실행채널ID(암호화)
+							, crmCsNoEncr 			: rowData.crmCsNoEncr				// CRM고객번호(암호화)
+							, fcPrafNoEncr			: rowData.fcPrafNoEncr				// fc번호(암호화)
+					};
+
+					// 마케팅 동의여부 조회
+					var option = {
+							trId : "AMITMSM001M21R",
+							jsonData : param,
+							successFunc : function(rspnData){
+
+								rspnData.crmMtchCstSriaNoEncr = param.crmMtchCstSriaNoEncr;
+								rspnData.trgtYmEncr = param.trgtYmEncr;
+								rspnData.cmpgExctIdEncr = param.cmpgExctIdEncr;
+								rspnData.cmpgExctChnnIdEncr = param.cmpgExctChnnIdEncr;
+								rspnData.crmCsNoEncr = param.crmCsNoEncr;
+								rspnData.fcPrafNoEncr = param.fcPrafNoEncr;
+
+								AMITMSM001M12.GnLead.gridGnLeadListClickCallBack(rspnData, rowData, "03");
+							}
+					};
+
+					tlc.Ajax.send(option);
+				}
+				//[SR20250813-0045] 설계사 활동접촉 제어 강화
+				else if(res[0].cdAsrtTypeBitCd == "00000010000000000000"){
+					
+					var param = {
+							crmMtchCstSriaNoEncr 	: rowData.crmMtchCstSriaNoEncr	// CRM매칭고객일련번호(암호화)
+							, trgtYmEncr 			: rowData.trgtYmEncr				// 대상년월(암호화)
+							, cmpgExctIdEncr 		: rowData.cmpgExctIdEncr			// 캠페인실행ID(암호화)
+							, cmpgExctChnnIdEncr 	: rowData.cmpgExctChnnIdEncr		// 캠페인실행채널ID(암호화)
+							, crmCsNoEncr 			: rowData.crmCsNoEncr				// CRM고객번호(암호화)
+							, fcPrafNoEncr			: rowData.fcPrafNoEncr				// fc번호(암호화)
+					};
+
+					// 마케팅 동의여부 조회
+					var option = {
+							trId : "AMITMSM001M21R",
+							jsonData : param,
+							successFunc : function(rspnData){
+
+								rspnData.crmMtchCstSriaNoEncr = param.crmMtchCstSriaNoEncr;
+								rspnData.trgtYmEncr = param.trgtYmEncr;
+								rspnData.cmpgExctIdEncr = param.cmpgExctIdEncr;
+								rspnData.cmpgExctChnnIdEncr = param.cmpgExctChnnIdEncr;
+								rspnData.crmCsNoEncr = param.crmCsNoEncr;
+								rspnData.fcPrafNoEncr = param.fcPrafNoEncr;
+
+								AMITMSM001M12.GnLead.gridGnLeadListClickCallBack(rspnData, rowData, "04");
+							}
+					};
+
+					tlc.Ajax.send(option);
+					
+				}
+				//그 외의 유형이면 체크없이 팝업 오픈
+				else {
+					AMITMSM001M12.GnLead.leadPrgCustsPopupOpen(rowData);
+				}
+			},false);
+
+		}
+	}
+};
+
+/**
+ * 마케팅동의여부 Callback
+ * @memberOf AMITMSM001M12.GnLead
+ */
+AMITMSM001M12.GnLead.gridGnLeadListClickCallBack = function(resData, rowData,inqrScCd) {
+	
+	if(inqrScCd == "01") {
+		if(tlc.Constants.get("YesNoTyp.YES") == resData.mkcnsYn && tlc.Constants.get("YesNoTyp.YES") == resData.advRcvAgrYn) {
+
+			// 상세조회 권한 여부
+			resData.dtptInqrAthrYn = rowData.dtptInqrAthrYn;
+
+			AMITMSM001M12.GnLead.leadPrgCustsPopupOpen(resData);
+		}else{
+			tlc.UI.alert("CST00525", "마케팅동의가 유효하지 않습니다.");
+		}
+	}
+	
+	if(inqrScCd == "02"){
+		if(tlc.Constants.get("YesNoTyp.YES") == resData.thpsnInfoOfeAgrYn
+				&& tlc.Constants.get("YesNoTyp.YES") == resData.shmsRcvAgrYn
+				&& tlc.Constants.get("YesNoTyp.YES") == resData.tlphRcvAgrYn) {
+			// 상세조회 권한 여부
+			resData.dtptInqrAthrYn = rowData.dtptInqrAthrYn;
+
+			AMITMSM001M12.GnLead.leadPrgCustsPopupOpen(resData);
+		}else{
+
+			// CST00525 : {0} 제3자동의가 유효하지 않습니다.
+			tlc.UI.alert("CST00525", "제3자동의가 유효하지 않습니다.");
+			return;
+		}
+	}
+	
+	if(inqrScCd == "03"){
+		if(tlc.Constants.get("YesNoTyp.YES") == resData.mkcnsYn 
+				&& tlc.Constants.get("YesNoTyp.YES") == resData.advRcvAgrYn
+				&& tlc.Constants.get("YesNoTyp.YES") == resData.shmsRcvAgrYn
+				&& tlc.Constants.get("YesNoTyp.YES") == resData.tlphRcvAgrYn) {
+
+			// 상세조회 권한 여부
+			resData.dtptInqrAthrYn = rowData.dtptInqrAthrYn;
+
+			AMITMSM001M12.GnLead.leadPrgCustsPopupOpen(resData);
+		}else{
+			tlc.UI.alert("CST00525", "마케팅동의가 유효하지 않습니다.");
+		}
+	}
+	
+	if(inqrScCd == "04"){
+		if(tlc.Constants.get("YesNoTyp.YES") == resData.mkcnsYn 
+				&& tlc.Constants.get("YesNoTyp.YES") == resData.advRcvAgrYn
+				&& tlc.Constants.get("YesNoTyp.YES") == resData.tlphRcvAgrYn) {
+
+			// 상세조회 권한 여부
+			resData.dtptInqrAthrYn = rowData.dtptInqrAthrYn;
+
+			AMITMSM001M12.GnLead.leadPrgCustsPopupOpen(resData);
+		}else{
+			tlc.UI.alert("CST00525", "마케팅동의가 유효하지 않습니다.");
+		}
+	}
+	
+
+};
+
+
+/**
+ * 활동계획 팝업 OPEN
+ * @memberOf AMITMSM001M12.GnLead
+ */
+AMITMSM001M12.GnLead.openActvPlan = function() {
+
+	if(AMITMSM001M12.UserVal.rowData != null) {
+		var sapgmCstInflTypeCd = tlc.Constants.get("SapgmCstInflTypeCd.LEAD_CUST"); // 영업활동프로그램고객유입유형코드 : 리드고객 LEAD_CUST("014")
+
+//		if(tlc.Constants.get("LeadTypCd.LEAD") != AMITMSM001M12.UserVal.rowData.mtchTypeCd) {
+//			sapgmCstInflTypeCd = tlc.Constants.get("SapgmCstInflTypeCd.PTNR_CUST"); // 영업활동프로그램고객유입유형코드 : 제휴고객 PTNR_CUST("015")
+//		}
+
+		var data = {};
+
+		data.sfaUnfcAstrNoTypeCd	= tlc.Constants.get("SfaUnfcAstrNoTypeCd.LEAD_ID"); 	// SFA통합관리번호유형코드 : 리드ID LEAD_ID("04")
+		data.sapgmCstInflTypeCd		= sapgmCstInflTypeCd;                              		// 영업활동프로그램고객유입유형코드 : 리드유형코드에 따라 setting
+		data.sfaUnfcAstrNoEncr		= AMITMSM001M12.UserVal.rowData.crmMtchCstSriaNoEncr;   // 리드ID(암호화)
+
+		if(!tlc.Utils.isEmpty(AMITMSM001M12.UserVal.rowData.sfaCsNo)) {
+
+			// 선택한 고객은 통합된 고객입니다. 통합고객 정보로 진행됩니다.
+			tlc.UI.alert("CST00134", function() {
+				data.sfaUnfcAstrNoTypeCd	= tlc.Constants.get("SfaUnfcAstrNoTypeCd.SFA_CS_NO"); // SFA통합관리번호유형코드 : SFA_CUST_NO("01")
+				data.sapgmCstInflTypeCd		= tlc.Constants.get("SapgmCstInflTypeCd.SFA_CUST");   // 영업활동프로그램고객유입유형코드 : SFA_CUST("012")
+				data.sfaUnfcAstrNoEncr		= AMITMSM001M12.UserVal.rowData.sfaCsNoEncr;          // SFA고객번호(암호화)
+
+				AMITMSM001M.ActvPlanComMgmt.openActvPlan(data, function() {
+					AMITMSM001M12.GnLead.retrieveListGnLead(AMITMSM001M12.UserVal.currPageNum);
+
+				});
+			});
+
+		} else {
+			AMITMSM001M.ActvPlanComMgmt.openActvPlan(data, function() {
+				AMITMSM001M12.GnLead.retrieveListGnLead(AMITMSM001M12.UserVal.currPageNum);
+			});
+		}
+	} else {
+		tlc.UI.alert("CST00247");	//고객을 선택해주세요
+	}
+}
+
+
+/**
+ * 가망(리드)고객 진행현황 팝업 OPEN
+ * @memberOf AMITMSM001M12.GnLead
+ */
+AMITMSM001M12.GnLead.leadPrgCustsPopupOpen = function(rowData) {
+
+	if(rowData != null) {
+		var param	= {};
+
+		param.popupNm = "가망고객부가정보";
+		param.crmMtchCstSriaNoEncr	= rowData.crmMtchCstSriaNoEncr;	// CRM매칭고객일련번호(암호화)
+		param.fcPrafNoEncr 			= rowData.fcPrafNoEncr;        	// FC인사번호(암호화)
+		param.mtchDstCfmDtNm 	= rowData.mtchDstCfmDtNm; 		// 매칭배분확인일시
+		param.trgtYmEncr 				= rowData.trgtYmEncr;				// 대상년월(암호화)
+		param.cmpgExctIdEncr 		= rowData.cmpgExctIdEncr;			// 캠페인실행ID(암호화)
+		param.cmpgExctChnnIdEncr 	= rowData.cmpgExctChnnIdEncr;		// 캠페인실행채널ID(암호화)
+		param.crmCsNoEncr 			= rowData.crmCsNoEncr;			// CRM고객번호(암호화)
+		param.cmpgMdclCd			= rowData.cmpgMdclCd;				//캠페인중분류코드
+		param.dtptInqrAthrYn 			= rowData.dtptInqrAthrYn;            // 상세조회권한여부
+
+		AMITMSM001M.Common.leadPrgCustsPopupOpen(param , function() {
+			AMITMSM001M12.GnLead.retrieveListGnLead(AMITMSM001M12.UserVal.currPageNum);
+		});
+	} else {
+		tlc.UI.alert("CST00247");	//고객을 선택해주세요
+	}
+}
+
+/**
+ * 캠페인 세부자료 팝업 OPEN
+ */
+AMITMSM001M12.GnLead.cmpgDatmPoupOpen = function(param){
+
+	if(tlc.Utils.isEmpty(param.ntcIdEncr)){
+		tlc.UI.alert("CST00504");	//CST00504 : 데이터가 없습니다.
+		return;
+	}
+
+	var screenId = tlc.Biz.getNotiDetlScrId(param.bbClassCd);
+
+	var obj = {
+		ntcIdEncr : param.ntcIdEncr,		// 게시물ID
+		bbAsrtCd  : param.bbClassCd,
+		mainYn	  : tlc.Constants.get("YesNoTyp.NO")
+	};
+
+	var options = {
+        screenId : screenId
+        , width: 1000
+        , height: 750
+        , param : obj
+        , title: "참조자료 상세"// opt.title
+	};
+
+	// Popup 호출
+	tlc.ui.Popup.open(options);
+}
+
+
+/**
+ * 나의 리드 엑셀다운로드 버튼 클릭
+ * @memberOf AMITMSM001M12.GnLead
+ * @return
+ */
+AMITMSM001M12.GnLead.downloadExcel = function() {
+
+	if(tlc.Org.get("leadCustOrg").ognzAsrtCd == "") {
+		tlc.UI.alert ("CST00476", ["조직분류"]);
+		return;
+	}
+
+	// 지점까지선택
+	if(tlc.Org.get("leadCustOrg").bo == "") {
+		tlc.UI.alert ("CST00476", ["지점"]);
+		return;
+	}
+
+	var reqData = {};
+
+	// 조직분류코드
+	reqData.ognzAsrtCdEncr = tlc.Org.get("leadCustOrg").ognzAsrtCd;
+
+	// 지점
+	if(!!tlc.Org.get("leadCustOrg").bo && tlc.Org.get("leadCustOrg").bo != "ALL") {
+		reqData.sbsnBrofNoEncr = tlc.Org.get("leadCustOrg").bo;
+	}
+
+	// 팀
+	if(!!tlc.Org.get("leadCustOrg").to && tlc.Org.get("leadCustOrg").to != "ALL") {
+		reqData.sbsnTeamNoEncr = tlc.Org.get("leadCustOrg").to;
+	}
+
+	// FC
+	if(!!tlc.Org.get("leadCustOrg").fcPrafNo && tlc.Org.get("leadCustOrg").fcPrafNo != "ALL") {
+		reqData.fcPrafNoEncr = tlc.Org.get("leadCustOrg").fcPrafNo;
+	}
+
+	// 고객분류 : 고객유입프로그램명
+//	if($.trim($("#txtGnLeadTitlNm").val()) != "") {
+//		reqData.cmpgNmEncr = $("#txtGnLeadTitlNm").val();
+//	}
+	// 고객분류 : 캠페인소분류코드
+	if(tlc.Utils.isNotEmpty($("#selLeadCstAsrt option:selected").val())) {
+		reqData.cmpgSmclCd = $("#selLeadCstAsrt option:selected").val();
+	}
+
+	//구분
+	if($.trim($("#txtPcstScCt").val()) != "") {
+		const pcstSc = $("#selPcstSc option:selected").val();
+		if("CST_NM" == pcstSc){	//고객명
+			reqData.cstNm	= $("#txtPcstScCt").val();
+		}else if("CRM_CS_NO" == pcstSc){	//CRM고객번호
+			reqData.crmCsNo	= $("#txtPcstScCt").val();
+		}else if("CEPH_NO" == pcstSc){	//휴대전화번호
+			reqData.cephNo	= $("#txtPcstScCt").val();
+			if(!tlc.Utils.isEmpty(reqData.cephNo)){
+				if( !tlc.Utils.validateMbtelno(reqData.cephNo)){
+					tlc.UI.alert("CST00248");
+					return false;
+				}
+				reqData.cephNo = reqData.cephNo.substr(0,3) + ' ' + reqData.cephNo.substr(3,reqData.cephNo.length);
+			}
+		}
+	}
+
+	//성별
+	if($.trim($("#selPcstGndrCd option:selected").val()) != "") {
+		reqData.gndrCd = $("#selPcstGndrCd option:selected").val();
+	}
+
+	//연령
+	reqData.agStrtYmd = !tlc.Utils.isEmpty($("#selPcstAg option:selected").val()) ? AMITMSM001M.ActvPlanComMgmt.validateInsAge(parseInt($("#selPcstAg option:selected").val())+5, 2) : ""		//연령시작일자
+	reqData.agEndYmd = !tlc.Utils.isEmpty($("#selPcstAg option:selected").val()) ? AMITMSM001M.ActvPlanComMgmt.validateInsAge($("#selPcstAg option:selected").val(), 1) : ""		//연령종료일자
+
+	//접촉현황
+	let pcstCtctPnco = $.trim($("#selPcstCtctPnco option:selected").val());
+	if(pcstCtctPnco != "") {
+		if(tlc.Constants.get("CmpgCtctStatCd.IACT") == pcstCtctPnco){	//미활동
+			reqData.visiPrmsYn = tlc.Constants.get("YesNoTyp.NO");
+		}else if(tlc.Constants.get("CmpgCtctStatCd.VISI_PRMS") == pcstCtctPnco){	//방문약속
+			reqData.visiPrmsYn = tlc.Constants.get("YesNoTyp.YES");
+			reqData.cstCnslYn = tlc.Constants.get("YesNoTyp.NO");
+		}else if(tlc.Constants.get("CmpgCtctStatCd.VISI_CPL") == pcstCtctPnco){	//방문완료
+			reqData.cstCnslYn = tlc.Constants.get("YesNoTyp.YES");
+		}
+	}
+//	// 방문약속
+//	if($.trim($("#selGenLeadVisiPrmsYn option:selected").val()) != "") {
+//		reqData.visiPrmsYn = $("#selGenLeadVisiPrmsYn option:selected").val();
+//	}
+
+//	// 고객상담
+//	if($.trim($("#selGenLeadCstCnslYn option:selected").val()) != "") {
+//		reqData.cstCnslYn = $("#selGenLeadCstCnslYn option:selected").val();
+//	}
+
+	// 캠페인명
+	if(tlc.Utils.isNotEmpty($("#selPcstCmpgNm option:selected").val())){
+		reqData.cmpgNm	= $("#selPcstCmpgNm option:selected").val();
+	}else{
+		var txtCmpgNm = $.trim($("#txtPcstCmpgNm").val());
+		if(txtCmpgNm != "") {
+			reqData.cmpgNm	= txtCmpgNm;
+		}
+	}
+
+	// 지역
+	if($.trim($("#selGenLeadAreaCd option:selected").val()) != "") {
+		reqData.areaCd = $("#selGenLeadAreaCd option:selected").val();
+	}
+
+	// 필수접촉고객(상담요청고객)
+//	var cnslPetYn = ""; // 상담신청여부
+//	if($("#chkGenLeadCnslReqCst").is(":checked")) {
+//		cnslPetYn = tlc.Constants.get("YesNoTyp.YES");
+//	}
+	if($.trim($("#selPcstEssCtctYn option:selected").val()) != "") {
+		reqData.cnslPetYn = $("#selPcstEssCtctYn option:selected").val();
+	}
+
+	//관심보장보험
+	if($.trim($("#selPcstCcrnEnsInsKdCd option:selected").val()) != "") {
+		reqData.ccrnEnsInsKdCd = $("#selPcstCcrnEnsInsKdCd option:selected").val();
+	}
+
+	//관심서비스
+	if($.trim($("#selPcstCcrnSvcCd option:selected").val()) != "") {
+		reqData.ccrnSvcCd = $("#selPcstCcrnSvcCd option:selected").val();
+	}
+
+	//캠페인대상여부
+	if($.trim($("#selPcstCmpgTrgtYn option:selected").val()) != "") {
+		reqData.visiTrgtYn = $("#selPcstCmpgTrgtYn option:selected").val();
+	}
+
+	//캠페인대상제외사유
+//	if($.trim($("#selPcstCmpgCstEcptRsCd option:selected").val()) != "") {
+//		reqData.cmpgCstEcptRsCd = $("#selPcstCmpgCstEcptRsCd option:selected").val();
+//	}
+
+	//가입설계동의
+	if($.trim($("#selGenLeadEtplAgrYn option:selected").val()) != "") {
+		reqData.etplAgrYn = $("#selGenLeadEtplAgrYn option:selected").val();
+	}
+
+	//유입일시
+	var strtInflYmd = $.trim($('#txtPcstStrtInflYmd').val());
+	var endInflYmd = $.trim($('#txtPcstEndInflYmd').val());
+	if(strtInflYmd != "" && endInflYmd != "") {
+		if(strtInflYmd > endInflYmd) {
+			tlc.UI.alert ("CST00499", ["시작년월", "종료년월"]);
+			return;
+		}else{
+			reqData.strtInflYmd = endInflYmd;
+			reqData.endInflYmd = endInflYmd;
+		}
+	}
+
+	reqData.exclYn 			= tlc.Constants.get("YesNoTyp.YES");
+	reqData.indvInfoOption 	= {
+			indvInfoAttr	: 'CRM고객번호,고객명,FC명'		// 다운로드하는 파일에 포함된 개인정보 속성
+	}
+
+	tlc.Form.downloadExcel("AMITMSM001M22E", reqData);
+};
+
+/**
+ * 통합하기 버튼 클릭 시
+ * @memberOf AMITMSM001M12.GnLead.clickIntg
+ */
+AMITMSM001M12.GnLead.clickIntg = function() {
+
+	AMITMSM001M.Common.custIntgPopupOpen(null, function() {
+		AMITMSM001M12.GnLead.retrieveListGnLead(1);
+	});
+};
+
+/**
+ * 리스트 체크박스 전체 선택 시
+ * @memberOf AMITMSM001M12.GnLead.clickLeadCustChkAll
+ */
+AMITMSM001M12.GnLead.clickLeadCustChkAll = function(e) {
+
+	$("input[name=leadCustChkItem]").checked($("#leadCustChkAll").prop("checked"));
+};
+
+/**
+ * 리스트 row 체크박스 선택 시
+ * @memberOf AMITMSM001M12.GnLead.clickLeadCustChkAll
+ */
+AMITMSM001M12.GnLead.clickLeadCustChkItem = function(e) {
+
+	$("#leadCustChkAll").checked($("input[name=leadCustChkItem]:checked").length == 5);
+};
+
+/**
+ * 지역 리스트 조회
+ * @memberOf AMITMSM001M12.GnLead.retrieveListCtpvnmInfo
+ */
+AMITMSM001M12.GnLead.retrieveListCtpvnmInfo = function(e) {
+
+	//지역 선택리스트 셋팅
+	tlc.Biz.getCdList({unfcCdId : "AREA_CD"}, function(res) {
+		// 조회 조건 요청 서버 Option
+		var selectOption = {
+			valueKey : "cdVldtValu",
+			textKey : "cdVldtValuNm",
+			defaultValue : "",
+			defaultText : "전체"
+		};
+
+		var loclCdList = new Array();
+
+		// 값이 있는경우
+		for ( var i in res) {
+			if (res[i].cdVldtValu != "ZZ") {
+				loclCdList.push(res[i]);
+			}
+		}
+
+		$("#selGenLeadAreaCd").setSelect(selectOption, loclCdList);
+	});
+};

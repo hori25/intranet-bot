@@ -1,0 +1,968 @@
+/**************************************************************************
+ * Project				: TLC
+ * File Name			: is_common.js
+ * Description			: IS 업무에서 사용하는 공통 js
+ * Author				: 안준창
+ * Date Created			: 2017. 10. 23.
+ * -------------------------------------------------------------------------
+ *		변경No			변경일자			변경자			Description
+ * -------------------------------------------------------------------------
+ *		Ver 1.0			2017. 10. 23.		안준창			Initialized
+ **************************************************************************/
+
+var IsCommon = {
+
+	/**
+	 * Utils 객체
+	 */
+	Utils	: {},
+
+	/**
+	 * Biz 객체
+	 */
+	Biz		: {},
+
+	/**
+	 * 전역으로 사용될 사용자 변수를 정의 한다.
+	 */
+	UserVal : {
+		afterFunction : null
+	}
+};
+
+
+/**
+ * 목표유지율 계산
+ * @param str
+ * @memberOf IsCommon.Biz
+ */
+IsCommon.Biz.getTgtPtrtList = function(nthmm, ptrate){
+
+	var arrTgtPtrt = new Array();
+
+	//4차월 미만은 목표수수료율만 설정
+	if(nthmm < 4){
+		arrTgtPtrt.push({value:'0', text:'없음'});
+
+	} else {
+
+		//차월별 목표 유지율 설정
+		//4~12차월
+		if(nthmm >= 4 && nthmm <=12){
+			// 목표유지율 콤보
+			arrTgtPtrt.push({value:'98', text:'98%이상'});
+			if(ptrate < 98){ arrTgtPtrt.push({value:'95', text:'95%이상~98%미만'}); }
+			if(ptrate < 95){ arrTgtPtrt.push({value:'94', text:'95%미만'}); }
+
+		//13~24차월
+		} else if(nthmm>=13 && nthmm<=24) {
+			// 목표유지율 콤보
+			arrTgtPtrt.push({value:'98', text:'98%이상'});
+			if(ptrate < 98){ arrTgtPtrt.push({value:'95', text:'95%이상~98%미만'}); }
+			if(ptrate < 95){ arrTgtPtrt.push({value:'91', text:'91%이상~95%미만'}); }
+			if(ptrate < 91){ arrTgtPtrt.push({value:'86', text:'86%이상~91%미만'}); }
+			if(ptrate < 86){ arrTgtPtrt.push({value:'85', text:'86%미만'}); }
+
+		//25차월이상
+		} else if(nthmm>=25) {
+			// 목표유지율 콤보
+			arrTgtPtrt.push({value:'96', text:'96%이상'});
+			if(ptrate < 96){ arrTgtPtrt.push({value:'93', text:'93%이상~96%미만'}); }
+			if(ptrate < 93){ arrTgtPtrt.push({value:'90', text:'90%이상~93%미만'}); }
+			if(ptrate < 90){ arrTgtPtrt.push({value:'87', text:'87%이상~90%미만'}); }
+			if(ptrate < 87){ arrTgtPtrt.push({value:'84', text:'84%이상~87%미만'}); }
+			if(ptrate < 84){ arrTgtPtrt.push({value:'81', text:'81%이상~84%미만'}); }
+			if(ptrate < 81){ arrTgtPtrt.push({value:'80', text:'81%미만'}); }
+		}
+	}
+
+
+	return arrTgtPtrt;
+
+}
+
+
+/**
+ * 목표수수료율 목록 계산
+ * @param str
+ * @memberOf IsCommon.Biz
+ */
+IsCommon.Biz.getTgtComsRtList = function(nthmm, rsRate, ptrate, apmtYm){
+
+	var arrTgtComsRt = new Array();
+
+	//위촉년월이 입력되지 않을경우 대비해서 처리
+	if(apmtYm==null || apmtYm=="") apmtYm = "201803";
+
+	//4차월 미만은 목표수수료율만 설정
+	if(nthmm < 4){
+
+		//201804 위촉자부터 다른 모집수수료율 테이블 적용
+		if(apmtYm<'201804') {
+
+			//목표수수료율 설정:현재 예상수수료율 보다 큰 수수료율만 콤보로 출력
+			arrTgtComsRt.push({value:'120', text:'120%'});
+			if(rsRate < 110){ arrTgtComsRt.push({value:'110', text:'110%'}); }
+			if(rsRate < 100){ arrTgtComsRt.push({value:'100', text:'100%'}); }
+			if(rsRate < 95) { arrTgtComsRt.push({value:'95', text:'95%'}); }
+			if(rsRate < 90) { arrTgtComsRt.push({value:'90', text:'90%'}); }
+		} else {  //201804 이후 위촉자
+
+			arrTgtComsRt.push({value:'110', text:'110%'});
+			if(rsRate < 100){ arrTgtComsRt.push({value:'100', text:'100%'}); }
+			if(rsRate < 95) { arrTgtComsRt.push({value:'95', text:'95%'}); }
+			if(rsRate < 90) { arrTgtComsRt.push({value:'90', text:'90%'}); }
+		}
+	} else {
+
+		//4~12차월
+		if(nthmm >= 4 && nthmm <=12){
+
+			//201804 위촉자부터 다른 모집수수료율 테이블 적용
+			if(apmtYm<'201804') {
+
+				if(ptrate==98){
+					arrTgtComsRt.push({value:'123', text:'123%'});
+					if(rsRate < 113){ arrTgtComsRt.push({value:'113', text:'113%'}); }
+					if(rsRate < 103){ arrTgtComsRt.push({value:'103', text:'103%'}); }
+					if(rsRate < 98 ){ arrTgtComsRt.push({value:'98', text:'98%'}); }
+					if(rsRate < 93 ){ arrTgtComsRt.push({value:'93', text:'93%'}); }
+					if(rsRate < 88 ){ arrTgtComsRt.push({value:'88', text:'88%'}); }
+					if(rsRate < 80 ){ arrTgtComsRt.push({value:'80', text:'80%'}); }
+				}else if(ptrate==95){
+					arrTgtComsRt.push({value:'120', text:'120%'});
+					if(rsRate < 110){ arrTgtComsRt.push({value:'110', text:'110%'}); }
+					if(rsRate < 100){ arrTgtComsRt.push({value:'100', text:'100%'}); }
+					if(rsRate < 95 ){ arrTgtComsRt.push({value:'95', text:'95%'}); }
+					if(rsRate < 90 ){ arrTgtComsRt.push({value:'90', text:'90%'}); }
+					if(rsRate < 85 ){ arrTgtComsRt.push({value:'85', text:'85%'}); }
+					if(rsRate < 80 ){ arrTgtComsRt.push({value:'80', text:'80%'}); }
+				}else if(ptrate==94){
+					arrTgtComsRt.push({value:'117', text:'117%'});
+					if(rsRate < 107){ arrTgtComsRt.push({value:'107', text:'107%'}); }
+					if(rsRate < 97 ){ arrTgtComsRt.push({value:'97', text:'97%'}); }
+					if(rsRate < 92 ){ arrTgtComsRt.push({value:'92', text:'92%'}); }
+					if(rsRate < 87 ){ arrTgtComsRt.push({value:'87', text:'87%'}); }
+					if(rsRate < 83 ){ arrTgtComsRt.push({value:'83', text:'83%'}); }
+					if(rsRate < 75 ){ arrTgtComsRt.push({value:'75', text:'75%'}); }
+				}
+			} else {  //201804 이후 위촉자
+
+				if(ptrate==98){
+					arrTgtComsRt.push({value:'113', text:'113%'});
+					if(rsRate < 103){ arrTgtComsRt.push({value:'103', text:'103%'}); }
+					if(rsRate < 98 ){ arrTgtComsRt.push({value:'98', text:'98%'}); }
+					if(rsRate < 93 ){ arrTgtComsRt.push({value:'93', text:'93%'}); }
+				}else if(ptrate==95){
+					arrTgtComsRt.push({value:'110', text:'110%'});
+					if(rsRate < 100){ arrTgtComsRt.push({value:'100', text:'100%'}); }
+					if(rsRate < 95 ){ arrTgtComsRt.push({value:'95', text:'95%'}); }
+					if(rsRate < 90 ){ arrTgtComsRt.push({value:'90', text:'90%'}); }
+				}else if(ptrate==94){
+					arrTgtComsRt.push({value:'107', text:'107%'});
+					if(rsRate < 97 ){ arrTgtComsRt.push({value:'97', text:'97%'}); }
+					if(rsRate < 92 ){ arrTgtComsRt.push({value:'92', text:'92%'}); }
+					if(rsRate < 87 ){ arrTgtComsRt.push({value:'87', text:'87%'}); }
+				}
+
+			}
+
+			//13~24차월
+		} else if(nthmm>=13 && nthmm<=24) {
+
+			// 목표수수료율 콤보
+			if(ptrate>=98){
+				arrTgtComsRt.push({value:'125', text:'125%'});
+				if(rsRate < 115){ arrTgtComsRt.push({value:'115', text:'115%'}); }
+				if(rsRate < 105){ arrTgtComsRt.push({value:'105', text:'105%'}); }
+				if(rsRate < 100){ arrTgtComsRt.push({value:'100', text:'100%'}); }
+				if(rsRate < 95 ){ arrTgtComsRt.push({value:'95', text:'95%'}); }
+				if(rsRate < 90 ){ arrTgtComsRt.push({value:'90', text:'90%'}); }
+				if(rsRate < 80 ){ arrTgtComsRt.push({value:'80', text:'80%'}); }
+			}else if(ptrate==95){
+				arrTgtComsRt.push({value:'123', text:'123%'});
+				if(rsRate < 113){ arrTgtComsRt.push({value:'113', text:'113%'}); }
+				if(rsRate < 103){ arrTgtComsRt.push({value:'103', text:'103%'}); }
+				if(rsRate < 98 ){ arrTgtComsRt.push({value:'98', text:'98%'}); }
+				if(rsRate < 93 ){ arrTgtComsRt.push({value:'93', text:'93%'}); }
+				if(rsRate < 88 ){ arrTgtComsRt.push({value:'88', text:'88%'}); }
+				if(rsRate < 80 ){ arrTgtComsRt.push({value:'80', text:'80%'}); }
+			}else if(ptrate==91){
+				arrTgtComsRt.push({value:'120', text:'120%'});
+				if(rsRate < 110){ arrTgtComsRt.push({value:'110', text:'110%'}); }
+				if(rsRate < 100){ arrTgtComsRt.push({value:'100', text:'100%'}); }
+				if(rsRate < 95 ){ arrTgtComsRt.push({value:'95', text:'95%'}); }
+				if(rsRate < 90 ){ arrTgtComsRt.push({value:'90', text:'90%'}); }
+				if(rsRate < 85 ){ arrTgtComsRt.push({value:'85', text:'85%'}); }
+				if(rsRate < 80 ){ arrTgtComsRt.push({value:'80', text:'80%'}); }
+			}else if(ptrate==86){
+				arrTgtComsRt.push({value:'117', text:'117%'});
+				if(rsRate < 107){ arrTgtComsRt.push({value:'107', text:'107%'}); }
+				if(rsRate < 97 ){ arrTgtComsRt.push({value:'97', text:'97%'}); }
+				if(rsRate < 92 ){ arrTgtComsRt.push({value:'92', text:'92%'}); }
+				if(rsRate < 87 ){ arrTgtComsRt.push({value:'87', text:'87%'}); }
+				if(rsRate < 83 ){ arrTgtComsRt.push({value:'83', text:'83%'}); }
+				if(rsRate < 75 ){ arrTgtComsRt.push({value:'75', text:'75%'}); }
+			}else if(ptrate < 86){
+				arrTgtComsRt.push({value:'113', text:'113%'});
+				if(rsRate < 103){ arrTgtComsRt.push({value:'103', text:'103%'}); }
+				if(rsRate < 93 ){ arrTgtComsRt.push({value:'93', text:'93%'}); }
+				if(rsRate < 88 ){ arrTgtComsRt.push({value:'88', text:'88%'}); }
+				if(rsRate < 83 ){ arrTgtComsRt.push({value:'83', text:'83%'}); }
+				if(rsRate < 81 ){ arrTgtComsRt.push({value:'81', text:'81%'}); }
+				if(rsRate < 75 ){ arrTgtComsRt.push({value:'75', text:'75%'}); }
+			}
+
+			//25차월이상
+		} else if(nthmm>=25) {
+
+			// 목표수수료율 콤보
+			if(ptrate>=96){
+				arrTgtComsRt.push({value:'128', text:'128%'});
+				if(rsRate < 118){ arrTgtComsRt.push({value:'118', text:'118%'}); }
+				if(rsRate < 108){ arrTgtComsRt.push({value:'108', text:'108%'}); }
+				if(rsRate < 103){ arrTgtComsRt.push({value:'103', text:'103%'}); }
+				if(rsRate < 98 ){ arrTgtComsRt.push({value:'98', text:'98%'}); }
+				if(rsRate < 93 ){ arrTgtComsRt.push({value:'93', text:'93%'}); }
+				if(rsRate < 80 ){ arrTgtComsRt.push({value:'80', text:'80%'}); }
+			}else if(ptrate==93){
+				arrTgtComsRt.push({value:'126', text:'126%'});
+				if(rsRate < 116){ arrTgtComsRt.push({value:'116', text:'116%'}); }
+				if(rsRate < 106){ arrTgtComsRt.push({value:'106', text:'106%'}); }
+				if(rsRate < 101){ arrTgtComsRt.push({value:'101', text:'101%'}); }
+				if(rsRate < 96 ){ arrTgtComsRt.push({value:'96', text:'96%'}); }
+				if(rsRate < 91 ){ arrTgtComsRt.push({value:'91', text:'91%'}); }
+				if(rsRate < 80 ){ arrTgtComsRt.push({value:'80', text:'80%'}); }
+			}else if(ptrate==90){
+				arrTgtComsRt.push({value:'123', text:'123%'});
+				if(rsRate < 113){ arrTgtComsRt.push({value:'113', text:'113%'}); }
+				if(rsRate < 103){ arrTgtComsRt.push({value:'103', text:'103%'}); }
+				if(rsRate < 98 ){ arrTgtComsRt.push({value:'98', text:'98%'}); }
+				if(rsRate < 93 ){ arrTgtComsRt.push({value:'93', text:'93%'}); }
+				if(rsRate < 88 ){ arrTgtComsRt.push({value:'88', text:'88%'}); }
+				if(rsRate < 80 ){ arrTgtComsRt.push({value:'80', text:'80%'}); }
+			}else if(ptrate==87){
+				arrTgtComsRt.push({value:'120', text:'120%'});
+				if(rsRate < 110){ arrTgtComsRt.push({value:'110', text:'110%'}); }
+				if(rsRate < 100){ arrTgtComsRt.push({value:'100', text:'100%'}); }
+				if(rsRate < 95 ){ arrTgtComsRt.push({value:'95', text:'95%'}); }
+				if(rsRate < 90 ){ arrTgtComsRt.push({value:'90', text:'90%'}); }
+				if(rsRate < 85 ){ arrTgtComsRt.push({value:'85', text:'85%'}); }
+				if(rsRate < 80 ){ arrTgtComsRt.push({value:'80', text:'80%'}); }
+			}else if(ptrate==84){
+				arrTgtComsRt.push({value:'117', text:'117%'});
+				if(rsRate < 107){ arrTgtComsRt.push({value:'107', text:'107%'}); }
+				if(rsRate < 97 ){ arrTgtComsRt.push({value:'97', text:'97%'}); }
+				if(rsRate < 92 ){ arrTgtComsRt.push({value:'92', text:'92%'}); }
+				if(rsRate < 87 ){ arrTgtComsRt.push({value:'87', text:'87%'}); }
+				if(rsRate < 83 ){ arrTgtComsRt.push({value:'83', text:'83%'}); }
+				if(rsRate < 75 ){ arrTgtComsRt.push({value:'75', text:'75%'}); }
+			}else if(ptrate==81){
+				arrTgtComsRt.push({value:'114', text:'114%'});
+				if(rsRate < 104){ arrTgtComsRt.push({value:'104', text:'104%'}); }
+				if(rsRate < 94 ){ arrTgtComsRt.push({value:'94', text:'94%'}); }
+				if(rsRate < 89 ){ arrTgtComsRt.push({value:'89', text:'89%'}); }
+				if(rsRate < 84 ){ arrTgtComsRt.push({value:'84', text:'84%'}); }
+				if(rsRate < 82 ){ arrTgtComsRt.push({value:'82', text:'82%'}); }
+				if(rsRate < 75 ){ arrTgtComsRt.push({value:'75', text:'75%'}); }
+			}else if(ptrate < 81){
+				arrTgtComsRt.push({value:'110', text:'110%'});
+				if(rsRate < 100){ arrTgtComsRt.push({value:'100', text:'100%'}); }
+				if(rsRate < 90 ){ arrTgtComsRt.push({value:'90', text:'90%'}); }
+				if(rsRate < 85 ){ arrTgtComsRt.push({value:'85', text:'85%'}); }
+				if(rsRate < 82 ){ arrTgtComsRt.push({value:'82', text:'82%'}); }
+				if(rsRate < 81 ){ arrTgtComsRt.push({value:'81', text:'81%'}); }
+				if(rsRate < 75 ){ arrTgtComsRt.push({value:'75', text:'75%'}); }
+			}
+		}
+
+	}
+
+	return arrTgtComsRt;
+}
+
+/**
+ * 목표수수료율 목록 계산 - 하이브리드지점 (2020.03.27)
+ * @param str
+ * @memberOf IsCommon.Biz
+ */
+IsCommon.Biz.getTgtComsRtList2 = function(nthmm, rsRate, ptrate){
+
+	var arrTgtComsRt = new Array();
+
+	//4차월 미만은 목표수수료율만 설정
+	if(nthmm < 4){
+
+		arrTgtComsRt.push({value:'96', text:'96%'});
+		if(rsRate < 87){ arrTgtComsRt.push({value:'87', text:'87%'}); }
+		if(rsRate < 83) { arrTgtComsRt.push({value:'83', text:'83%'}); }
+		if(rsRate < 78) { arrTgtComsRt.push({value:'78', text:'78%'}); }
+
+	} else {
+
+		//4~12차월
+		if(nthmm >= 4 && nthmm <=12){
+
+			if(ptrate==98){
+				arrTgtComsRt.push({value:'99', text:'99%'});
+				if(rsRate < 90){ arrTgtComsRt.push({value:'90', text:'90%'}); }
+				if(rsRate < 86 ){ arrTgtComsRt.push({value:'86', text:'86%'}); }
+				if(rsRate < 81 ){ arrTgtComsRt.push({value:'81', text:'81%'}); }
+			}else if(ptrate==95){
+				arrTgtComsRt.push({value:'96', text:'96%'});
+				if(rsRate < 87){ arrTgtComsRt.push({value:'87', text:'87%'}); }
+				if(rsRate < 83 ){ arrTgtComsRt.push({value:'83', text:'83%'}); }
+				if(rsRate < 78 ){ arrTgtComsRt.push({value:'78', text:'78%'}); }
+			}else if(ptrate==94){
+				arrTgtComsRt.push({value:'93', text:'93%'});
+				if(rsRate < 84 ){ arrTgtComsRt.push({value:'84', text:'84%'}); }
+				if(rsRate < 80 ){ arrTgtComsRt.push({value:'80', text:'80%'}); }
+				if(rsRate < 75 ){ arrTgtComsRt.push({value:'75', text:'75%'}); }
+			}
+
+			//13~24차월
+		} else if(nthmm>=13 && nthmm<=24) {
+
+			// 목표수수료율 콤보
+			if(ptrate>=98){
+				arrTgtComsRt.push({value:'109', text:'109%'});
+				if(rsRate < 101){ arrTgtComsRt.push({value:'101', text:'101%'}); }
+				if(rsRate < 92){ arrTgtComsRt.push({value:'92', text:'92%'}); }
+				if(rsRate < 88){ arrTgtComsRt.push({value:'88', text:'88%'}); }
+				if(rsRate < 83 ){ arrTgtComsRt.push({value:'83', text:'83%'}); }
+				if(rsRate < 79 ){ arrTgtComsRt.push({value:'79', text:'79%'}); }
+				if(rsRate < 70 ){ arrTgtComsRt.push({value:'70', text:'70%'}); }
+			}else if(ptrate==95){
+				arrTgtComsRt.push({value:'107', text:'107%'});
+				if(rsRate < 99){ arrTgtComsRt.push({value:'99', text:'99%'}); }
+				if(rsRate < 90){ arrTgtComsRt.push({value:'90', text:'90%'}); }
+				if(rsRate < 86 ){ arrTgtComsRt.push({value:'86', text:'86%'}); }
+				if(rsRate < 81 ){ arrTgtComsRt.push({value:'81', text:'81%'}); }
+				if(rsRate < 77 ){ arrTgtComsRt.push({value:'77', text:'77%'}); }
+				if(rsRate < 70 ){ arrTgtComsRt.push({value:'70', text:'70%'}); }
+			}else if(ptrate==91){
+				arrTgtComsRt.push({value:'104', text:'104%'});
+				if(rsRate < 96){ arrTgtComsRt.push({value:'96', text:'96%'}); }
+				if(rsRate < 87){ arrTgtComsRt.push({value:'87', text:'87%'}); }
+				if(rsRate < 83 ){ arrTgtComsRt.push({value:'83', text:'83%'}); }
+				if(rsRate < 78 ){ arrTgtComsRt.push({value:'78', text:'78%'}); }
+				if(rsRate < 74 ){ arrTgtComsRt.push({value:'74', text:'74%'}); }
+				if(rsRate < 70 ){ arrTgtComsRt.push({value:'70', text:'70%'}); }
+			}else if(ptrate==86){
+				arrTgtComsRt.push({value:'101', text:'101%'});
+				if(rsRate < 93){ arrTgtComsRt.push({value:'93', text:'93%'}); }
+				if(rsRate < 84 ){ arrTgtComsRt.push({value:'84', text:'84%'}); }
+				if(rsRate < 80 ){ arrTgtComsRt.push({value:'80', text:'80%'}); }
+				if(rsRate < 75 ){ arrTgtComsRt.push({value:'75', text:'75%'}); }
+				if(rsRate < 72 ){ arrTgtComsRt.push({value:'72', text:'72%'}); }
+				if(rsRate < 65 ){ arrTgtComsRt.push({value:'65', text:'65%'}); }
+			}else if(ptrate < 86){
+				arrTgtComsRt.push({value:'97', text:'97%'});
+				if(rsRate < 89){ arrTgtComsRt.push({value:'89', text:'89%'}); }
+				if(rsRate < 80 ){ arrTgtComsRt.push({value:'80', text:'80%'}); }
+				if(rsRate < 76 ){ arrTgtComsRt.push({value:'76', text:'76%'}); }
+				if(rsRate < 72 ){ arrTgtComsRt.push({value:'72', text:'72%'}); }
+				if(rsRate < 70 ){ arrTgtComsRt.push({value:'70', text:'70%'}); }
+				if(rsRate < 65 ){ arrTgtComsRt.push({value:'65', text:'65%'}); }
+			}
+
+			//25차월이상
+		} else if(nthmm>=25) {
+
+			// 목표수수료율 콤보
+			if(ptrate>=96){
+				arrTgtComsRt.push({value:'112', text:'112%'});
+				if(rsRate < 104){ arrTgtComsRt.push({value:'104', text:'104%'}); }
+				if(rsRate < 95){ arrTgtComsRt.push({value:'95', text:'95%'}); }
+				if(rsRate < 91){ arrTgtComsRt.push({value:'91', text:'91%'}); }
+				if(rsRate < 86 ){ arrTgtComsRt.push({value:'86', text:'86%'}); }
+				if(rsRate < 82 ){ arrTgtComsRt.push({value:'82', text:'82%'}); }
+				if(rsRate < 70 ){ arrTgtComsRt.push({value:'70', text:'70%'}); }
+			}else if(ptrate==93){
+				arrTgtComsRt.push({value:'110', text:'110%'});
+				if(rsRate < 102){ arrTgtComsRt.push({value:'102', text:'102%'}); }
+				if(rsRate < 93){ arrTgtComsRt.push({value:'93', text:'93%'}); }
+				if(rsRate < 89){ arrTgtComsRt.push({value:'89', text:'89%'}); }
+				if(rsRate < 84 ){ arrTgtComsRt.push({value:'84', text:'84%'}); }
+				if(rsRate < 80 ){ arrTgtComsRt.push({value:'80', text:'80%'}); }
+				if(rsRate < 70 ){ arrTgtComsRt.push({value:'70', text:'70%'}); }
+			}else if(ptrate==90){
+				arrTgtComsRt.push({value:'107', text:'107%'});
+				if(rsRate < 99){ arrTgtComsRt.push({value:'99', text:'99%'}); }
+				if(rsRate < 90){ arrTgtComsRt.push({value:'90', text:'90%'}); }
+				if(rsRate < 86 ){ arrTgtComsRt.push({value:'86', text:'86%'}); }
+				if(rsRate < 81 ){ arrTgtComsRt.push({value:'81', text:'81%'}); }
+				if(rsRate < 77 ){ arrTgtComsRt.push({value:'77', text:'77%'}); }
+				if(rsRate < 70 ){ arrTgtComsRt.push({value:'70', text:'70%'}); }
+			}else if(ptrate==87){
+				arrTgtComsRt.push({value:'104', text:'104%'});
+				if(rsRate < 96){ arrTgtComsRt.push({value:'96', text:'96%'}); }
+				if(rsRate < 87){ arrTgtComsRt.push({value:'87', text:'87%'}); }
+				if(rsRate < 83 ){ arrTgtComsRt.push({value:'83', text:'83%'}); }
+				if(rsRate < 78 ){ arrTgtComsRt.push({value:'78', text:'78%'}); }
+				if(rsRate < 74 ){ arrTgtComsRt.push({value:'74', text:'74%'}); }
+				if(rsRate < 70 ){ arrTgtComsRt.push({value:'70', text:'70%'}); }
+			}else if(ptrate==84){
+				arrTgtComsRt.push({value:'101', text:'101%'});
+				if(rsRate < 93){ arrTgtComsRt.push({value:'93', text:'93%'}); }
+				if(rsRate < 84 ){ arrTgtComsRt.push({value:'84', text:'84%'}); }
+				if(rsRate < 80 ){ arrTgtComsRt.push({value:'80', text:'80%'}); }
+				if(rsRate < 75 ){ arrTgtComsRt.push({value:'75', text:'75%'}); }
+				if(rsRate < 72 ){ arrTgtComsRt.push({value:'72', text:'72%'}); }
+				if(rsRate < 65 ){ arrTgtComsRt.push({value:'65', text:'65%'}); }
+			}else if(ptrate==81){
+				arrTgtComsRt.push({value:'98', text:'98%'});
+				if(rsRate < 90){ arrTgtComsRt.push({value:'90', text:'90%'}); }
+				if(rsRate < 81 ){ arrTgtComsRt.push({value:'81', text:'81%'}); }
+				if(rsRate < 77 ){ arrTgtComsRt.push({value:'77', text:'77%'}); }
+				if(rsRate < 72 ){ arrTgtComsRt.push({value:'72', text:'72%'}); }
+				if(rsRate < 71 ){ arrTgtComsRt.push({value:'71', text:'71%'}); }
+				if(rsRate < 65 ){ arrTgtComsRt.push({value:'65', text:'65%'}); }
+			}else if(ptrate < 81){
+				arrTgtComsRt.push({value:'94', text:'94%'});
+				if(rsRate < 86){ arrTgtComsRt.push({value:'86', text:'86%'}); }
+				if(rsRate < 77 ){ arrTgtComsRt.push({value:'77', text:'77%'}); }
+				if(rsRate < 73 ){ arrTgtComsRt.push({value:'73', text:'73%'}); }
+				if(rsRate < 70 ){ arrTgtComsRt.push({value:'70', text:'70%'}); }
+				if(rsRate < 70 ){ arrTgtComsRt.push({value:'70', text:'70%'}); }
+				if(rsRate < 65 ){ arrTgtComsRt.push({value:'65', text:'65%'}); }
+			}
+		}
+
+	}
+
+	return arrTgtComsRt;
+}
+
+
+/**
+ * 목표CANP 계산
+ * @memberOf IsCommon.Biz
+ */
+IsCommon.Biz.getTgtCanp = function(nthmm, tgtPtrt, tgtComsRt, apmtYm){
+
+
+	var tgtEvalNtcanp = [0, 5500000, 8000000, 10000000, 11000000, 12000000, 13000000, 17000000, 18000000, 25000000];
+
+	if(nthmm  >=  25){//25차월이상
+		if(tgtPtrt >= 96){//유지율 96%이상
+			if(tgtComsRt >= 128) idx = 9; else
+			if(tgtComsRt >= 118) idx = 7; else
+			if(tgtComsRt >= 108) idx = 5; else
+			if(tgtComsRt >= 103) idx = 3; else
+			if(tgtComsRt >= 98)  idx = 2; else
+			if(tgtComsRt >= 93)  idx = 1; else idx = 0;
+
+		}else if(tgtPtrt >= 93){//유지율 93%이상
+			if(tgtComsRt >= 126) idx = 9; else
+			if(tgtComsRt >= 116) idx = 7; else
+			if(tgtComsRt >= 106) idx = 5; else
+			if(tgtComsRt >= 101) idx = 3; else
+			if(tgtComsRt >= 96)  idx = 2; else
+			if(tgtComsRt >= 91)  idx = 1; else idx = 0;
+
+		}else if(tgtPtrt >= 90){//유지율 90%이상
+			if(tgtComsRt >= 123) idx = 9; else
+			if(tgtComsRt >= 113) idx = 7; else
+			if(tgtComsRt >= 103) idx = 5; else
+			if(tgtComsRt >= 98)  idx = 3; else
+			if(tgtComsRt >= 93)  idx = 2; else
+			if(tgtComsRt >= 88)  idx = 1; else idx = 0;
+
+		}else if(tgtPtrt >= 87){//유지율 87%이상
+			if(tgtComsRt >= 120) idx = 9; else
+			if(tgtComsRt >= 110) idx = 7; else
+			if(tgtComsRt >= 100) idx = 5; else
+			if(tgtComsRt >= 95)  idx = 3; else
+			if(tgtComsRt >= 90)  idx = 2; else
+			if(tgtComsRt >= 85)  idx = 1; else idx = 0;
+
+		}else if(tgtPtrt >= 84){//유지율 84%이상
+			if(tgtComsRt >= 117) idx = 9; else
+			if(tgtComsRt >= 107) idx = 7; else
+			if(tgtComsRt >= 97)  idx = 5; else
+			if(tgtComsRt >= 92)  idx = 3; else
+			if(tgtComsRt >= 87)  idx = 2; else
+			if(tgtComsRt >= 83)  idx = 1; else idx = 0;
+
+		}else if(tgtPtrt >= 81){//유지율 81%이상
+			if(tgtComsRt >= 114) idx = 9; else
+			if(tgtComsRt >= 104) idx = 7; else
+			if(tgtComsRt >= 94)  idx = 5; else
+			if(tgtComsRt >= 89)  idx = 3; else
+			if(tgtComsRt >= 84)  idx = 2; else
+			if(tgtComsRt >= 82)  idx = 1; else idx = 0;
+
+		}else if(tgtPtrt < 81){  //유지율 81%미만
+			if(tgtComsRt >= 110) idx = 9; else
+			if(tgtComsRt >= 100) idx = 7; else
+			if(tgtComsRt >= 90)  idx = 5; else
+			if(tgtComsRt >= 85)  idx = 3; else
+			if(tgtComsRt >= 82)  idx = 2; else
+			if(tgtComsRt >= 81)  idx = 1; else idx = 0;
+
+		}
+	}else if(nthmm  >=  13){//13차월이상
+		if(tgtPtrt >= 98){//유지율 98%이상
+			if(tgtComsRt >= 125) idx = 9; else
+			if(tgtComsRt >= 115) idx = 7; else
+			if(tgtComsRt >= 105) idx = 5; else
+			if(tgtComsRt >= 100) idx = 3; else
+			if(tgtComsRt >= 95)  idx = 2; else
+			if(tgtComsRt >= 90)  idx = 1; else idx = 0;
+
+		}else if(tgtPtrt >= 95){//유지율 95%이상
+			if(tgtComsRt >= 123) idx = 9; else
+			if(tgtComsRt >= 113) idx = 7; else
+			if(tgtComsRt >= 103) idx = 5; else
+			if(tgtComsRt >= 98)  idx = 3; else
+			if(tgtComsRt >= 93)  idx = 2; else
+			if(tgtComsRt >= 88)  idx = 1; else idx = 0;
+
+		}else if(tgtPtrt >= 91){//유지율 91%이상
+			if(tgtComsRt >= 120) idx = 9; else
+			if(tgtComsRt >= 110) idx = 7; else
+			if(tgtComsRt >= 100) idx = 5; else
+			if(tgtComsRt >= 95)  idx = 3; else
+			if(tgtComsRt >= 90)  idx = 2; else
+			if(tgtComsRt >= 85)  idx = 1; else idx = 0;
+
+		}else if(tgtPtrt >= 86){//유지율 86%이상
+			if(tgtComsRt >= 117) idx = 9; else
+			if(tgtComsRt >= 107) idx = 7; else
+			if(tgtComsRt >= 97)  idx = 5; else
+			if(tgtComsRt >= 92)  idx = 3; else
+			if(tgtComsRt >= 87)  idx = 2; else
+			if(tgtComsRt >= 83)  idx = 1; else idx = 0;
+
+		}else if(tgtPtrt< 86){//유지율 86%미만
+			if(tgtComsRt >= 113) idx = 9; else
+			if(tgtComsRt >= 103) idx = 7; else
+			if(tgtComsRt >= 93)  idx = 5; else
+			if(tgtComsRt >= 88)  idx = 3; else
+			if(tgtComsRt >= 83)  idx = 2; else
+			if(tgtComsRt >= 81)  idx = 1; else idx = 0;
+
+		}
+	}else if(nthmm >=  4){//4차월이상
+
+		//201804 위촉자부터 다른 모집수수료율 테이블 적용
+		if(apmtYm<'201804') {
+			if(tgtPtrt >= 98){//유지율 98%이상
+				if(tgtComsRt >= 123) idx = 9; else
+				if(tgtComsRt >= 113) idx = 7; else
+				if(tgtComsRt >= 103) idx = 5; else
+				if(tgtComsRt >= 98)  idx = 3; else
+				if(tgtComsRt >= 93)  idx = 2; else
+				if(tgtComsRt >= 88)  idx = 1; else idx = 0;
+
+			}else if(tgtPtrt >= 95){//유지율 95%이상
+				if(tgtComsRt >= 120) idx = 9; else
+				if(tgtComsRt >= 110) idx = 7; else
+				if(tgtComsRt >= 100) idx = 5; else
+				if(tgtComsRt >= 95)  idx = 3; else
+				if(tgtComsRt >= 90)  idx = 2; else
+				if(tgtComsRt >= 85)  idx = 1; else idx = 0;
+
+			}else if(tgtPtrt < 95){//유지율 95%미만
+				if(tgtComsRt >= 117) idx = 9; else
+				if(tgtComsRt >= 107) idx = 7; else
+				if(tgtComsRt >= 97)  idx = 5; else
+				if(tgtComsRt >= 92)  idx = 3; else
+				if(tgtComsRt >= 87)  idx = 2; else
+				if(tgtComsRt >= 83)  idx = 1; else idx = 0;
+			}
+
+		} else {
+			if(tgtPtrt >= 98){//유지율 98%이상
+				if(tgtComsRt >= 113) idx = 7; else
+				if(tgtComsRt >= 103) idx = 5; else
+				if(tgtComsRt >= 98)  idx = 3; else idx = 0;
+
+			}else if(tgtPtrt >= 95){//유지율 95%이상
+				if(tgtComsRt >= 110) idx = 7; else
+				if(tgtComsRt >= 100) idx = 5; else
+				if(tgtComsRt >= 95)  idx = 3; else idx = 0;
+
+			}else if(tgtPtrt < 95){//유지율 95%미만
+				if(tgtComsRt >= 107) idx = 7; else
+				if(tgtComsRt >= 97)  idx = 5; else
+				if(tgtComsRt >= 92)  idx = 3; else idx = 0;
+			}
+		}
+
+	}else{  //4차월미만
+
+		//201804 위촉자부터 다른 모집수수료율 테이블 적용
+		if(apmtYm<'201804') {
+
+			if(tgtComsRt >= 120)     idx = 9; else
+				if(tgtComsRt >= 110)     idx = 8; else
+				if(tgtComsRt >= 100)     idx = 6; else
+				if(tgtComsRt >= 95)      idx = 4; else idx = 0;
+
+		}else{
+				if(tgtComsRt >= 110)     idx = 7; else
+				if(tgtComsRt >= 100)     idx = 5; else
+				if(tgtComsRt >= 95)      idx = 3; else idx = 0;
+		}
+
+
+	}
+
+	return tgtEvalNtcanp[idx];
+}
+
+/**
+ * 목표CANP 계산 - 하이브리드지점 (2020.04.07)
+ * @memberOf IsCommon.Biz
+ */
+IsCommon.Biz.getTgtCanp2 = function(nthmm, tgtPtrt, tgtComsRt, apmtYm){
+
+
+	var tgtEvalNtcanp = [0, 5500000, 8000000, 10000000, 11000000, 12000000, 13000000, 17000000, 18000000, 25000000];
+
+	if(nthmm  >=  25){//25차월이상
+		if(tgtPtrt >= 96){//유지율 96%이상
+			if(tgtComsRt >= 112) idx = 9; else
+			if(tgtComsRt >= 104) idx = 7; else
+			if(tgtComsRt >= 95) idx = 5; else
+			if(tgtComsRt >= 91) idx = 3; else
+			if(tgtComsRt >= 86)  idx = 2; else
+			if(tgtComsRt >= 82)  idx = 1; else idx = 0;
+
+		}else if(tgtPtrt >= 93){//유지율 93%이상
+			if(tgtComsRt >= 110) idx = 9; else
+			if(tgtComsRt >= 102) idx = 7; else
+			if(tgtComsRt >= 93) idx = 5; else
+			if(tgtComsRt >= 89) idx = 3; else
+			if(tgtComsRt >= 84)  idx = 2; else
+			if(tgtComsRt >= 80)  idx = 1; else idx = 0;
+
+		}else if(tgtPtrt >= 90){//유지율 90%이상
+			if(tgtComsRt >= 107) idx = 9; else
+			if(tgtComsRt >= 99) idx = 7; else
+			if(tgtComsRt >= 90) idx = 5; else
+			if(tgtComsRt >= 86)  idx = 3; else
+			if(tgtComsRt >= 81)  idx = 2; else
+			if(tgtComsRt >= 77)  idx = 1; else idx = 0;
+
+		}else if(tgtPtrt >= 87){//유지율 87%이상
+			if(tgtComsRt >= 104) idx = 9; else
+			if(tgtComsRt >= 96) idx = 7; else
+			if(tgtComsRt >= 87) idx = 5; else
+			if(tgtComsRt >= 83)  idx = 3; else
+			if(tgtComsRt >= 78)  idx = 2; else
+			if(tgtComsRt >= 74)  idx = 1; else idx = 0;
+
+		}else if(tgtPtrt >= 84){//유지율 84%이상
+			if(tgtComsRt >= 101) idx = 9; else
+			if(tgtComsRt >= 93) idx = 7; else
+			if(tgtComsRt >= 84)  idx = 5; else
+			if(tgtComsRt >= 80)  idx = 3; else
+			if(tgtComsRt >= 75)  idx = 2; else
+			if(tgtComsRt >= 72)  idx = 1; else idx = 0;
+
+		}else if(tgtPtrt >= 81){//유지율 81%이상
+			if(tgtComsRt >= 98) idx = 9; else
+			if(tgtComsRt >= 90) idx = 7; else
+			if(tgtComsRt >= 81)  idx = 5; else
+			if(tgtComsRt >= 77)  idx = 3; else
+			if(tgtComsRt >= 72)  idx = 2; else
+			if(tgtComsRt >= 71)  idx = 1; else idx = 0;
+
+		}else if(tgtPtrt < 81){  //유지율 81%미만
+			if(tgtComsRt >= 94) idx = 9; else
+			if(tgtComsRt >= 86) idx = 7; else
+			if(tgtComsRt >= 77)  idx = 5; else
+			if(tgtComsRt >= 73)  idx = 3; else
+			if(tgtComsRt >= 70)  idx = 2; else
+			if(tgtComsRt >= 70)  idx = 1; else idx = 0;
+
+		}
+	}else if(nthmm  >=  13){//13차월이상
+		if(tgtPtrt >= 98){//유지율 98%이상
+			if(tgtComsRt >= 109) idx = 9; else
+			if(tgtComsRt >= 101) idx = 7; else
+			if(tgtComsRt >= 92) idx = 5; else
+			if(tgtComsRt >= 88) idx = 3; else
+			if(tgtComsRt >= 83)  idx = 2; else
+			if(tgtComsRt >= 79)  idx = 1; else idx = 0;
+
+		}else if(tgtPtrt >= 95){//유지율 95%이상
+			if(tgtComsRt >= 107) idx = 9; else
+			if(tgtComsRt >= 99) idx = 7; else
+			if(tgtComsRt >= 90) idx = 5; else
+			if(tgtComsRt >= 86)  idx = 3; else
+			if(tgtComsRt >= 81)  idx = 2; else
+			if(tgtComsRt >= 77)  idx = 1; else idx = 0;
+
+		}else if(tgtPtrt >= 91){//유지율 91%이상
+			if(tgtComsRt >= 104) idx = 9; else
+			if(tgtComsRt >= 96) idx = 7; else
+			if(tgtComsRt >= 87) idx = 5; else
+			if(tgtComsRt >= 83)  idx = 3; else
+			if(tgtComsRt >= 78)  idx = 2; else
+			if(tgtComsRt >= 74)  idx = 1; else idx = 0;
+
+		}else if(tgtPtrt >= 86){//유지율 86%이상
+			if(tgtComsRt >= 101) idx = 9; else
+			if(tgtComsRt >= 93) idx = 7; else
+			if(tgtComsRt >= 84)  idx = 5; else
+			if(tgtComsRt >= 80)  idx = 3; else
+			if(tgtComsRt >= 75)  idx = 2; else
+			if(tgtComsRt >= 72)  idx = 1; else idx = 0;
+
+		}else if(tgtPtrt< 86){//유지율 86%미만
+			if(tgtComsRt >= 97) idx = 9; else
+			if(tgtComsRt >= 89) idx = 7; else
+			if(tgtComsRt >= 80)  idx = 5; else
+			if(tgtComsRt >= 76)  idx = 3; else
+			if(tgtComsRt >= 72)  idx = 2; else
+			if(tgtComsRt >= 70)  idx = 1; else idx = 0;
+
+		}
+	}else if(nthmm >=  4){//4차월이상
+
+		if(tgtPtrt >= 98){//유지율 98%이상
+			if(tgtComsRt >= 99) idx = 7; else
+			if(tgtComsRt >= 90) idx = 5; else
+			if(tgtComsRt >= 86)  idx = 3; else idx = 0;
+
+		}else if(tgtPtrt >= 95){//유지율 95%이상
+			if(tgtComsRt >= 96) idx = 7; else
+			if(tgtComsRt >= 87) idx = 5; else
+			if(tgtComsRt >= 83)  idx = 3; else idx = 0;
+
+		}else if(tgtPtrt < 95){//유지율 95%미만
+			if(tgtComsRt >= 93) idx = 7; else
+			if(tgtComsRt >= 84)  idx = 5; else
+			if(tgtComsRt >= 80)  idx = 3; else idx = 0;
+		}
+
+	}else{  //4차월미만
+
+		if(tgtComsRt >= 96)     idx = 7; else
+		if(tgtComsRt >= 87)     idx = 5; else
+		if(tgtComsRt >= 83)      idx = 3; else idx = 0;
+
+	}
+
+	return tgtEvalNtcanp[idx];
+}
+
+/**
+ * 해당년월을 포멧팅 하여 반환한다.
+ * @param str
+ * @memberOf IsCommon.Utils
+ */
+IsCommon.Utils.getYmFormat = function(ym, div){
+	if(tlc.Utils.isNotEmpty(ym) && ym.length == 6){
+		return ym.substr(0, 4) + div + ym.substr(4, 2);
+	} else {
+		return undefined;
+	}
+}
+
+
+
+/**
+ * 업적별 진도 정보 기존메타 매핑
+ * @memberOf ISITSSM006M.IntgPrg
+ */
+IsCommon.Utils.aliasMapping = function(prAchwPgrs){
+
+	var mappingData = {};
+
+	// 목표소득
+	mappingData.incmFlag = prAchwPgrs.incGoalEstYn;								// 소득목표설정여부
+	mappingData.incmStrtYm = prAchwPgrs.goalStrtYm;                             // 목표시작년월
+	mappingData.incmEndYm = prAchwPgrs.goalEndYm;                               // 목표종료년월
+	mappingData.incmCmip = prAchwPgrs.cmip;                                     // CMIP
+	mappingData.incmCanp = prAchwPgrs.canp;                                     // CANP
+	mappingData.incmPlcCnt = prAchwPgrs.bspNwcCc;                               // 계약건수
+	mappingData.incmTgtCmip = prAchwPgrs.goalCmip;                              // 목표CMIP
+	mappingData.incmTgtCanp = prAchwPgrs.goalCanp;                              // 목표CANP
+	mappingData.incmTgtPlcCnt = prAchwPgrs.goalConCc;                           // 목표계약건수
+	mappingData.incmCmipAchivRt = prAchwPgrs.cmipAchRt;                         // 목표CMIP달성률
+	mappingData.incmCanpAchivRt = prAchwPgrs.canpAchRt;                         // 목표CANP달성률
+	mappingData.incmPlcCntAchivRt = prAchwPgrs.ccAchRt;                         // 목표계약건수달성률
+
+	// 수수료율
+	mappingData.cmrtStrtYm = prAchwPgrs.comsRtStrtYm;                           // 수수료율시작년월
+	mappingData.cmrtEndYm = prAchwPgrs.comsRtEndYm;                             // 수수료율종료년월
+	mappingData.cmrtEvalNtcanp = prAchwPgrs.comsRtVluaNtcanp;                   // 수수료율평가정산CANP
+
+	// 고성과분기보너스
+	mappingData.highFlag = prAchwPgrs.hachrQuatBnYn;                            // 고성과분기보너스여부
+	mappingData.highStrtYm = prAchwPgrs.hachrQuatBnStrtYm;                      // 고성과분기보너스시작년월
+	mappingData.highEndYm = prAchwPgrs.hachrQuatBnEndYm;                        // 고성과분기보너스종료년월
+	mappingData.highEvalNtcanp = prAchwPgrs.hachrQuatBnVluaNtcanp;              // 고성과분기보너스평가정산CANP
+
+	// NEW FC 지원
+	mappingData.nwfcFlag = prAchwPgrs.nfcscYn;                                  // NewFC지원수수료여부
+	mappingData.nwfcStrtYm = prAchwPgrs.nfcscStrtYm;                            // NewFC지원수수료시작년월
+	mappingData.nwfcEndYm = prAchwPgrs.nfcscEndYm;                              // NewFC지원수수료종료년월
+
+	// (삭제)New Star Awards
+	mappingData.nwstFlag = prAchwPgrs.nsYn;                                     // NewStar여부
+	mappingData.nwstStrtYm = prAchwPgrs.nsStrtYm;                               // NewStar시작년월
+	mappingData.nwstEndYm = prAchwPgrs.nsEndYm;                                 // NewStar종료년월
+	mappingData.nwstCmip = prAchwPgrs.nsCmip;                                   // NewStar CMIP
+	mappingData.nwstCanp = prAchwPgrs.nsCanp;                                   // NewStar CANP
+	mappingData.nwstPlcCnt = prAchwPgrs.nsConCc;                                // NewStar계약건수
+	mappingData.nwstTgtCmip = prAchwPgrs.nsGoalCmip;                            // NewStar 목표 CMIP
+	mappingData.nwstTgtCanp = prAchwPgrs.nsGoalCanp;                            // NewStar 목표 CANP
+	mappingData.nwstTgtPlcCnt = prAchwPgrs.nsGoalConCc;                         // NewStar 목표 계약건수
+	mappingData.nwstCmipAchivRt = prAchwPgrs.nsCmipAchRt;                       // NewStar CMIP달성률
+	mappingData.nwstCanpAchivRt = prAchwPgrs.nsCanpAchRt;                       // NewStar CANP달성률
+	mappingData.nwstPlcCntAchivRt = prAchwPgrs.nsConCcAchRt;                    // NewStar 계약건수달성률
+
+	// Premier FC
+	mappingData.prfcFlag = prAchwPgrs.prmfcYn;                                  // PremierFC여부
+	mappingData.prfcStrtYm = prAchwPgrs.prmfcStrtYm;                            // PremierFC시작년월
+	mappingData.prfcEndYm = prAchwPgrs.prmfcEndYm;                              // PremierFC종료년월
+	mappingData.prfcCmip = prAchwPgrs.prmfcCmip;                                // PremierFC CMIP
+	mappingData.prfcCanp = prAchwPgrs.prmfcCanp;                                // PremierFC CANP
+	mappingData.prfcPlcCnt = prAchwPgrs.prmfcConCc;                             // PremierFC계약건수
+	mappingData.prfcTgtCmip = prAchwPgrs.prmfcGoalCmip;                         // PremierFC 목표 CMIP
+	mappingData.prfcTgtCanp = prAchwPgrs.prmfcGoalCanp;                         // PremierFC 목표 CANP
+	mappingData.prfcTgtPlcCnt = prAchwPgrs.prmfcGoalConCc;                      // PremierFC 목표 계약건수
+	mappingData.prfcCmipAchivRt = prAchwPgrs.prmfcCmipAchRt;                    // PremierFC CMIP달성률
+	mappingData.prfcCanpAchivRt = prAchwPgrs.prmfcCanpAchRt;                    // PremierFC CANP달성률
+	mappingData.prfcPlcCntAchivRt = prAchwPgrs.prmfcConCcAchRt;                 // PremierFC 계약건수달성률
+
+	// Lion
+	mappingData.lionFlag = prAchwPgrs.lionYn;                                   // Lion여부
+	mappingData.lionTgtType = prAchwPgrs.inqrDvsnNm;                            // Lion목표유형
+	mappingData.lionStrtYm = prAchwPgrs.lionStrtYm;                             // Lion시작년월
+	mappingData.lionEndYm = prAchwPgrs.lionEndYm;                               // Lion종료년월
+	mappingData.lionCmip = prAchwPgrs.lionCmip;                                 // Lion CMIP
+	mappingData.lionCanp = prAchwPgrs.lionCanp;                                 // Lion CANP
+	mappingData.lionPlcCnt = prAchwPgrs.lionConCc;                              // Lion계약건수
+	mappingData.lionTgtCmip = prAchwPgrs.lionGoalCmip;                          // Lion 목표 CMIP
+	mappingData.lionTgtCanp = prAchwPgrs.lionGoalCanp;                          // Lion 목표 CANP
+	mappingData.lionTgtPlcCnt = prAchwPgrs.lionGoalConCc;                       // Lion 목표 계약건수
+	mappingData.lionCmipAchivRt = prAchwPgrs.lionCmipAchRt;                     // Lion CMIP달성률
+	mappingData.lionCanpAchivRt = prAchwPgrs.lionCanpAchRt;                     // Lion CANP달성률
+	mappingData.lionPlcCntAchivRt = prAchwPgrs.lionConCcAchRt;                  // Lion 계약건수달성률
+
+	// Convention
+	mappingData.cnvtTims = prAchwPgrs.cnvtOrdr;                                 // Convention회차
+	mappingData.cnvtStrtYm = prAchwPgrs.cnvtStrtYm;                             // Convention시작년월
+	mappingData.cnvtEndYm = prAchwPgrs.cnvtEndYm;                               // Convention종료년월
+	mappingData.cnvtCmip = prAchwPgrs.cnvtCmip;                                 // Convention CMIP
+	mappingData.cnvtCanp = prAchwPgrs.cnvtCanp;                                 // Convention CANP
+	mappingData.cnvtPlcCnt = prAchwPgrs.cnvtConCc;                              // Convention계약건수
+	mappingData.cnvtTgtCmip = prAchwPgrs.cnvtGoalCmip;                          // Convention 목표 CMIP
+	mappingData.cnvtTgtCanp = prAchwPgrs.cnvtGoalCanp;                          // Convention 목표 CANP
+	mappingData.cnvtTgtPlcCnt = prAchwPgrs.cnvtGoalConCc;                       // Convention 목표 계약건수
+	mappingData.cnvtCmipAchivRt = prAchwPgrs.cnvtCmipAchRt;                     // Convention CMIP달성률
+	mappingData.cnvtCanpAchivRt = prAchwPgrs.cnvtCanpAchRt;                     // Convention CANP달성률
+	mappingData.cnvtPlcCntAchivRt = prAchwPgrs.cnvtConCcAchRt;                  // Convention 계약건수달성률
+
+	// 특별시책1,2
+	mappingData.spcPrmtn1Tims = prAchwPgrs.spcPromtnTitlNm1;                    // 특별시책제목1
+	mappingData.spcPrmtn1StrtYmd = prAchwPgrs.spcpoStrtYmd1;                    // 특별시책시작년월일1
+	mappingData.spcPrmtn1EndYmd = prAchwPgrs.spcpoEndYmd1;                      // 특별시책종료년월일1
+	mappingData.spcPrmtn1Cmip = prAchwPgrs.spcpoCmip1;                          // 특별시책CMIP1
+	mappingData.spcPrmtn1PlcCnt = prAchwPgrs.spcpoConCc1;                       // 특별시책계약건수1
+	mappingData.spcPrmtn1TgtCmip = prAchwPgrs.spcPromtnGoalCmip1;               // 특별시책목표 CMIP1
+	mappingData.spcPrmtn1TgtPlcCnt = prAchwPgrs.spcPromtnGoalCc1;               // 특별시책목표 계약건수1
+	mappingData.spcPrmtn1CmipAchivRt = prAchwPgrs.spcpoCmipAchRt1;              // 특별시책CMIP달성률1
+	mappingData.spcPrmtn1PlcCntAchivRt = prAchwPgrs.spcpoConCcAchRt1;           // 특별시책계약건수달성률1
+	mappingData.spcPrmtn2Tims = prAchwPgrs.spcPromtnTitlNm2;                    // 특별시책제목2
+	mappingData.spcPrmtn2StrtYmd = prAchwPgrs.spcpoStrtYmd2;                    // 특별시책시작년월일2
+	mappingData.spcPrmtn2EndYmd = prAchwPgrs.spcpoEndYmd2;                      // 특별시책종료년월일2
+	mappingData.spcPrmtn2Cmip = prAchwPgrs.spcpoCmip2;                          // 특별시책CMIP2
+	mappingData.spcPrmtn2PlcCnt = prAchwPgrs.spcpoConCc2;                       // 특별시책계약건수2
+	mappingData.spcPrmtn2TgtCmip = prAchwPgrs.spcPromtnGoalCmip2;               // 특별시책목표 CMIP2
+	mappingData.spcPrmtn2TgtPlcCnt = prAchwPgrs.spcPromtnGoalCc2;               // 특별시책목표 계약건수2
+	mappingData.spcPrmtn2CmipAchivRt = prAchwPgrs.spcpoCmipAchRt2;              // 특별시책CMIP달성률2
+	mappingData.spcPrmtn2PlcCntAchivRt = prAchwPgrs.spcpoConCcAchRt2;           // 특별시책계약건수달성률2
+	mappingData.spcPrmtn1Flag = prAchwPgrs.spcpoYn1;                            // 특별시책1여부
+	mappingData.spcPrmtn2Flag = prAchwPgrs.spcpoYn2;                            // 특별시책1여부
+
+	// 표준활동 보너스
+	mappingData.sabFlag = prAchwPgrs.stacBnYn;                                  // 표준활동보너스여부
+	mappingData.sabStrtYm = prAchwPgrs.stacStrtYm;                              // 표준활동보너스시작년월
+	mappingData.sabEndYm = prAchwPgrs.stacEndYm;                                // 표준활동보너스종료년월
+
+	// 보장성판매 보너스
+	mappingData.psbFlag = prAchwPgrs.pttySlnBnYn;                               // 보장성판매보너스여부
+	mappingData.psbStrtYm = prAchwPgrs.pttySlnBnStrtYm;                         // 보장성판매보너스시작년월
+	mappingData.psbEndYm = prAchwPgrs.pttySlnBnEndYm;                           // 보장성판매보너스종료년월
+
+	// 정착지원 보너스1,2
+	mappingData.sigb1Flag = prAchwPgrs.sttSuoBnYn1;                             // 정착지원보너스1여부
+	mappingData.sigb1StrtYm = prAchwPgrs.sttSuoBnStrtYm1;                       // 정착지원보너스1시작년월
+	mappingData.sigb1EndYm = prAchwPgrs.sttSuoBnEndYm1;                         // 정착지원보너스1종료년월
+	mappingData.sigb1EvalNtcanp = prAchwPgrs.sttSuoBnVluaNtcanp1;               // 정착지원보너스1평가정산CANP
+	mappingData.sigb2Flag = prAchwPgrs.sttSuoBnYn2;                             // 정착지원보너스2여부
+	mappingData.sigb2StrtYm = prAchwPgrs.sttSuoBnStrtYm2;                       // 정착지원보너스2시작년월
+	mappingData.sigb2EndYm = prAchwPgrs.sttSuoBnEndYm2;                         // 정착지원보너스2종료년월
+	mappingData.sigb2EvalNtcanp = prAchwPgrs.sttSuoBnVluaNtcanp2;               // 정착지원보너스1평가정산CANP
+
+
+
+
+	// Rookies 1,2
+	mappingData.rookies1Flag = prAchwPgrs.rkieYn1;                              // rookies1여부
+	mappingData.rookies2Flag = prAchwPgrs.rkieYn2;                              // rookies2 여부
+	mappingData.rookies1NbCnt = prAchwPgrs.rkieAcmlCc1;                         // rookies1누적건수
+	mappingData.rookies1Cmip = prAchwPgrs.rkieAcmlMnslInpFe1;                   // rookies1누적월납화보험료
+	mappingData.rookies1VrCmip = prAchwPgrs.rkieVariFactMnslInpFe1;             // rookies1변액계열월납화보험료
+	mappingData.rookies1MktgCnstCustCnt = prAchwPgrs.rkieMkcnsCc1;              // rookies1마케팅동의수
+	mappingData.rookies2MktgCnstCustCnt = prAchwPgrs.rkieMkcnsCc2;              // rookies2마케팅동의수
+	mappingData.rookies2NbCnt = prAchwPgrs.rkieAcmlCc2;                         // rookies2누적건수
+	mappingData.rookies2Cmip = prAchwPgrs.rkieAcmlMnslInpFe2;                   // rookies2누적월납화보험료
+	mappingData.rookies2VrCmip = prAchwPgrs.rkieVariFactMnslInpFe2;             // rookies2변액계열월납화보험료
+	mappingData.rookies1TgtSumNbCnt = prAchwPgrs.rkieGoalAcmlCc1;               // rookies1목표누적건수
+	mappingData.rookies1TgtSumCmip = prAchwPgrs.rkieGoalAcmlMnslInpFe1;         // rookies1목표누적월납화보험료
+	mappingData.rookies1TgtVrSumCmip = prAchwPgrs.rkieGoalVariFactMnslInpFe1;   // rookies1목표변액계열월납화보험료
+	mappingData.rookies1TgtMktgCnstCustCnt = prAchwPgrs.rkieGoalMkcnsCc1;       // rookies1목표마케팅동의수
+	mappingData.rookies2TgtSumNbCnt = prAchwPgrs.rkieGoalAcmlCc2;               // rookies2목표누적건수
+	mappingData.rookies2TgtSumCmip = prAchwPgrs.rkieGoalAcmlMnslInpFe2;         // rookies2목표누적월납화보험료
+	mappingData.rookies2TgtVrSumCmip = prAchwPgrs.rkieGoalVariFactMnslInpFe2;   // rookies2목표변액계열월납화보험료
+	mappingData.rookies2TgtMktgCnstCustCnt = prAchwPgrs.rkieGoalMkcnsCc2;       // rookies2목표마케팅동의수
+	mappingData.rookies1NbCntAchivRt = prAchwPgrs.rkieAcmlCcAchRt1;             // rookies1누적건수달성률
+	mappingData.rookies1CmipAchivRt = prAchwPgrs.rkieAcmlMnslInpFeAchRt1;       // rookies1누적월납화보험료달성률
+	mappingData.rookies1VrCmipAchivRt = prAchwPgrs.rkieVariFactMnslInpFeAchRt1; // rookies1변액계열월납화보험료달성률
+	mappingData.rookies1MktgCnstCustCntAchivRt = prAchwPgrs.rkieMkcnsCcAchRt1;  // rookies1마케팅동의수달성률
+	mappingData.rookies2NbCntAchivRt = prAchwPgrs.rkieAcmlCcAchRt2;             // rookies2누적건수달성률
+	mappingData.rookies2CmipAchivRt = prAchwPgrs.rkieAcmlMnslInpFeAchRt2;       // rookies2누적월납화보험료달성률
+	mappingData.rookies2VrCmipAchivRt = prAchwPgrs.rkieVariFactMnslInpFeAchRt2; // rookies2변액계열월납화보험료달성률
+	mappingData.rookies2MktgCnstCustCntAchivRt = prAchwPgrs.rkieMkcnsCcAchRt2;  // rookies2변액계열월납화보험료달성률
+	mappingData.rookies1StrtYm = prAchwPgrs.rkieStrtYm1;                        // rookies1시작년월
+	mappingData.rookies1EndYm = prAchwPgrs.rkieEndYm1;                          // rookies1종료년월
+	mappingData.rookies2StrtYm = prAchwPgrs.rkieStrtYm2;                        // rookies2시작년월
+	mappingData.rookies2EndYm = prAchwPgrs.rkieEndYm2;                          // rookies2종료년월
+
+	// SL승급(본인), SL자격유지(직할)
+	mappingData.slAchi1PlcCnt = prAchwPgrs.selfAchwDrinPrsCn;                   // SL본인업적 직도입인원
+	mappingData.slAchi1Canp = prAchwPgrs.selfAchwCanp;                          // SL본인업적 CANP
+	mappingData.slAchi1Cmip = prAchwPgrs.selfAchwMnslInpFe;                     // SL본인업적 월납화보험료
+	mappingData.slAchi2PlcCnt = prAchwPgrs.dictlAchwOrtnPrsCn;                  // SL직할업적 가동인원
+	mappingData.slAchi2Canp = prAchwPgrs.dictlAchwCanp;                         // SL직할업적 CANP
+	mappingData.slAchi2Cmip = prAchwPgrs.dictlAchwMnslInpFe;                    // SL직할업적 월납화보험료
+	mappingData.slAchi1TgtCmip = prAchwPgrs.selfAchwGoalMnslInpFe;              // SL본인업적 월납화보험료 목표
+	mappingData.slAchi1TgtCanp = prAchwPgrs.selfAchwGoalCanp;                   // SL본인업적 CANP 목표
+	mappingData.slAchi1TgtPlcCnt = prAchwPgrs.selfAchwGoalDrinPrsCn;            // SL본인업적 직도입인원 목표
+	mappingData.slAchi2TgtCmip = prAchwPgrs.dictlAchwGoalMnslInpFe;             // SL직할업적 월납화보험료 목표
+	mappingData.slAchi2TgtCanp = prAchwPgrs.dictlAchwGoalCanp;                  // SL직할업적 CANP 목표
+	mappingData.slAchi2TgtPlcCnt = prAchwPgrs.dictlAchwGoalOrtnPrsCn;           // SL직할업적 가동인원 목표
+	mappingData.slAchi1CmipAchivRt = prAchwPgrs.selfAchwMnslInpFeAchRt;         // SL본인업적 월납화보험료 달성률
+	mappingData.slAchi1CanpAchivRt = prAchwPgrs.selfAchwCanpAchRt;              // SL본인업적 CANP 달성률
+	mappingData.slAchi1PlcCntAchivRt = prAchwPgrs.selfAchwDrinPrsAchRt;         // SL본인업적 직도입인원 달성률
+	mappingData.slAchi2CmipAchivRt = prAchwPgrs.selfAchwMnslInpFeAchRt;         // SL직할업적 월납화보험료 달성률
+	mappingData.slAchi2CanpAchivRt = prAchwPgrs.dictlAchwCanpAchRt;             // SL직할업적 CANP 달성률
+	mappingData.slAchi2PlcCntAchivRt = prAchwPgrs.dictlAchwOrtnPrsAchRt;        // SL직할업적 가동인원 달성률
+	mappingData.slAchi1StrtYm = prAchwPgrs.selfAchwStrtYm;                      // SL본인업적 시작년월
+	mappingData.slAchi1EndYm = prAchwPgrs.selfAchwEndYm;                        // SL본인업적 종료년월
+	mappingData.slAchi2StrtYm = prAchwPgrs.dictlAchwStrtYm;                     // SL직할업적 시작년월
+	mappingData.slAchi2EndYm = prAchwPgrs.dictlAchwEndYm;                       // SL직할업적 종료년월
+	mappingData.slAchi1Flag = prAchwPgrs.selfAchwYn;                            // SL본인업적 여부
+	mappingData.slAchi2Flag = prAchwPgrs.dictlAchwYn;                           // SL직할업적 여부
+
+	return mappingData;
+}

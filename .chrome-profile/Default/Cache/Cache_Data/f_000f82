@@ -1,0 +1,1527 @@
+/**************************************************************************
+ * Project				: TLC
+ * File Name			: tlc.popup.js
+ * Description			: TLC Popup Javascript Library
+ * Author				: 박장용
+ * Date Created			: 2017.07.18
+ * -------------------------------------------------------------------------
+ *		변경No			변경일자			변경자			Description
+ * -------------------------------------------------------------------------
+ *		Ver 1.0			2017.07.18			박장용			Initialized
+ **************************************************************************/
+
+/**
+ * Popup Class
+ * @memberOf tlc.ui
+ */
+tlc.extend("ui.Popup",(function() {
+
+	var _public = {},
+	_private = {
+		isClosing : false	// 팝업 닫는 중 여부
+		, layerPopIdStack : {}	// 레이어 팝업 스택관리
+	};
+
+	/**
+	 * 호출 된 Popup List. Popup 객체를 담고 있는 배열.
+	 */
+	_private.popupList = [];
+
+	/**
+	 * Popup Id 객체를 담고 있는 배열.
+	 */
+	_private.popupIdList = [];
+
+	/**
+	 *
+	 */
+	_private.tlcPopup = {
+
+		$elet : null,
+		param : {},
+		resultData : null,
+		screenId : null,
+		Event : null,
+
+		/**
+		 * Popup 에서 사용할 이벤트 객체
+		 * @memberOf tlc.ui.Popup.init
+		 */
+		Event : {},
+
+		/**
+		 * Popup 생성을 한다.
+		 * @memberOf tlc.ui.Popup.init
+		 * @param {object} Popup 생성 시 설정 옵션값들
+		 * @param {object} Popup 객체
+		 */
+		create : function(_options) {
+
+			if(!!_options.$elet) {
+
+				this.$elet = _options.$elet.clone().removeClass("none").dialog(_options);
+			}
+
+			return this;
+		},
+
+		/**
+		 * Popup 객체를 다시 생성한다.
+		 * @memberOf tlc.ui.Popup.init
+		 * @param {object} Popup 생성 시 설정 옵션값들
+		 * @param {object} Popup 객체
+		 */
+		load : function(_options) {
+
+			this.$elet = _options.$elet.dialog(_options);
+		},
+
+		/**
+		 * Popup 오픈.
+		 * @memberOf tlc.ui.Popup.init
+		 */
+		open : function() {
+
+			this.$elet.dialog("open");
+		},
+
+		/**
+		 * Popup 닫기.
+		 * @memberOf tlc.ui.Popup.init
+		 */
+		close : function() {
+
+			this.$elet.dialog("close");
+		},
+
+		/**
+		 * Popup에서 부모에게 전달할 객체를 설정한다.
+		 * @memberOf tlc.ui.Popup.init
+		 * @param {object} data Popup에세 result 시킬 data
+		 */
+		setData : function(data) {
+
+			this.resultData = data;
+		},
+
+		/**
+		 * Popup에서 Result 이벤트 실행.
+		 * @memberOf tlc.ui.Popup.init
+		 * @param {object} data Popup에세 result 시킬 data
+		 */
+		resultClose : function(data) {
+
+			this.resultData = data;
+			// 전달 받은 값이 null 일 경우 초기화
+			if(!this.resultData) {
+
+				this.resultData = {};
+			}
+			this.close();
+		},
+
+		/**
+		 * Popup 파라미터 반환.
+		 * @memberOf tlc.ui.Popup.init
+		 */
+		getParam : function() {
+
+			return this.param;
+		},
+
+		/**
+		 * Popup의 이벤트를 정의한다.
+		 * @memberOf tlc.ui.Popup.init
+		 * @param {string} 이벤트명
+		 * @param {function} 콜백함수
+		 */
+		on : function(event, callback) {
+
+			this.Event = this.Event || {};
+
+			this.Event[event] = callback;
+		}
+	};
+
+	/**
+	 * 팝업 요소 생성 후 팝업 호출.
+	 * @param {object} 팝업 객체
+	 * @param {string} 팝업 내용
+	 */
+	_private.createPopupElement = function(ppObj, content, options) {
+
+		// 전달 파라메터 개인정보 적재
+		_private.processPopuConvParamIndvInfoLogLoad(ppObj, options);
+		
+		// Popup 부모 객체 생성
+		var $popupDiv = $(document.createElement("div"));
+		$popupDiv.append(content);
+
+		// title 설정.
+		if(!!options.title) {
+
+			$popupDiv.attr("title", options.title);
+		} else {
+
+			$popupDiv.attr("title", $popupDiv.find(".popupCont").attr("title"));
+		}
+		
+		// Dialog 오픈 시 최초 focus 제어를 위한 temp input
+		$popupDiv.prepend('<input type="button" style="height:0px;border:none;position:absolute;top:-300px" id="tmpPopupFocus" autofocus>');
+		
+		// body tag 마지막에 삽입
+		$("body").append($popupDiv);
+		
+		// 팝업 객체 설정.e
+		options.$elet = $popupDiv;
+		
+		// 팝업 객체 초기화.
+		ppObj.load(options);
+		
+	};
+	
+	/**
+	 * 전달 파라메터 개인정보 적재
+	 * @param {object} 팝업 객체
+	 * @param {object} 팝업 옵션
+	 */
+	_private.processPopuConvParamIndvInfoLogLoad = function(ppObj, options) {
+		
+		// 파라메터가 이벤트 객체가 들어올 경우 오류가 발생하더라도 무시하도록 조치
+		try{
+			// 로그인 상태이며, 파라메터가 있으며, 화면ID가 있을경우
+			if(tlc.Biz.isLogin() && Object.keys(ppObj.param).length > 0 && !!options.screenId) {
+				var scrnId = options.screenId;
+				
+				// workDt 설정을 위한 세팅
+				var scrnDate = tlc.Utils.getScrnDate()
+				var workDt = scrnDate.getFullYear();
+				workDt += "-";
+				workDt += tlc.Utils.lPad(String(scrnDate.getMonth() + 1), 2, "0");
+				workDt += "-";
+				workDt += tlc.Utils.lPad(String(scrnDate.getDate()), 2, "0");
+				workDt += " ";
+				workDt += tlc.Utils.lPad(String(scrnDate.getHours()), 2, "0");
+				workDt += ":";
+				workDt += tlc.Utils.lPad(String(scrnDate.getMinutes()), 2, "0");
+				workDt += ":";
+				workDt += tlc.Utils.lPad(String(scrnDate.getSeconds()), 2, "0");
+				workDt += ".";
+				workDt += tlc.Utils.rPad(String(scrnDate.getMilliseconds()), 3, "0");
+				
+				// 전달 파라메터 Json Stirng 구조로 전달
+				var jsonParam = JSON.stringify(ppObj.param);
+				var option = {
+					trId : "COCOMSM000M52C"
+						, jsonData : {
+							trId : scrnId.toUpperCase() + "R"	// 조회성으로 판단
+							, requestJson : jsonParam
+							, responseJson : jsonParam
+							, workDt : workDt
+						}
+					, indvInfoLogScrnId : scrnId.toLowerCase()
+					, isLoadingShow : false
+				};
+				
+				tlc.Ajax.send(option);
+			}
+		} catch(e){
+			tlc.Debug.log("processPopuConvParamIndvInfoLogLoad : 정상적인 파라메터 구조가 아닙니다.");
+		}
+	}
+
+	/**
+	 * Popup 객체를 생성 및 초기화 작업 후 Open 한다.
+	 * @memberOf tlc.ui.Popup
+	 * @param {object} Popup 생성 시 설정 옵션값들
+	 * @return {object}
+	 */
+	_public.open = function(options) {
+
+		// 팝업 허용 여부 체크
+		if(!!options.screenId && !!!options.isPopAllowed) {
+			// 현재 열려 있는 화면 내 팝업 허용 여부 체크
+			tlc.Biz.popExcpScrValidate(options.screenId, function(isPopExcpScrValidate){
+				if(!isPopExcpScrValidate){
+					return;
+				}
+				
+				_private.open(options);
+			});		
+		} else {
+			_private.open(options);
+		}
+		
+	}
+
+	/**
+	 * Popup 객체를 생성 및 초기화 작업 후 Open 한다.
+	 * @memberOf tlc.ui.Popup
+	 * @param {object} Popup 생성 시 설정 옵션값들
+	 * @return {object}
+	 */
+	_private.open = function(options) {
+		// -------- 탑으로 가기 버튼이 두개가 뜨는 현상 수정을 위한 코드 ---------
+		$('body').find(".btnTop").removeClass('on');
+		setTimeout(function () {
+			$('body').find(".btnTop").remove();
+		}, 1000);
+		// -----------------------------------------------------------------------
+
+		// iframe
+		if(tlc.Utils.isIframe() && !!!options.isSelfTaget) {
+			
+			parent.tlc.ui.Popup.open(options);
+			return;
+			
+		}
+
+		// 중복 방지
+		if(!!options.screenId && !options.isDupFlg) {
+
+			// 같은 화면 연속 Open 방지
+			if(_private.popupIdList.indexOf(options.screenId) === -1) {
+
+				_private.popupIdList.push(options.screenId);
+			} else {
+
+				return;
+			}
+		}
+		
+		if(!!!options.classes || (!!options.classes && options.classes["ui-dialog"] !== "alert")) {
+			// 팝업 오픈 전까지 loading bar
+			tlc.UI.loadingShow();
+		}
+
+		if(!!options.screenId) {
+
+			// 부모 스크롤 hidden
+			if(tlc.App.isApp()) {
+
+				$("body").data("scrollTop", $("body").scrollTop());
+				
+				if(tlc.Utils.isSmartPhone()) {
+					// 모바일일때
+					$("body").scrollTop(0);
+				} else {
+					// PC일때
+					$("html").scrollTop(0);
+				}
+
+				$("html, body").addClass("tabletScroll");
+			}
+		}
+
+		// 모바일일때
+		if(tlc.Utils.isSmartPhone()) {
+			if(options.type === "full") {
+
+				options.width = "100%";
+				options.height = "100%";
+
+				options.classes = {
+					"ui-dialog" : "full"
+				};
+			}else if(options.type === "fullBg") {
+				options.width = "100%";
+				options.height = "100%";
+
+				options.classes = {
+					"ui-dialog" : "fullBg"
+				};
+			} else if(options.type === "vw") {
+				options.classes = {
+					"ui-dialog" : "vw"
+				};
+			} else if(options.type === "vwRound") {
+				options.classes = {
+					"ui-dialog" : "vwRound"
+				};
+			} else if(options.type === "bottom") {
+				options.width = "100%";
+				options.height = "auto";
+
+				options.classes = {
+						"ui-dialog" : "bottom"
+				};
+			} else if (options.type === "omType04") {
+				options.width = "100%";
+				options.height = "100%";
+
+				options.classes = {
+					"ui-dialog" : "omType04"
+				}
+			} else if(options.type === "noti") {
+				options.width = "100%";
+				options.height = "auto";
+
+				options.classes = {
+					"ui-dialog" : "noti"
+				};
+
+			}
+		}
+
+
+		// 앱일 경우 키패드 때문에 timeout 설정
+		if(tlc.App.isApp()) {
+
+			setTimeout(function() {
+
+				_private.createPopup(options);
+			}, 300);
+		} else {
+
+			_private.createPopup(options);
+		}
+	}
+	
+	
+	/**
+	 * Popup 객체를 생성 및 초기화 작업 후 Open 한다.
+	 * @memberOf tlc.ui.Popup
+	 * @param {object} Popup 생성 시 설정 옵션값들
+	 * @return {object}
+	 */
+	_private.createPopup = function(options) {
+
+		// Popup 옵션 초기화
+		var _options = {
+			$elet : null				// Popup jQuery객체
+			, autoOpen : true			// 선언과 동시에 팝업 오픈 여부
+			, show : {					// Popup 오픈 이펙트
+				duration : 1
+			}
+			, hide : {					// Popup 닫기 이펙트
+				duration : 1
+			}
+			, modal : true				// background modal 처리
+			, width : "auto"			// Popup Width
+			, height : "auto"			// Popup Height
+			, closeOnEscape : false		// ESC키로 팝업 닫기 여부
+			, resizable : false			// 리사이즈 제공 여부
+			, classes : {}				// class 정의
+			, minWidth : 0				// 최소 width 사이즈
+			, minHeight : 0				// 최소 hieght 사이즈
+			, draggable : false			// 팝업 드래그 여부
+			, title : ""				// 팝업 타이틀
+			, closeText : '확인'		// 닫기 버튼 문구
+			, isCloseBtn : true			// 닫기 버튼 여부
+			, isHeaderDiv : true		// 헤더 영역 여부
+			, isScroll : true			// 스크롤 여부
+			, position : {				// position 위치
+				at : "center"
+				, collision : "fit"
+				, my : "center"
+			},
+			appendTo: null,
+            isSelfTaget: false,
+		}
+
+		// options 값 tradeProp 적용
+		for(var key in options){
+			if(typeof _options[key] !== "undefined"){
+				_options[key] = options[key];
+			}
+		}
+
+		// Popup 객체 복사 - 객체 참조 방지
+		var ppObj = tlc.Utils.clone(_private.tlcPopup);
+		var documentHeight = $(window).height();
+
+
+		// 팝업 높이가 100%일 경우
+		if(_options.height === "100%") {
+
+			_options.height = documentHeight;
+			// 팝업 드래그 false
+			_options.draggable = false;
+		}
+
+		// document 높이보다 팝업 높이가 높을 경우
+		if(documentHeight < _options.height) {
+
+			// document 높이보다 -20
+			_options.height = documentHeight - 20;
+		}
+
+		/**
+		 * Event 정의
+		 */
+		// 팝업 Close 전 이벤트
+		_options.beforeClose = function(event) {
+
+			// 팝업 닫는 중 true
+			_private.isClosing = true;
+			// list에 저장된 객체 삭제.
+			_private.popupList.pop();
+			_private.popupIdList.pop();
+			if(_private.popupList.length === 0) {
+
+				// 부모 스크롤 auto
+				if(tlc.App.isApp()) {
+
+					$("html, body").removeClass("tabletScroll");
+					$("body").scrollTop($("body").data("scrollTop"));
+				}
+			}
+		};
+
+		// 팝업 Close 시
+		_options.close = function() {
+
+			if(!!ppObj.$elet) {
+
+				// 팝업에서 정의한 이벤트가 있을 경우
+				if(!!ppObj.Event && !!ppObj.Event.close) {
+
+					var resultData = ppObj.Event.close();
+
+					if(!!resultData) {
+
+						ppObj.resultData = ppObj.Event.close();
+					}
+				}
+
+				// 화면에서 삭제
+				ppObj.$elet.remove();
+				// 팝업 닫힘 false
+				_private.isClosing = false;
+				// result 이벤트 발생 시 close 이벤트 발생을 막는다.
+				var isResultEvent = false;
+
+				// close 팝업 이벤트가 존재하고 result 이벤트가 없을 경우 실행.
+				if(!!options.Event && !!options.Event.result) {
+
+					if(!!ppObj.resultData) {
+
+						isResultEvent = true;
+						options.Event.result(ppObj.resultData);
+					}
+				}
+				// close 팝업 이벤트.
+				if(!!options.Event && !!options.Event.close && !isResultEvent) {
+
+					options.Event.close();
+				}
+			}
+
+			// 모바일일때
+			if(tlc.Utils.isSmartPhone()) {
+				$('html').removeClass('closeHidden');
+				$(".floatingArea").removeClass("up");
+				$(".btnTop").removeClass("on");
+
+				if (!!ppObj) {
+					var tmpLayerPopStack = _private.layerPopIdStack[ppObj.$elet.attr('id')];
+
+					if(!!tmpLayerPopStack) {
+						for(var i = 0; i <tmpLayerPopStack.length; i++) {
+							$('#' + tmpLayerPopStack[i]).remove();
+						}
+					}
+				}
+
+			}
+
+			// TODO : RD 뷰어 호출 후 exposeMask 생성
+			setTimeout(function() {
+
+				if($("#exposeMask").isExt()) {
+
+					$("#exposeMask").remove();
+				}
+			}, 1000);
+		};
+
+		// 팝업 Open 시
+		_options.open = function(event, ui) {
+
+			// UI init 초기화 여부(alert,confir 의 경우 팝업구성후 ui init 이벤트 실행안함.)
+			var isUiInitEvent = true;
+
+			// 팝업 오픈 후 loading bar 제거
+			tlc.UI.loadingHide();
+
+			// alert이나 confirm 팝업일 경우 X 버튼 삭제
+			if(!!_options.classes && _options.classes["ui-dialog"] === "alert") {
+				isUiInitEvent = false;
+				$(event.target).closest(".alert").find(".ui-button").remove();
+				
+				//Guid복사기능 추가
+				var copyText = $(event.target).find("p").text();
+				var copyRegex = /[a-zA-Z0-9\-]{37}/;
+				
+				if(copyRegex.test(copyText)) {
+					$(event.target).find("p").css("user-select", "all");
+					$(event.target).find("p").find("em").css("user-select", "all");
+//					$(event.target).find("p").off("click.clickClipBoard").on("click.clickClipBoard", function(){
+//						if(!!copyText.match(copyRegex)) {
+//							tlc.Biz.copyText(copyText.match(copyRegex)[0].replace("[","").replace("]",""));
+//						}
+//					});
+				}
+			} else if(!!options.screenId) {
+
+				// popup id 설정.
+				$(event.target).attr("id", "divPop_" + options.screenId);
+
+				// 부모 스크롤 hidden
+				if(tlc.App.isApp()) {
+					if(tlc.Utils.isSmartPhone()) {
+						// 모바일일때
+						$("body").scrollTop(0);
+					} else {
+						// PC일때
+						$("html").scrollTop(0);
+					}
+				}
+			} else if(!!options.$elet) {
+
+				// popup id 설정.
+				$(event.target).attr("id", "divPop_" + options.$elet.attr("id"));
+			}
+
+			// 닫기 버튼 여부
+			if(!_options.isCloseBtn) {
+
+				$(event.target).closest(".ui-dialog").find(".ui-button").remove();
+			}
+
+			// 헤더영역 여부
+			if(!_options.isHeaderDiv) {
+
+				$(event.target).closest(".ui-dialog").find(".ui-dialog-titlebar").remove();
+			}
+
+			// 스크롤 여부
+			if(!_options.isScroll) {
+				$(event.target).css({'overflow-y':'hidden'});
+			}
+
+			// list 페이징 class 추가
+			$(event.target).addClass("scroll-paging");
+
+			// 이벤트 정의
+			$(event.target).find("[data-popup=close]").off("click").on("click", function() {
+
+				ppObj.close();
+			});
+			
+			// 타이틀 이벤트 정의
+			if($(event.target).closest(".ui-dialog").find(".ui-dialog-title").isExt()) {
+				$(event.target).closest(".ui-dialog").find(".ui-dialog-title").data("screenNm", options.title);
+				$(event.target).closest(".ui-dialog").find(".ui-dialog-title").data("screenId", options.screenId);
+				
+				if(tlc.Utils.isNotEmpty(options.title)){
+					$(event.target).closest(".ui-dialog").find(".ui-dialog-title").off("click").on("click", function(){
+						var scrNm = $(this).data("screenNm");
+						var scrId = $(this).data("screenId").toUpperCase();
+						
+						if($(this).text() === scrId){
+							$(this).text(scrNm);
+						}else{
+							$(this).text(scrId);
+						}
+					});
+				}
+			}
+
+			// 메인(M)성 화면일 경우 팝업(P) 화면으로 변경
+			if($(event.target).find("#contents").isExt()) {
+
+				$(event.target).find("#contents").addClass("popupCont");
+				$(event.target).find("#contents").removeAttr("id");
+			}
+
+			// 팝업 객체를 list에 저장.
+			_private.popupList.push(ppObj);
+
+			if(!!options.Event && !!options.Event.open) {
+
+				options.Event.open(event.target);
+			}
+
+			// TODO : RD 뷰어 호출 후 exposeMask 생성
+			setTimeout(function() {
+
+				if($("#exposeMask").isExt()) {
+
+					$("#exposeMask").remove();
+				}
+			}, 1000);
+
+			// IOS일 경우 키패드 호출 후 화면 클릭 시 부드럽게 이동하기 위한 로직
+			if(tlc.Utils.isIOS() && tlc.App.isAppTablet()) {
+
+				$(event.target).closest(".ui-dialog").addClass("ios");
+			}
+
+			if(isUiInitEvent){
+				tlc.UI.init($(event.target));
+				
+				// 스마트일경우에만 모바일 init 초기화
+				if(tlc.Utils.isSmartPhone()){
+					$('html').addClass('closeHidden');
+
+					tlc.MBiz.ComEvnt.init($(event.target));
+				}
+
+				tlc.ready();
+			}
+		};
+
+		// 파라미터 설정.
+		ppObj.param = !!options.param ? options.param : {};
+		
+		ppObj.isSelfTaget = _options.isSelfTaget;
+
+		// screen id
+		var popupUrl, popupMethod = "POST";
+
+		if(!!options.screenId) {
+
+			popupUrl = options.screenId + ".mlv";
+		} else if(!!options.url) {
+
+			popupUrl = options.url;
+			popupMethod = "GET";
+		}
+
+		// 외부 파일 호출일 경우
+		if(!!popupUrl) {
+
+			var ajaxOption = {
+
+				url : popupUrl
+				, isLoadingShow : false
+				, method : popupMethod
+				, dataType : "html"
+				, successFunc : function(data) {
+
+					// 팝업 화면ID 설정
+					_options.screenId = options.screenId;
+					
+					// 팝업 요소 생성 후 팝업 호출
+					_private.createPopupElement(ppObj, data, _options);
+				}
+				, failureFunc : function(data) {
+
+					tlc.UI.loadingHide();
+
+					// 에러메세지가 있다면 팝업을 띄우지 않고 에러메세지만 alert.
+					var resText = data.responseText;
+					if (resText && $(resText).find('.errMsgBox').length > 0) {
+					   var errMsg = $(resText).find('.errMsgBox strong').eq(0).text().trim();
+
+					   tlc.UI.alert(errMsg);
+					   return;
+					}
+
+					// 팝업 요소 생성 후 팝업 호출
+					_private.createPopupElement(ppObj, data.responseText, _options);
+				}
+				, error : function() {
+
+					tlc.UI.loadingHide();
+				}
+			};
+			if(popupMethod === 'GET'){
+				ajaxOption.data = 'dummy';
+			}
+			tlc.Ajax.send(ajaxOption);
+		} else {
+			// 내부 팝업 호출 대상이 body 요소에 있을 경우
+			if($("body").find(_options.$elet).isExt()) {
+
+				// 팝업 객체 생성
+				ppObj.create(_options);
+			} else {
+
+				$("body").append(_options.$elet.clone().removeClass("none"));
+
+				_options.$elet = $("body").find(">div").last();
+
+				ppObj.load(_options);
+			}
+		}
+	};
+
+	/**
+	 * Popup 닫기.
+	 * @memberOf tlc.ui.Popup
+	 */
+	_public.close = function() {
+		var ppObj = _private.popupList[_private.popupList.length - 1];
+
+		// 모바일일때
+		if(tlc.Utils.isSmartPhone()) {
+			$('html').removeClass('closeHidden');
+			$(".floatingArea").removeClass("up");
+			$(".btnTop").removeClass("on");
+
+			if (!!ppObj) {
+				var tmpLayerPopStack = _private.layerPopIdStack[ppObj.$elet.attr('id')];
+
+				if(!!tmpLayerPopStack) {
+					for(var i = 0; i <tmpLayerPopStack.length; i++) {
+						$('#' + tmpLayerPopStack[i]).remove();
+					}
+				}
+			}
+		}
+
+		// iframe
+		if(tlc.Utils.isIframe()) {
+
+			if(!!!tlc.ui.Popup.isSelfTaget()) {
+				parent.tlc.ui.Popup.close();
+				return;
+			}
+			
+		}
+
+		// 팝업 닫는 중이 아닐 경우
+		if(!_private.isClosing) {
+
+			if(!!_private.popupList[_private.popupList.length - 1]) {
+
+				// 현재 호출된 팝업 중 마지막에 호출된 팝업 close
+				_private.popupList[_private.popupList.length - 1].close();
+			}
+		}
+	};
+
+	/**
+	 * 모든 Popup 닫기.
+	 * @memberOf tlc.ui.Popup
+	 */
+	_public.closeAll = function() {
+
+		// iframe
+		if(tlc.Utils.isIframe()) {
+
+			parent.tlc.ui.Popup.closeAll();
+
+			return;
+		}
+
+		var len = _private.popupList.length;
+
+		// 현재 호출된 모든 팝업 close
+		for(var i = len - 1; i >= 0; i--) {
+
+			_private.popupList[i].close();
+		}
+	};
+
+	/**
+	 * Popup 닫기.
+	 * @memberOf tlc.ui.Popup
+	 */
+	_public.popupList = function() {
+
+		return _private.popupList;
+	};
+
+	/**
+	 * 부모에서 전달 받은 파라미터를 반환한다.
+	 * @memberOf tlc.ui.Popup
+	 */
+	_public.getParam = function() {
+
+		// iframe
+		if(tlc.Utils.isIframe() && !!!tlc.ui.Popup.isSelfTaget()) {
+
+			return parent.tlc.ui.Popup.getParam();
+
+		} else if(_private.popupList.length === 0) {
+
+			return null;
+		}
+
+		// 현재 호출된 팝업 중 마지막에 호출된 팝업 close
+		return _private.popupList[_private.popupList.length - 1].getParam();
+	};
+
+	/**
+	 * Popup에서 Result 이벤트 실행.
+	 * @memberOf tlc.ui.Popup
+	 * @param {object} 부모창에 넘길 데이터 객체
+	 */
+	_public.resultClose = function(data) {
+
+		var ppObj = _private.popupList[_private.popupList.length - 1];
+
+		// 모바일일때
+		if(tlc.Utils.isSmartPhone()) {
+			$('html').removeClass('closeHidden');
+			$(".floatingArea").removeClass("up");
+			$(".btnTop").removeClass("on");
+
+			var tmpLayerPopStack = _private.layerPopIdStack[ppObj.$elet.attr('id')];
+
+			if(!!tmpLayerPopStack) {
+				for(var i = 0; i <tmpLayerPopStack.length; i++) {
+					$('#' + tmpLayerPopStack[i]).remove();
+				}
+			}
+		}
+
+		// iframe
+		if(tlc.Utils.isIframe()) {
+
+			if(!!!tlc.ui.Popup.isSelfTaget()) {
+				parent.tlc.ui.Popup.resultClose(data);
+				return;
+			}
+						
+		}
+
+		// 팝업 닫는 중이 아닐 경우
+		if(!_private.isClosing) {
+
+			// 현재 호출된 팝업 중 마지막에 호출된 팝업 close
+			return _private.popupList[_private.popupList.length - 1].resultClose(data);
+		}
+	};
+
+	/**
+	 * Popup에서 Result 이벤트 실행.
+	 * @memberOf tlc.ui.Popup
+	 * @param {object} 여러 팝업 창이 뜰 경우 최종 부모창에 넘길 데이터 객체
+	 */
+	_public.resultCloseAll = function(data) {
+		var len = _private.popupList.length;
+
+		// 현재 호출된 모든 팝업 close
+		for(var i = len - 1; i >= 0; i--) {
+            i == 0 ? _private.popupList[i].resultClose(data) : _private.popupList[i].close();
+		}
+	};
+
+	/**
+	 * Popup에서 Result 이벤트 실행.
+	 * @memberOf tlc.ui.Popup
+	 */
+	_public.get = function() {
+
+		// iframe
+		if(tlc.Utils.isIframe()) {
+
+			parent.tlc.ui.Popup.get();
+
+			return;
+		}
+
+		// 현재 호출된 팝업 중 마지막에 호출된 팝업 close
+		return _private.popupList[_private.popupList.length - 1];
+	};
+
+	/**
+     * 현재 영역 팝업 여부
+     */
+    _public.isSelfTaget = function() {
+        // self target 시 팝업 객체 변경
+        if(!!tlc.ui.Popup.popupList()
+           && tlc.ui.Popup.popupList().length > 0
+           && !!tlc.ui.Popup.popupList()[0].isSelfTaget) {
+            return true;
+        }
+
+        return false;
+    }
+    
+	/**
+	 * Popup의 이벤트를 정의한다.
+	 * @memberOf tlc.ui.Popup
+	 * @param {string} 이벤트명
+	 * @param {function} 콜백함수
+	 */
+	_public.on = function(event, callback) {
+
+		// iframe
+		if(tlc.Utils.isIframe()) {
+
+			parent.tlc.ui.Popup.on(event, callback);
+
+			return;
+		}
+
+		var ppObj = _private.popupList[_private.popupList.length - 1];
+
+		if(!!ppObj) {
+
+			ppObj.on(event, callback);
+		}
+	};
+
+	/**
+	 * ReportDesigner Viewer Popup을 Open 한다.
+	 * @memberOf tlc.ui.Popup
+	 * @param {object} Popup 생성 시 설정 옵션값들
+	 */
+	_public.openRDViewer = function(options) {
+
+		if(!!options.isExe) {
+			// EXE 버전일때
+			tlc.library.Rd.openPreview(options);
+		} else {
+			// 리포트 호출 URL
+			options.serverUrl = tlc.Constants.get("RD.reportUrl");
+			
+			var optScreenId = "cocomsm010p";
+			
+			if(options.isPrnPopu) {
+				// 출력 팝업 호출일때
+				optScreenId = "cocomsm018p";
+			}
+
+			var _options = {
+				screenId : optScreenId
+				//, width: 900
+				//, height: 800
+				, title: "Report Viewer"
+				, param : options
+				, Event : options.Event
+			};
+
+
+			if(tlc.Utils.isSmartPhone()){
+				// 스마트폰
+				_options.type = "full";
+			} else {
+				// 태블릿
+				_options.width 		=  1552;
+				_options.height 	=  900;
+				//_options.classes 	=  {"ui-dialog" : "full"};
+			}
+
+			tlc.ui.Popup.open(_options);
+		}
+	};
+
+	/**
+	 * 전자청약 Viewer Popup을 Open 한다.
+	 * @memberOf tlc.ui.Popup
+	 * @param {object} Popup 생성 시 설정 옵션값들
+	 */
+	_public.openEappViewer = function(options) {
+
+		// 리포트 호출 URL
+		options.eappUrl 		= tlc.Constants.get("RD.eappUrl");
+		options.isOmnEappSave 	= false;
+
+		var _options = {
+			screenId 		: "cocomsm034p"
+			, title			: "전자청약"
+			, isCloseBtn 	: false
+			, isHeaderDiv 	: false
+			, param 		: options
+		};
+
+		if(tlc.Utils.isSmartPhone()){
+			// 스마트폰
+			_options.type = "full";
+		} else {
+			// 태블릿
+			_options.width =  "100%";
+			_options.height =  "100%";
+			_options.classes =  {"ui-dialog" : "full"};
+		}
+
+		if(!!options.Event && !!options.Event.result) {
+			_options.Event = {
+				result : options.Event.result
+			};
+		}
+
+		tlc.ui.Popup.open(_options);
+	};
+
+	/**
+	 * pdf Viewer Popup을 Open 한다.
+	 * @memberOf tlc.ui.Popup
+	 * @param {object} Popup 생성 시 설정 옵션값들
+	 */
+	_public.openPdfViewer = function(options) {
+
+		// PDF 호출 URL
+		options.pdfUrl 		= tlc.Constants.get("RD.pdfUrl");
+
+		var _options = {
+			screenId 		: "cocomsm037p"
+			, title			: "PDF"
+//			, isCloseBtn 	: false
+//			, isHeaderDiv 	: false
+			, param 		: options
+		};
+
+		if(tlc.Utils.isSmartPhone()){
+			// 스마트폰
+			_options.type = "full";
+		} else {
+			// 태블릿
+			_options.width =  "100%";
+			_options.height =  "100%";
+			_options.classes =  {"ui-dialog" : "full"};
+		}
+
+		if(!!options.Event && !!options.Event.result) {
+			_options.Event = {
+				result : options.Event.result
+			};
+		}
+
+		tlc.ui.Popup.open(_options);
+	};
+
+	/**
+	 * exe Viewer Popup을 Open 한다.
+	 * @memberOf tlc.ui.Popup
+	 * @param {object} Popup 생성 시 설정 옵션값들
+	 */
+	_public.openExeViewer = function(options) {
+
+		return tlc.library.Rd.openPreview(options);
+	};
+
+
+	/**
+	 * 옴니 전자문서생성  Viewer Popup을 Open 한다.
+	 * @memberOf tlc.ui.Popup
+	 * @param {object} Popup 생성 시 설정 옵션값들
+	 */
+	_public.openOmnEappSaveViewer = function(options) {
+
+		// 리포트 호출 URL
+		options.eappUrl 		= tlc.Constants.get("RD.eappUrl2");
+		options.isOmnEappSave 	= true;
+
+		var _options = {
+			screenId 		: "cocomsm034p"
+			, title			: "옴니 전자문서 생성"
+			, isCloseBtn 	: false
+			, isHeaderDiv 	: false
+			, param 		: options
+		};
+
+		if(tlc.Utils.isSmartPhone()){
+			// 스마트폰
+			_options.type = "full";
+		} else {
+			// 태블릿
+			_options.width =  "100%";
+			_options.height =  "100%";
+			_options.classes =  {"ui-dialog" : "full"};
+		}
+		
+		// 수동 팝업 감추기
+		if(!!options.isManualPopuHide) {
+			_options.width =  "0%";
+			_options.height =  "0%";
+			
+			if(tlc.Utils.isSmartPhone()){
+				// 스마트폰 일때
+				_options.type = "";
+			}
+		}
+
+		if(!!options.Event && !!options.Event.result) {
+			_options.Event = {
+				result : options.Event.result
+			};
+		}
+
+		tlc.ui.Popup.open(_options);
+	};
+	
+	/**
+	 * 옴니 전자문서 미리보기 Viewer Popup을 Open 한다.
+	 * @memberOf tlc.ui.Popup
+	 * @param {object} Popup 생성 시 설정 옵션값들
+	 */
+	_public.openEappPrvwViewer = function(options) {
+
+		// 리포트 호출 URL
+		options.eappUrl 		= tlc.Constants.get("RD.eappUrl3");
+		options.isOmnEappPrvw 	= true;
+
+		var _options = {
+			screenId 		: "cocomsm034p"
+			, title			: "옴니 전자문서 생성"
+			, isCloseBtn 	: false
+			, isHeaderDiv 	: false
+			, isForcedAjax	: true // 보이는시 ajax 양쪽 호출 부분(RD 관련 팝업은 기본으로)
+			, param 		: options
+		};
+
+		if(tlc.Utils.isSmartPhone()){
+			// 스마트폰
+			_options.type = "full";
+		} else {
+			// 태블릿
+			_options.width =  "100%";
+			_options.height =  "100%";
+			_options.classes =  {"ui-dialog" : "full"};
+		}
+		
+		// 수동 팝업 감추기
+		if(!!options.isManualPopuHide) {
+			_options.width =  "0%";
+			_options.height =  "0%";
+			
+			if(tlc.Utils.isSmartPhone()){
+				// 스마트폰 일때
+				_options.type = "";
+			}
+		}
+
+		if(!!options.Event && !!options.Event.result) {
+			_options.Event = {
+				result : options.Event.result
+			};
+		}
+
+		tlc.ui.Popup.open(_options);
+	};	
+
+	/**
+     * AI LICO
+     * @memberOf comlib.popup
+     */
+    _public.openLicoAi = function(options) {
+        let _options = {
+           width: '100%'
+           , height: '100%'
+           , screenId : ''
+           //, appendTo : '#contents'
+           , appendTo : null
+           , isSelfTaget : true
+           , isHeaderDiv : false
+           , param : {}
+           , Event: {
+                 open: function (target) {
+
+                 },
+             }
+        }
+
+        // options 값 _options 적용
+        for (let key in options) {
+            if (typeof _options[key] !== 'undefined' ) {
+                _options[key] = options[key];
+            }
+        }
+
+        // open 이벤트 높이 재정의
+        _options.Event.open = function(target) {
+            var height = $(document).outerHeight(true);
+            $(target).css({
+                "padding":"0",
+                "border-radius":"0",
+                "height":`${height}px`
+            });
+        }
+
+        // headerWrap 부분
+		var $_header = $('.headerWrap');
+		if(tlc.Utils.isIframe()) {
+			$_header = parent.$('.headerWrap');
+		}
+
+		$_header.removeClass('hide');
+        
+        tlc.ui.Popup.open(_options);
+    }
+    
+	/**
+	 * 팝업내에 요소를 JQuery 셀렉터로 변환하여 반환한다.
+	 * @memberOf tlc.ui.Popup
+	 * @param {string} JQuery 셀렉터 사용을 위한 요소
+	 */
+	_public.$ = function(elet) {
+
+		if(tlc.Utils.isIframe()) {
+
+			return $(elet, window.parent.document);
+		} else {
+
+			return $(elet);
+		}
+	};
+
+	/**
+	 * layer 객체를 생성 및 초기화 작업 한다.
+	 * @memberOf tlc.ui.Popup
+	 */
+	_public.layerInit = function() {
+		var layerTag = 'div[data-ui-layerpop]';
+
+		if($(layerTag).length == 0){
+			return;
+		}
+
+		// Component 내 모든 이벤트 Clear
+		// TODO 기능 재확인
+		var $layers = $(layerTag);
+		var $layer;
+
+		$layers.each(function() {
+			$layer = $(this);
+
+			var dataUiLayerPop = $layer.attr('data-ui-layerpop');
+			if($layer.attr('data-ui-layerpop-id') == undefined) {
+
+				if($layer.closest('div.ui-dialog-content').isExt()) {
+					// 팝업
+					var parentPopid = $layer.closest('div.ui-dialog-content').attr('id');
+					if(!!!_private.layerPopIdStack[parentPopid]) {
+						_private.layerPopIdStack[parentPopid] = [];
+					}
+
+					// 레이어 팝업 스택관리(삭제용)
+					_private.layerPopIdStack[parentPopid].push('divLayer_'+ dataUiLayerPop);
+					_private.layerPopIdStack[parentPopid].push('divLayerDim_'+ dataUiLayerPop);
+				}
+
+				$layer.attr('data-ui-layerpop-id', 'id_' + dataUiLayerPop);
+
+				var htmlTag = [
+				               '<div id="divLayer_'+dataUiLayerPop+'" tabindex="-1" role="dialog" style="display: none !important; height: auto; width: 100%; z-index: 101;" class="ui-dialog ui-widget ui-widget-content ui-front" aria-describedby="ui-id-1" aria-labelledby="ui-id-2">'
+				               ,'	<div class="ui-dialog-titlebar ui-corner-all ui-widget-header ui-helper-clearfix">'
+				               ,'	<span class="ui-dialog-title"></span>'
+				               ,'	<button type="button" class="ui-button ui-corner-all ui-widget ui-button-icon-only ui-dialog-titlebar-close" title="Close">'
+				               ,'		<span class="ui-button-icon ui-icon ui-icon-closethick"></span>'
+				               ,'		<span class="ui-button-icon-space"> </span>'
+				               ,'		Close</button>'
+				               ,'	</div>'
+				               ,'	<div id="divLayerContent_'+dataUiLayerPop+'" class="ui-dialog-content ui-widget-content scroll-paging" style="width: auto; min-height: 0px; max-height: none; height: auto;">'
+				               ,'		<input type="button" style="height:0px;border:none;position:absolute;top:-300px">'
+				               ,'	</div>'
+				               ,'</div>'
+				               ];
+
+				$('body').append(htmlTag.join(''));
+
+				var $newLayer = $('#divLayer_'+dataUiLayerPop);
+
+				var $tagClone = $layer.clone(true);
+				$newLayer.find('#divLayerContent_'+dataUiLayerPop).append($tagClone);
+				$newLayer.find('#divLayerContent_'+dataUiLayerPop).find('.popupCont').removeClass('none');
+
+				// 기존 html 삭제
+				$layer.remove();
+
+				// 달력 초기화
+				$newLayer.find('.hasDatepicker').each(function(iData, idx){
+					$(this).removeClass('hasDatepicker');
+					$(this).next('button.ui-datepicker-trigger').remove();
+				})
+
+				tlc.UI.init($newLayer);
+
+				// 스마트일경우에만 모바일 init 초기화
+				if(tlc.Utils.isSmartPhone()){
+					tlc.MBiz.ComEvnt.init($newLayer);
+				}
+			}
+		});
+	};
+
+	/**
+	 * layer 객체를 open 한다.
+	 * @memberOf tlc.ui.Popup
+	 */
+	_public.layerOpen = function(options) {
+		_private.layerOpen(options);
+	}
+
+	/**
+	 * layer 객체를 open 한다.
+	 * @memberOf tlc.ui.Popup
+	 */
+	_private.layerOpen = function(options) {
+		// Popup 옵션 초기화
+		var _options = {
+			layerId : ''
+			, width : 'auto'			// Popup Width
+			, height : 'auto'		// Popup Height
+			, title : ''			// 팝업 타이틀
+			, classes : ''			// class 정의
+			, type : 'full'
+			, Event : {}
+			, isCloseBtn : true			// 닫기 버튼 여부
+			, isHeaderDiv : true		// 헤더 영역 여부
+		}
+
+		// options 값 tradeProp 적용
+		for(var key in options) {
+			if(typeof _options[key] !== 'undefined') {
+				_options[key] = options[key];
+			}
+		}
+
+		$layer = $('#divLayer_'+ _options.layerId);
+
+		// 타이틀
+		$layer.find('.ui-dialog-title').text(_options.title);
+
+		var scrollHeight = $(window).scrollTop();
+		$layer.attr('data-cmnn-parent-scroll-height', scrollHeight);
+
+		$('html').addClass('closeHidden');
+
+		if(tlc.Utils.isSmartPhone()){
+			if(_options.type === "full") {
+				_options.width = "100%";
+				_options.height = "100%";
+				_options.classes = 'full';
+			}else if(_options.type === "fullBg") {
+				_options.width = "100%";
+				_options.height = "100%";
+				_options.classes = 'fullBg';
+			} else if(_options.type === "vw") {
+				_options.classes = 'vw';
+			} else if(_options.type === "bottom") {
+				_options.width = "100%";
+				_options.height = "auto";
+				_options.classes = "bottom"
+			} else if (_options.type === "omType04") {
+				_options.width = "100%";
+				_options.height = "100%";
+				_options.classes = "omType04";
+			} else if(_options.type === "vwRound") {
+				_options.height = "auto";
+				_options.classes = "vwRound";
+			}
+		} else {
+			// PC 일떄
+			_options.type = "pc";
+		}
+
+
+		// style / class 변경
+		$layer.css('width', _options.width);
+		$layer.css('height', _options.height);
+		$layer.addClass(_options.classes) ;
+
+		// vw 팝업 위치 계산
+		var disPlayCss = "block";
+		if(_options.type === "vw" || _options.type === "vwRound" || _options.type === "pc") {
+			var vTop = Math.max(0, (window.innerHeight / 2) - ($layer.height() / 2) + document.body.scrollTop);
+			var vLeft = Math.max(0, (document.body.clientWidth / 2) - ($layer.width() / 2) + document.body.scrollLeft);
+
+			if(!tlc.Utils.isSmartPhone()){
+				// PC 일때
+				vTop = Math.max(150, (window.innerHeight / 2) - ($layer.height() / 2) + document.body.scrollTop);
+			}
+
+			$layer.css('top', vTop + 'px');
+			$layer.css('left', vLeft + 'px');
+		} else if(_options.type === "bottom") {
+			//$layer.attr('style', 'height: auto !important; width:100% !important;');
+			disPlayCss = "flex";
+		}
+
+		if($('body').find('#divLayerDim_'+ _options.layerId).length == 0){
+			$('body').append('<div id="divLayerDim_'+ _options.layerId+'" class="ui-widget-overlay ui-front" style="z-index: 100;"></div>');
+		}
+
+		// 닫기 버튼 여부
+		if(!_options.isCloseBtn) {
+			$layer.closest(".ui-dialog").find(".ui-button").remove();
+		}
+
+		// 헤더영역 여부
+		if(!_options.isHeaderDiv) {
+			$layer.closest(".ui-dialog").find(".ui-dialog-titlebar").remove();
+		}
+
+
+		// z-index 수정
+		var zIndex = $layer.closest('body').find('.ui-dialog').last().index();
+		if($layer.closest('body').find('.ui-dialog[style*=block]').length >0 ){
+			zIndex = zIndex + $layer.closest('body').find('.ui-dialog[style*=block]').length;
+		}
+		$layer.css('z-index', 100 + zIndex);
+		$('#divLayerDim_'+_options.layerId).css('z-index', 99 + zIndex);
+
+		// show
+		$layer.addClass('ui-widget-content');
+		$layer.css('display', disPlayCss);
+
+		// open 팝업 이벤트.
+		if(!!options.Event && !!options.Event.open) {
+			options.Event.open();
+		}
+
+		// 닫기 이벤트
+		$layer.find('button.ui-dialog-titlebar-close').off('click').on('click', function(){
+			_private.layerClose(_options);
+		});
+
+		// 닫기 이벤트
+		$layer.find('[data-layer-popup=close]').off('click').on('click', function(){
+			_private.layerClose(_options);
+		});
+
+		// 스마트일경우에만 모바일 headerScrollFix 재선언
+		if(tlc.Utils.isSmartPhone()){
+			tlc.MBiz.ComEvnt.headerScrollFix();
+		} else {
+			var layerTitleBarHeight = $layer.find(".ui-dialog-titlebar").height();
+			$('#divLayerContent_'+ _options.layerId).css("height", _options.height - layerTitleBarHeight);
+		}
+	}
+
+	/**
+	 * layer 객체를 open 한다.
+	 * @memberOf tlc.ui.Popup
+	 */
+	_public.layerClose = function(options) {
+		_private.layerClose(options);
+	}
+
+	/**
+	 * layer 객체를 open 한다.
+	 * @memberOf tlc.ui.Popup
+	 */
+	_private.layerClose = function(options) {
+
+		$(window).scrollTop($('#divLayer_'+options.layerId).attr('data-cmnn-parent-scroll-height'));
+
+		// 스크롤 최상위로 올림
+		$('#divLayer_'+options.layerId).scrollTop(0);
+
+		// hide
+		$('#divLayerDim_'+options.layerId).remove();
+		$('#divLayer_'+options.layerId).removeClass('ui-widget-content');
+
+		$('#divLayer_'+options.layerId).css('display', 'none');
+
+		// close 팝업 이벤트.
+		if(!!options.Event && !!options.Event.close) {
+			options.Event.close();
+		}
+
+		var isPopYn = false;
+		$('.ui-dialog').each(function(idx, iData){
+			if($(this).css('display') !== 'none') {
+				isPopYn = true;
+			}
+		});
+
+		// 메인 화면일 경우에만 closeHidden class 삭제
+		if(!isPopYn) {
+			$('html').removeClass('closeHidden');
+			$('body').removeAttr('style');
+		}
+
+		$(".floatingArea").removeClass("up");
+		$(".btnTop").removeClass("on");
+	}
+
+	return _public;
+})());

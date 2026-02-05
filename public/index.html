@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>인트라넷 봇 관리자</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif; background: #f5f5f5; padding: 20px; }
+        .container { max-width: 1200px; margin: 0 auto; background: white; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 30px; border-radius: 10px 10px 0 0; }
+        .header h1 { font-size: 28px; margin-bottom: 10px; }
+        .header p { opacity: 0.9; }
+        .actions { padding: 20px; border-bottom: 1px solid #eee; display: flex; gap: 10px; flex-wrap: wrap; }
+        .btn { padding: 12px 24px; border: none; border-radius: 6px; cursor: pointer; font-size: 14px; font-weight: 600; transition: all 0.3s; }
+        .btn-primary { background: #667eea; color: white; }
+        .btn-primary:hover { background: #5568d3; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(102,126,234,0.4); }
+        .btn-success { background: #48bb78; color: white; }
+        .btn-success:hover { background: #38a169; }
+        .btn-secondary { background: #718096; color: white; }
+        .btn-secondary:hover { background: #5a6c7d; }
+        .btn-danger { background: #f56565; color: white; padding: 8px 16px; font-size: 12px; }
+        .btn-danger:hover { background: #e53e3e; }
+        .btn-edit { background: #4299e1; color: white; padding: 8px 16px; font-size: 12px; }
+        .btn-edit:hover { background: #3182ce; }
+        .accounts { padding: 20px; max-height: 400px; overflow-y: auto; }
+        .account-item { display: flex; align-items: center; padding: 15px; border-bottom: 1px solid #eee; transition: background 0.2s; }
+        .account-item:hover { background: #f7fafc; }
+        .account-item input[type="checkbox"] { width: 20px; height: 20px; margin-right: 15px; cursor: pointer; }
+        .account-info { flex: 1; }
+        .account-name { font-weight: 600; font-size: 16px; color: #2d3748; }
+        .account-code { color: #718096; font-size: 14px; margin-top: 4px; }
+        .account-actions { display: flex; gap: 8px; }
+        .status { padding: 15px 20px; margin: 20px; border-radius: 6px; font-weight: 600; text-align: center; }
+        .status-running { background: #c6f6d5; color: #22543d; }
+        .status-idle { background: #e2e8f0; color: #4a5568; }
+        .modal { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center; }
+        .modal.show { display: flex; }
+        .modal-content { background: white; padding: 30px; border-radius: 10px; width: 90%; max-width: 500px; box-shadow: 0 20px 60px rgba(0,0,0,0.3); }
+        .modal-content h2 { margin-bottom: 20px; color: #2d3748; }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 8px; font-weight: 600; color: #4a5568; }
+        .form-group input { width: 100%; padding: 10px; border: 2px solid #e2e8f0; border-radius: 6px; font-size: 14px; font-family: inherit; }
+        .form-group input:focus { outline: none; border-color: #667eea; }
+        .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 30px; }
+        .empty-state { padding: 60px 20px; text-align: center; color: #a0aec0; }
+        .empty-state-icon { font-size: 48px; margin-bottom: 20px; }
+        .select-all { padding: 15px 20px; border-bottom: 1px solid #eee; background: #f7fafc; }
+        .select-all label { font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 10px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🤖 인트라넷 봇 관리자</h1>
+            <p>계정 관리 및 실행</p>
+        </div>
+        
+        <div class="status status-idle" id="status">
+            ⚪ 대기 중
+        </div>
+        
+        <div class="actions">
+            <button class="btn btn-primary" onclick="runAll()">▶️ 전체 실행</button>
+            <button class="btn btn-success" onclick="runSelected()">✅ 선택 실행 (<span id="selectedCount">0</span>명)</button>
+            <button class="btn btn-secondary" onclick="openAddModal()">➕ 계정 추가</button>
+        </div>
+        
+        <div class="select-all">
+            <label>
+                <input type="checkbox" id="selectAll" onchange="toggleSelectAll()">
+                전체 선택/해제
+            </label>
+        </div>
+        
+        <div class="accounts" id="accountsList">
+            <div class="empty-state">
+                <div class="empty-state-icon">⏳</div>
+                <div>로딩 중...</div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 수정/추가 모달 -->
+    <div class="modal" id="editModal">
+        <div class="modal-content">
+            <h2 id="modalTitle">계정 수정</h2>
+            <div class="form-group">
+                <label>이름</label>
+                <input type="text" id="editName" placeholder="예: 홍길동">
+            </div>
+            <div class="form-group">
+                <label>코드</label>
+                <input type="text" id="editCode" placeholder="예: 12345678">
+            </div>
+            <div class="form-group">
+                <label>비밀번호 <span style="color:#999; font-weight:normal;">(수정 시 비워두면 기존 비밀번호 유지)</span></label>
+                <input type="password" id="editPassword" placeholder="비밀번호 입력">
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-secondary" onclick="closeModal()">취소</button>
+                <button class="btn btn-primary" onclick="saveAccount()">💾 저장</button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let accounts = [];
+        let realAccounts = []; // 실제 비밀번호 포함 (로컬만)
+        let editingIndex = -1;
+        
+        // 초기 로드
+        loadAccounts();
+        
+        async function loadAccounts() {
+            try {
+                const res = await fetch('/api/accounts');
+                accounts = await res.json();
+                realAccounts = JSON.parse(localStorage.getItem('realAccounts') || '[]');
+                renderAccounts();
+            } catch (err) {
+                document.getElementById('accountsList').innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">❌</div>
+                        <div>로드 실패: ${err.message}</div>
+                    </div>
+                `;
+            }
+        }
+        
+        function renderAccounts() {
+            if (accounts.length === 0) {
+                document.getElementById('accountsList').innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📋</div>
+                        <div>계정이 없습니다. 추가해주세요!</div>
+                    </div>
+                `;
+                return;
+            }
+            
+            const html = accounts.map((acc, i) => `
+                <div class="account-item">
+                    <input type="checkbox" class="account-checkbox" data-index="${i}" data-code="${acc.code}">
+                    <div class="account-info">
+                        <div class="account-name">${acc.name}</div>
+                        <div class="account-code">${acc.code}</div>
+                    </div>
+                    <div class="account-actions">
+                        <button class="btn btn-edit" onclick="openEditModal(${i})">✏️ 수정</button>
+                        <button class="btn btn-danger" onclick="deleteAccount(${i})">🗑️ 삭제</button>
+                    </div>
+                </div>
+            `).join('');
+            document.getElementById('accountsList').innerHTML = html;
+            updateSelectedCount();
+        }
+        
+        function toggleSelectAll() {
+            const selectAll = document.getElementById('selectAll').checked;
+            document.querySelectorAll('.account-checkbox').forEach(cb => {
+                cb.checked = selectAll;
+            });
+            updateSelectedCount();
+        }
+        
+        function updateSelectedCount() {
+            const checked = document.querySelectorAll('.account-checkbox:checked').length;
+            document.getElementById('selectedCount').textContent = checked;
+        }
+        
+        document.addEventListener('change', (e) => {
+            if (e.target.classList.contains('account-checkbox')) {
+                updateSelectedCount();
+                // 전체 선택 체크박스 상태 업데이트
+                const total = document.querySelectorAll('.account-checkbox').length;
+                const checked = document.querySelectorAll('.account-checkbox:checked').length;
+                document.getElementById('selectAll').checked = (total > 0 && total === checked);
+            }
+        });
+        
+        function openAddModal() {
+            editingIndex = -1;
+            document.getElementById('modalTitle').textContent = '➕ 계정 추가';
+            document.getElementById('editName').value = '';
+            document.getElementById('editCode').value = '';
+            document.getElementById('editPassword').value = '';
+            document.getElementById('editModal').classList.add('show');
+        }
+        
+        async function openEditModal(index) {
+            editingIndex = index;
+            const acc = accounts[index];
+            document.getElementById('modalTitle').textContent = '✏️ 계정 수정';
+            document.getElementById('editName').value = acc.name;
+            document.getElementById('editCode').value = acc.code;
+            document.getElementById('editPassword').value = '';
+            document.getElementById('editModal').classList.add('show');
+            
+            // 실제 비밀번호 가져오기
+            try {
+                const res = await fetch(`/api/accounts/${acc.code}`);
+                const fullAcc = await res.json();
+                // 비밀번호는 표시하지 않지만 저장용으로 메모리에 보관
+                realAccounts[index] = fullAcc;
+            } catch (err) {
+                console.error('비밀번호 로드 실패:', err);
+            }
+        }
+        
+        function closeModal() {
+            document.getElementById('editModal').classList.remove('show');
+        }
+        
+        async function saveAccount() {
+            const name = document.getElementById('editName').value.trim();
+            const code = document.getElementById('editCode').value.trim();
+            const password = document.getElementById('editPassword').value;
+            
+            if (!name || !code) {
+                alert('❌ 이름과 코드를 입력하세요');
+                return;
+            }
+            
+            // 서버에서 전체 계정 정보 가져오기
+            const res = await fetch('/api/accounts');
+            const serverAccounts = await res.json();
+            
+            // 실제 비밀번호 배열 구성
+            let fullAccounts = [];
+            for (let acc of serverAccounts) {
+                const fullRes = await fetch(`/api/accounts/${acc.code}`);
+                const fullAcc = await fullRes.json();
+                fullAccounts.push(fullAcc);
+            }
+            
+            if (editingIndex === -1) {
+                // 추가
+                if (!password) {
+                    alert('❌ 비밀번호를 입력하세요');
+                    return;
+                }
+                fullAccounts.push({ name, code, password });
+            } else {
+                // 수정
+                fullAccounts[editingIndex].name = name;
+                fullAccounts[editingIndex].code = code;
+                if (password) {
+                    fullAccounts[editingIndex].password = password;
+                }
+            }
+            
+            const saveRes = await fetch('/api/accounts', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(fullAccounts)
+            });
+            
+            if (saveRes.ok) {
+                alert('✅ 저장 완료!');
+                closeModal();
+                loadAccounts();
+            } else {
+                alert('❌ 저장 실패');
+            }
+        }
+        
+        async function deleteAccount(index) {
+            if (!confirm(`❓ ${accounts[index].name} 계정을 삭제하시겠습니까?`)) return;
+            
+            // 서버에서 전체 계정 정보 가져오기
+            let fullAccounts = [];
+            for (let acc of accounts) {
+                const fullRes = await fetch(`/api/accounts/${acc.code}`);
+                const fullAcc = await fullRes.json();
+                fullAccounts.push(fullAcc);
+            }
+            
+            fullAccounts.splice(index, 1);
+            
+            const saveRes = await fetch('/api/accounts', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(fullAccounts)
+            });
+            
+            if (saveRes.ok) {
+                alert('✅ 삭제 완료!');
+                loadAccounts();
+            } else {
+                alert('❌ 삭제 실패');
+            }
+        }
+        
+        async function runAll() {
+            if (!confirm(`❓ 전체 ${accounts.length}명 계정을 실행하시겠습니까?`)) return;
+            
+            document.getElementById('status').textContent = '🟢 실행 중... (전체)';
+            document.getElementById('status').className = 'status status-running';
+            
+            const res = await fetch('/api/run', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ codes: [] })
+            });
+            
+            if (res.ok) {
+                alert('✅ 실행 시작! 터미널을 확인하세요.');
+                setTimeout(() => {
+                    document.getElementById('status').textContent = '⚪ 대기 중';
+                    document.getElementById('status').className = 'status status-idle';
+                }, 3000);
+            } else {
+                alert('❌ 실행 실패');
+                document.getElementById('status').textContent = '⚪ 대기 중';
+                document.getElementById('status').className = 'status status-idle';
+            }
+        }
+        
+        async function runSelected() {
+            const checkboxes = document.querySelectorAll('.account-checkbox:checked');
+            if (checkboxes.length === 0) {
+                alert('❌ 실행할 계정을 선택하세요');
+                return;
+            }
+            
+            const codes = Array.from(checkboxes).map(cb => cb.dataset.code);
+            const names = Array.from(checkboxes).map(cb => {
+                const index = parseInt(cb.dataset.index);
+                return accounts[index].name;
+            });
+            
+            if (!confirm(`❓ 선택한 ${codes.length}명을 실행하시겠습니까?\n\n${names.join(', ')}`)) return;
+            
+            document.getElementById('status').textContent = `🟢 실행 중... (${codes.length}명)`;
+            document.getElementById('status').className = 'status status-running';
+            
+            const res = await fetch('/api/run', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ codes })
+            });
+            
+            if (res.ok) {
+                alert('✅ 실행 시작! 터미널을 확인하세요.');
+                setTimeout(() => {
+                    document.getElementById('status').textContent = '⚪ 대기 중';
+                    document.getElementById('status').className = 'status status-idle';
+                }, 3000);
+            } else {
+                alert('❌ 실행 실패');
+                document.getElementById('status').textContent = '⚪ 대기 중';
+                document.getElementById('status').className = 'status status-idle';
+            }
+        }
+        
+        // ESC키로 모달 닫기
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeModal();
+            }
+        });
+    </script>
+</body>
+</html>
+
+
+
+
+
+
+

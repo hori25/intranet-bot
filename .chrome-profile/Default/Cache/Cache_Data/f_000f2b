@@ -1,0 +1,525 @@
+SCWBCon_MULTI_VERSION = "1.0.1.77";
+SCWBCon_MULTI_INSTALLPAGE = "/cocomsm998m.msv?url=" + location.href;
+var version = SCWBCon_MULTI_VERSION_Check('veragent');
+var SCWBCon_MULTI_XHR_HOST = "http://scskls.softcamp.co.kr:63101";
+var SCWBCon_MULTI_SXHR_HOST = "https://scskls.softcamp.co.kr:63111";
+
+var busessl = (document.location.href.indexOf("https") == -1) ? false : true;
+
+// SCWBCon_MULTI_outputtext("1");
+if (busessl) {
+    SCWBCon_MULTI_XHR_HOST = SCWBCon_MULTI_SXHR_HOST;
+	// SCWBCon_MULTI_outputtext("SCWBCon_MULTI_SXHR_HOST[" + SCWBCon_MULTI_SXHR_HOST + "]");
+}
+// SCWBCon_MULTI_outputtext("1");
+// SCWBCon_MULTI_outputtext("SCWBCon_MULTI_XHR_HOST[" + SCWBCon_MULTI_XHR_HOST + "]");
+
+var SCWBCon_MULTI_DEBUG = 0;
+var SCWBCon_MULTI_USEXHR = 1;
+var SCWBCon_MULTI_HTTPRequestObject = null;
+var SCWBCon_MULTI_bXHRWAITING = false;
+var SCWBCon_MULTI_bXHRINIT = true;
+var SCWBCon_MULTI_CONNNAME;
+var SCWBCon_MULTI_TimerExcute;
+var SCWBCon_MULTI_SET_PAGE;
+var SCWBCon_MULTI_SET_ACL;
+var SCWBCon_MULTI_SET_EXTER;
+var bUseSSL = (document.location.href.indexOf("https") == -1) ? false : true;
+var SCWBCon_RETURN_VALUE = undefined;
+
+var performSomeAction = function(returned_data) {
+    val = returned_data;
+   //alert("val[" + returned_data + "]");
+}
+
+function SCWBCon_MULTI_XHROnMessage() {
+
+    if (SCWBCon_MULTI_HTTPRequestObject.readyState == 4) {
+        if (SCWBCon_MULTI_HTTPRequestObject.responseText.indexOf('invalid') == -1) {
+            SCWBCon_MULTI_onXHRMessage(SCWBCon_MULTI_HTTPRequestObject.responseText);
+            SCWBCon_MULTI_bXHRWAITING = false;
+        }
+        else {
+            alert("이동");
+        }
+    }
+}
+function SCWBCon_MULTI_XHRSend(data, basync) {
+    if (window.XDomainRequest) {
+        var SCWBCon_MULTI_xdr = new XDomainRequest();
+        SCWBCon_MULTI_xdr.open("get", SCWBCon_MULTI_XHR_HOST + "?" + encodeURIComponent(data + "|" + new Date().getTime()));
+        SCWBCon_MULTI_xdr.onprogress = function() { };
+        SCWBCon_MULTI_xdr.ontimeout = function() { };
+        SCWBCon_MULTI_xdr.onerror = function() { };
+        SCWBCon_MULTI_xdr.onload = function() {
+            SCWBCon_MULTI_onXHRMessage(SCWBCon_MULTI_xdr.responseText);
+            SCWBCon_MULTI_bXHRWAITING = false;
+        }
+        setTimeout(function() {
+            SCWBCon_MULTI_xdr.send();
+        }, 0);
+    } else {
+        if (SCWBCon_MULTI_HTTPRequestObject == null) {
+            if (window.XMLHttpRequest) {
+                SCWBCon_MULTI_HTTPRequestObject = new XMLHttpRequest();
+            } else if (window.ActiveXObject) {
+                SCWBCon_MULTI_HTTPRequestObject = new ActiveXObject("Microsoft.XMLHTTP");
+            }
+            SCWBCon_MULTI_HTTPRequestObject.onreadystatechange = SCWBCon_MULTI_XHROnMessage;
+        }
+
+        // SCWBCon_MULTI_HTTPRequestObject.open("GET", SCWBCon_MULTI_XHR_HOST + "?" + encodeURIComponent(data + "|" + new Date().getTime()), basync);
+
+		if (busessl) {
+			// SCWBCon_MULTI_outputtext("SCWBCon_MULTI_SXHR_HOST[" + SCWBCon_MULTI_SXHR_HOST + "]");
+			SCWBCon_MULTI_HTTPRequestObject.open("GET", SCWBCon_MULTI_SXHR_HOST + "?" + encodeURIComponent(data + "|" + new Date().getTime()), basync);
+		}
+		else {
+			// SCWBCon_MULTI_outputtext("SCWBCon_MULTI_XHR_HOST[" + SCWBCon_MULTI_XHR_HOST + "]");
+			SCWBCon_MULTI_HTTPRequestObject.open("GET", SCWBCon_MULTI_XHR_HOST + "?" + encodeURIComponent(data + "|" + new Date().getTime()), basync);
+		}
+
+        SCWBCon_MULTI_HTTPRequestObject.send();
+
+		// onerror
+		SCWBCon_MULTI_HTTPRequestObject.onerror = function (event) {
+			SCWBCon_MULTI_HTTPRequestObject.abort();
+		};
+
+		// onload
+		SCWBCon_MULTI_HTTPRequestObject.onload = function (event) {
+			SCWBCon_MULTI_bXHRWAITING = false;
+			SCWBCon_MULTI_onXHRMessage(SCWBCon_MULTI_HTTPRequestObject.responseText);
+		};
+    }
+}
+
+function SCWBCon_MULTI_onXHRMessage(msg) {
+    var str = "";
+    str = msg;
+    var id = str.substr(0, 1);
+    var params = str.substr(1);
+    var args = params.split("|");
+
+    var arg1 = args[0];
+    var arg2 = args[1];
+    var arg3 = args[2];
+    var arg4 = args[3];
+
+    if (id == "4") {
+        if (arg2 == "version") {
+            clearTimeout(SCWBCon_MULTI_TimerExcute);
+            SCWBCon_MULTI_VERSION_Check(arg3);
+        }
+        else if (arg2 == "control") {
+            if (arg3 == "OK") {
+                SCWBCon_MULTI_outputtext("Initok");
+                //SetSCWBCon_MULTI_PAGE_SYN();
+            }
+            else {
+                alert("ERROR!!");
+                SCWBCon_MULTI_open_installpage();
+            }
+        }
+        else if (arg2 == "ALIVE") {
+            SCWBCon_MULTI_outputtext("ALIVE");
+        }
+        else if (arg2 == "SetupCheck") {
+            if (arg3 == "OK") {
+                alert("SetUp OK");
+            }
+            else {
+                alert("SetUp 안됨 설치 페이지로 이동합니다");
+                SCWBCon_MULTI_open_installpage();
+            }
+
+        }
+        else if (arg2 == "SetPage") {
+            if (arg3 == "OK") {
+                SCWBCon_MULTI_outputtext(SCWBCon_MULTI_SET_PAGE);
+                //location.href = "Http://" + SET_PAGE;
+            }
+            else {
+                alert("SetPage 안됨 설치 페이지로 이동합니다");
+                SCWBCon_MULTI_open_installpage();
+            }
+
+        }
+        else if (arg2 == "SetUseForcePage") {
+            if (arg3 == "OK") {
+                SCWBCon_MULTI_outputtext("SetUseForcePage OK");
+            }
+            else {
+                SCWBCon_MULTI_outputtext("SetUseForcePage NO");
+            }
+        }
+        else if (arg2 == "SetForcePage") {
+            if (arg3 == "OK") {
+                SCWBCon_MULTI_outputtext("SetForcePage OK");
+            }
+            else {
+                SCWBCon_MULTI_outputtext("SetForcePage NO");
+            }
+        }
+        else if (arg2 == "SetFramePage") {
+            if (arg3 == "OK") {
+                SCWBCon_MULTI_outputtext("SetFramePage OK");
+            }
+            else {
+                SCWBCon_MULTI_outputtext("SetFramePage NO");
+            }
+        }
+        else if (arg2 == "SetTitlePage") {
+            if (arg3 == "OK") {
+                SCWBCon_MULTI_outputtext("SetTitlePage OK");
+            }
+            else {
+                SCWBCon_MULTI_outputtext("SetTitlePage NO");
+            }
+        }
+        else if (arg2 == "CheckRemoteProcess") {
+            if (arg3 == "OK") {
+                SCWBCon_RETURN_VALUE = 1;
+            }
+            else {
+                SCWBCon_RETURN_VALUE = 0;
+            }
+
+        }
+    }
+}
+
+function SCWBCon_MULTI_VERSION_Check(veragent) {
+
+    SCWBCon_MULTI_bXHRINIT = true;
+    var firever = veragent;
+    var verCurrent = SCWBCon_MULTI_VERSION;
+
+    var temparr = firever.split(".");
+    var temparr2 = verCurrent.split(".");
+    var bReInstall = false;
+    for (i = 0; i < 4; i++) {
+        var itemp = temparr[i];
+        var itemp2 = temparr2[i];
+
+        if (parseInt(itemp) < parseInt(itemp2)) {
+            bReInstall = true;
+            break;
+        }
+    }
+    if (bReInstall == true) {
+        SCWBCon_MULTI_open_installpage();
+        // //location.redirect(SCWBCon_MULTI_INSTALLPAGE);
+        // window.location.replace(SCWBCon_MULTI_INSTALLPAGE);
+    }
+    else {
+        //alert("Version ok");
+    }
+    return true;
+}
+
+function SCWBCon_MULTI_SEND(data, basync) {
+    if (SCWBCon_MULTI_USEXHR) {
+        if (SCWBCon_MULTI_bXHRWAITING == false || SCWBCon_MULTI_bXHRINIT == false) {
+            SCWBCon_MULTI_bXHRWAITING = true;
+            SCWBCon_MULTI_XHRSend(data, basync);
+        }
+        else if (SCWBCon_MULTI_bXHRWAITING == true) {
+            setTimeout(function() { SCWBCon_MULTI_SEND(data, basync) }, 10);
+        }
+    }
+}
+
+function SCWBCon_ReturnValue() {
+    var returnValue;
+    returnValue = SCWBCon_RETURN_VALUE;
+    SCWBCon_RETURN_VALUE = undefined;
+    return returnValue;
+}
+
+function SCWBCon_MULTI_INIT(sitecode) {
+
+    var strinit = "3";
+    strinit = strinit + SCWBCon_MULTI_CONNNAME + "|";
+    strinit = strinit + "control|";
+    strinit = strinit + sitecode + "|";
+
+    strinit = strinit + "|" + location.href + "|";
+
+    SCWBCon_MULTI_SEND(strinit, true);
+}
+
+function SCWBCon_MULTI_CHECKSTART() {
+    SCWBCon_MULTI_SEND("3" + SCWBCon_MULTI_CONNNAME + "|" + "ALIVE", true);
+}
+
+function SCWBCon_MULTI_VERSIONCHECK() {
+    SCWBCon_MULTI_TimerExcute = setTimeout(function() {
+    	SCWBCon_MULTI_open_installpage()
+    }, 1000);
+    SCWBCon_MULTI_SEND('3' + SCWBCon_MULTI_CONNNAME + "|version|" + location.href, true);
+}
+
+function SCWBCon_MULTI_CONTROL() {
+
+    SCWBCon_MULTI_INIT("softcamp");
+}
+
+function SCWBCon_MULTI_open_installpage() {
+	if(window.top.location.href.indexOf("cocomsm998m") > -1){
+		if($("#object_status_SCWSConSetup").text().indexOf("설치됨") > -1) {
+			var $ele = $(document.createElement("p"));
+
+			tlc.UI.alert("COSMI0057", '웹화면캡쳐방지 프로그램(SCWS)이 정상 동작 하고 있지 않습니다. \n프로그램 설치/제거에서 SoftCamp SecureWeb Multi Browser Package 를 삭제하시고, "재부팅" 후 다시 통합설치 버튼을 이용하여 설치 진행 해주시기 바랍니다.', function() {
+				$ele.addClass("txtNoti");
+				$ele.css("color",'red');
+				$ele.html('웹화면캡쳐방지 프로그램이 정상 동작 하고 있지 않습니다.<br>프로그램설치/제거에서 SoftCamp SecureWeb Multi Browser Package 를 삭제하시고, "재부팅" 후 다시 통합설치 버튼을 이용하여 설치 진행 해주시기 바랍니다.');
+				$("#object_download_SCWSConSetup").parent().siblings().eq(1).append("<br>");
+				$("#object_download_SCWSConSetup").parent().siblings().eq(1).append("<br>");
+				$("#object_download_SCWSConSetup").parent().siblings().eq(1).append($ele);
+			});
+		}
+	} else {
+		window.top.location = SCWBCon_MULTI_INSTALLPAGE;
+	}
+
+}
+
+function SCWebCon_SETUPCHECK() {
+    SCWBCon_MULTI_SEND("3" + SCWBCon_MULTI_CONNNAME + "|" + "SetupCheck", true);
+}
+
+function SCWebCon_CHECK_REMOTEPROCESS() {
+    SCWBCon_MULTI_SEND("3" + SCWBCon_MULTI_CONNNAME + "|" + "CheckRemoteProcess", false);
+    return SCWBCon_ReturnValue();
+}
+
+function SCWebCon_SETPAGE(url, acl, extra) {
+    SCWBCon_MULTI_outputtext('SetPage');
+    SCWBCon_MULTI_SET_PAGE = url;
+    SCWBCon_MULTI_SEND("3" + SCWBCon_MULTI_CONNNAME + "|" + "SetPage" + "|" + url + "|" + acl + "|" + extra, true);
+}
+function SCWebCon_GetVersion() {
+    SCWBCon_MULTI_outputtext("SCWebCon_GetVersion");
+    SCWBCon_MULTI_SEND('3' + SCWBCon_MULTI_CONNNAME + "|version|" + location.href, true);
+}
+
+function SetSCWBCon_MULTI_PAGE_SYN() {
+    SCWBCon_MULTI_timerAlive = setInterval("SCWBCon_MULTI_CHECKSTART()", 30000);
+}
+function SCWBCon_MULTI_Start() {
+    SCWBCon_MULTI_TimerExcute = setTimeout(function() {
+    	SCWBCon_MULTI_open_installpage()
+    }, 3000);
+    if (SCWBCon_MULTI_USEXHR) {
+        SCWBCon_MULTI_CONNNAME = new Date().getTime();
+        SCWebCon_GetVersion();
+        SetSCWBCon_MULTI_PAGE_SYN();
+    }
+}
+
+function SCWBCon_MULTI_SETUSE_FORCEPAGE(_use) {
+    SCWBCon_MULTI_outputtext("SetUseForcePage");
+    SCWBCon_MULTI_SEND("3" + SCWBCon_MULTI_CONNNAME + "|" + "SetUseForcePage" + "|" + _use, true);
+}
+
+function SCWBCon_MULTI_SET_FORCEPAGE(url, acl, extra) {
+    SCWBCon_MULTI_outputtext('SetForcePage');
+    SCWBCon_MULTI_SET_PAGE = url;
+    SCWBCon_MULTI_SEND("3" + SCWBCon_MULTI_CONNNAME + "|" + "SetForcePage" + "|" + url + "|" + acl + "|" + extra, true);
+}
+
+function SCWBCon_MULTI_SET_FramePage(url, title, acl, extra) {
+    SCWBCon_MULTI_outputtext('SetFramePage');
+    SCWBCon_MULTI_SEND("3" + SCWBCon_MULTI_CONNNAME + "|" + "SetFramePage" + "|" + url + "|" + title + "|" + acl + "|" + extra, true);
+}
+
+function SCWBCon_MULTI_SET_TitlePage(title, acl, extra) {
+    SCWBCon_MULTI_outputtext('SetTitlePage');
+    SCWBCon_MULTI_SEND("3" + SCWBCon_MULTI_CONNNAME + "|" + "SetTitlePage" + "|" + title + "|" + acl + "|" + extra, true);
+}
+
+function SCWBCon_MULTI_SETIFRAME_FORCEPAGE(acl, extra) {
+    SCWBCon_MULTI_outputtext('SetForcePage');
+    var url = parent.document.location.href;
+    SCWBCon_MULTI_SET_PAGE = url;
+    SCWBCon_MULTI_SEND("3" + SCWBCon_MULTI_CONNNAME + "|" + "SetForcePage" + "|" + url + "|" + acl + "|" + extra, true);
+}
+/*
+if (navigator.platform == "Win32" || navigator.platform == "Win64") {
+    if (SCWBCon_MULTI_DEBUG) {
+        document.write('<textarea id="SCWBCon_texta" rows=50 cols="80%"></textarea>');
+
+        document.write('<br><br>');
+        document.write(navigator.appName);
+        document.write('<br><br>');
+        document.write(navigator.appVersion);
+    }
+    SCWBCon_MULTI_Start();
+
+} //win32
+else {
+    //alert("not Windows OS");
+}*/
+
+function SCWBCon_MULTI_outputtext(data) {
+    if (SCWBCon_MULTI_DEBUG) {
+        var newdata = document.all.SCWBCon_texta.value;
+        newdata += ' ';
+        newdata += data;
+        document.all.SCWBCon_texta.value = newdata;
+
+		document.getElementById("SCWBCon_texta").value += ("-" + data + "\n");
+    }
+}
+
+function sleep(gap) {
+    var then, now;
+    then = new Date().getTime();
+    now = then;
+    while ((now - then) < gap) {
+        now = new Date().getTime();
+    }
+
+}
+
+
+function SCWBCon_MULTI_CHECKSTART() {
+    SCWBCon_MULTI_SEND("3" + SCWBCon_MULTI_CONNNAME + "|" + "ALIVE", true);
+}
+
+
+
+//서버연결 상태 확인을 위한 통신 함수
+function SCWBCon_MULTI_CreateRequest() {
+    try {
+        return new XDomainRequest();
+    }
+    catch (exception) {
+        try {
+            return new XMLHttpRequest(); // 다른 서버로 접근 불가. 동일 서버 내에서만 접근이 가능함. 애초에 설계가 그렇게 되어 있음.
+        }
+        catch (exception) {
+            var versions = [
+                "Msxml2.XMLHTTP.6.0",
+                "Msxml2.XMLHTTP.5.0",
+                "Msxml2.XMLHTTP.4.0",
+                "Msxml2.XMLHTTP.3.0",
+                "Msxml2.XMLHTTP",
+                "Microsoft.XMLHttp"
+            ];
+            for (var i = 0; i < versions.length; i++) {
+                try {
+                    return new ActiveXObject(versions[i]);
+                }
+                catch (e) {
+					SCWBCon_MULTI_outputtext("e[" + e + "]");
+                }
+            }
+        }
+    }
+}
+
+//-1 : not be checked yet
+// 0 : not installed or lower version: need install
+// 1 : installed
+function IsSCWSInstalled()
+{
+   SCWBCon_MULTI_outputtext("g_nSCWSInstalled : " + g_nSCWSInstalled);
+   return g_nSCWSInstalled;
+}
+
+//설치여부체크  보완필요
+function SCWBCon_IsSCWSInstalled(){
+	var ret = SCWBCon_IsSCWSInstalled_Check(performSomeAction);
+	SCWBCon_MULTI_outputtext("ret[" + ret  + "]");
+	if(ret == -1){
+		//setTimeout(function () { SCWBCon_IsSCWSInstalled_Check(performSomeAction) }, 1000);
+		SCWBCon_MULTI_outputtext("ret1[" + ret  + "]");
+	}
+	//alert("22[" + ret + "]");
+	return returned_data;
+}
+
+
+
+
+function SCWBCon_IsSCWSInstalled_Check(callback) {
+	SCWBCon_MULTI_outputtext("SCWBCon_IsSCWSInstalled");
+	try{
+		var request = SCWBCon_MULTI_CreateRequest();
+		SCWBCon_MULTI_outputtext("re" + request );
+
+		if (bUseSSL) {
+			request.open("GET", SCWBCon_MULTI_SXHR_HOST, false);
+		} else {
+			request.open("GET", SCWBCon_MULTI_XHR_HOST, false);
+		}
+
+		// onerror
+		request.onerror = function (event) {
+			returned_data = 0;
+			SCWBCon_MULTI_outputtext("02[" + returned_data + "]");
+			callback.apply(this,[returned_data]);
+		};
+
+		request.onload = function () {
+			returned_data = 1;
+			SCWBCon_MULTI_outputtext("01[" + returned_data + "]");
+			callback.apply(this,[returned_data]);
+		};
+
+		request.send(null);
+
+		if(request.responseText == "4http"){
+			returned_data = 1;
+			SCWBCon_MULTI_outputtext("rd=1");
+		}
+
+		return returned_data;
+	}catch(e){
+		SCWBCon_MULTI_outputtext("e[" + e + "]");
+		returned_data = 0;
+		return returned_data;
+	}
+}
+
+/*
+ * ##### 실행문	START #####
+ *
+ * 웹화면캡쳐방지 프레임 세팅
+ * 베라포트 exe에 필수 설치 프로그램 목록 추가하면 베라포트 통해서 설치하도록 수정필요
+ * 현재는 SCWBCon.js에서 버전 및 설치 체크 후 cocomsm998m 화면에서 수동설치 진행하는버전으로 반영
+ * SCWBCon_MULTI_SET_FramePage(‘192.168.143.100:10043’, ’오렌지라이프 통합영업지원’ ,’00000000’,‘00001000’);
+ * 설치 URL MDM 서버에서 받게 되어있는데 해당부분 결정되면 아래 주석 풀고 테스트 필요
+ * 현재 운영과 나머지 분기를 위해 공통화면으로 펑션 호출 변경
+ */
+ 
+ 
+ //SCWBCon_MULTI_SET_FramePage(window.location.host, document.title, "11111111","000010")
+ 
+ 
+//SCWBCon_MULTI_SET_FramePage(window.location.host + "/", document.title ,"11111111","00001000");
+//SCWBCon_MULTI_SET_FramePage(window.location.host, document.title, "00110001","000010");
+//SCWBCon_MULTI_SET_FramePage(window.location.host, document.title, "00110001","000010");
+
+
+
+
+
+
+
+if (navigator.platform == "Win32" || navigator.platform == "Win64") {
+    if (SCWBCon_MULTI_DEBUG) {
+        document.write('<textarea id="SCWBCon_texta" rows=50 cols="80%"></textarea>');
+        document.write('<br><br>');
+        document.write(navigator.appName);
+        document.write('<br><br>');
+        document.write(navigator.appVersion);
+    }
+//    SCWBCon_MULTI_Start();
+} //win32
+else {
+    //alert("not Windows OS");
+}
+// ##### 실행문	END #####

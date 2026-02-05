@@ -1,0 +1,775 @@
+/**************************************************************************
+ * Project				: TLC
+ * File Name			: tlc.calendar.js
+ * Description			: TLC Calendar Javascript Library
+ * Author				: 박장용
+ * Date Created			: 2017.07.20
+ * -------------------------------------------------------------------------
+ *		변경No			변경일자			변경자			Description
+ * -------------------------------------------------------------------------
+ *		Ver 1.0			2017.07.20			박장용			Initialized
+ **************************************************************************/
+
+/**
+ * Calendar Class
+ * @memberOf tlc.ui
+ */
+tlc.extend("ui.Calendar",(function() {
+
+	var _public = {},
+	_private = {
+		monthCalendar :	    '<div class="calendarArea" style="display:block;left:0;z-index:999">'
+							+ 	'<div class="calendarHeader">'
+							+ 		'<a href="#none" class="btnPrev">이전 년</a>'
+							+ 		'<select >'
+							+ 		'</select>'
+							+ 		'<a href="#none" class="btnNext">다음 년</a>'
+							+ 	'</div>'
+							+ 	'<div class="calendarCont">'
+							+ 		'<table>'
+							+ 			'<caption>월달력</caption>'
+							+ 			'<colgroup>'
+							+ 				'<col style="width:25%;">'
+							+ 				'<col style="width:25%;">'
+							+ 				'<col style="width:25%;">'
+							+ 				'<col style="width:25%;">'
+							+ 			'</colgroup>'
+							+ 			'<tbody>'
+							+ 				'<tr>'
+							+ 					'<td ><a href="#none">1월</a></td>'
+							+ 					'<td ><a href="#none">2월</a></td>'
+							+ 					'<td><a href="#none">3월</a></td>'
+							+ 					'<td class="last"><a href="#none">4월</a></td>'
+							+ 				'</tr>'
+							+ 				'<tr>'
+							+ 					'<td><a href="#none">5월</a></td>'
+							+ 					'<td ><a href="#none">6월</a></td>'
+							+ 					'<td><a href="#none">7월</a></td>'
+							+ 					'<td class="last"><a href="#none">8월</a></td>'
+							+ 				'</tr>'
+							+ 				'<tr>'
+							+ 					'<td><a href="#none">9월</a></td>'
+							+ 					'<td><a href="#none">10월</a></td>'
+							+ 					'<td><a href="#none">11월</a></td>'
+							+ 					'<td class="last"><a href="#none">12월</a></td>'
+							+ 				'</tr>'
+							+ 			'</tbody>'
+							+ 		'</table>'
+							+ 	'</div>'
+							+ 	'<a href="#none" class="btnDatepicker-close">닫기</a>'
+						    +'</div>'
+		, btnCalendar : '<button type="button" class="ui-datepicker-trigger"></button>'
+	};
+
+	/**
+	 * 월까지만 표시되는 달력 생성.
+	 * @param {object} Calendar jQuery객체
+	 */
+	_private.setMonthCalendar = function($elet) {
+
+		// 달력 바인딩 여부
+		if($elet.hasClass("hasDatepicker")) {
+
+			return;
+		}
+
+		var $btnCalendar = $(_private.btnCalendar);
+		// input 요소 없이 버튼만 존재할 경우
+		var isOnlyButton = $elet[0].tagName === "A";
+
+		if(isOnlyButton) {
+
+			$btnCalendar = $elet;
+		} else {
+
+			$elet.css("width", "168px"); //120px → 168px 변경 from Publisher
+			$elet.after($btnCalendar);
+		}
+
+		$elet.addClass("hasDatepicker");
+
+		// 달력 INPUT 수정 여부
+		if($elet.prop("readonly")) {
+
+			$elet.off("click.calendar").on("click.calendar", function() {
+
+				$btnCalendar.trigger("click.calendar");
+			});
+		}
+
+		// 달력 버튼 클릭 이벤트
+		$btnCalendar.off("click.calendar").on("click.calendar", function(e) {
+
+			// disabled 여부
+			if($(this).prop("disabled")) {
+
+				return;
+			}
+
+			// 달력 열기 이벤트 후 다른 이벤트 실행 막기.
+			e.stopPropagation();
+
+			// 달력 오픈 여부
+			if($(".calendarArea").isExt()) {
+
+				// 달력 닫기
+				_private.close($(".calendarArea"));
+				return;
+			}
+
+			// 월 달력 생성
+			var $monthCalendar = $(_private.monthCalendar);
+
+			// Calendar 객체 옵션 설정
+			var calOpt = tlc.Utils.convertObject($elet.attr("data-ui-calendar"));
+
+			if(calOpt.isPopup === "true") {
+
+				$("body").append($monthCalendar);
+			} else {
+
+				$elet.parent().append($monthCalendar);
+			}
+
+			// 닫기 버튼 활성화 설정
+			if(calOpt.showButtonPanel === "true") {
+
+				// 달력 닫기 버튼 클릭 이벤트
+				$monthCalendar.find(".btnDatepicker-close").on("click", function() {
+
+					// 달력 닫기
+					_private.close($monthCalendar);
+				});
+			} else {
+
+				$monthCalendar.find(".btnDatepicker-close").remove();
+			}
+
+			$elet.trigger("focus");
+
+			// Open Effect
+			$monthCalendar.fadeOut(0);
+			$monthCalendar.fadeIn(200);
+
+			// 달력 위치 지정 width
+			var calWidth = ($elet.offset().left + $monthCalendar.width()) - $(window).width();
+
+			if(calWidth > 0) {
+
+				$monthCalendar.css("left", (-calWidth - 20) + "px");
+			} else {
+				if(calOpt.isPopup === "true") {
+
+					$monthCalendar.css("left", ($elet.offset().left) + "px");
+				}
+			}
+
+			// 달력 위치 지정 heigth
+			var bodyHeight = tlc.Utils.isPC() ? $(window).height() : $("body").height();
+			var calHeight = ($elet.offset().top + $monthCalendar.height()) - bodyHeight;
+
+			if(calHeight > 0) {
+
+				$monthCalendar.css("top", (-$monthCalendar.height() - 10) + "px");
+			} else {
+
+				if(calOpt.isPopup === "true") {
+
+					$monthCalendar.css("top", ($elet.offset().top + 35) + "px");
+				}
+			}
+
+			// 입력 받은 년월이 없을 경우 현재 년월
+			var calDate = isOnlyButton ? $elet.data("selectDate") || "" : $elet.val();
+			calDate = calDate.replace(/-/g, "").length > 5 ? calDate : tlc.Utils.getDate("");
+
+			// 현재년도
+			var calYear = Number(calDate.substring(0, 4));
+			// 현재월
+			var calMonth = Number(calDate.substring(4, 6));
+			// 셀렉트박스 시작 년도
+			var selPrevCalYear = calYear - 10;
+			// 셀렉트박스 종료 년도
+			var selNextCalYear = calYear + 10;
+
+			// from - to 달력 요소
+			var minMaxDate = !!calOpt.maxDate ? "maxDate" : (!!calOpt.minDate ? "minDate" : "");
+
+			if(!!minMaxDate) {
+
+				// from - to value 값
+				var minMaxValue = $(calOpt[minMaxDate]).val();
+
+				if(!minMaxValue) {
+
+					// from - to 데이터가 요소가 아니라 년월일 경우
+					if(!!calOpt[minMaxDate]) {
+
+						// 데이터가 월까지 있을 경우 일추가
+						minMaxValue = calOpt[minMaxDate].length === 6 ? calOpt[minMaxDate] + "01" : calOpt[minMaxDate];
+						// 년월 데이터일 경우 min max 위치 변경
+						minMaxDate = minMaxDate === "maxDate" ? "minDate" : "maxDate";
+
+						// 날짜 형식이 아닐경우 제외.
+						if(!tlc.Utils.isDate(minMaxValue)) {
+
+							minMaxValue = null;
+						}
+					}
+				}
+
+				if(!!minMaxValue) {
+
+					$monthCalendar.data("minMaxDate", minMaxDate);
+					$monthCalendar.data("minMaxValue", minMaxValue);
+
+					var startMonth = 0;
+					var endMonth = 13;
+					if(minMaxDate === "maxDate") {
+
+						// 셀렉트박스 종료 년도 설정
+						selPrevCalYear = minMaxValue.substring(0, 4);
+						endMonth = Number(minMaxValue.substring(4, 6)) - 1;
+
+						if (calYear < selPrevCalYear) {
+							calYear = selPrevCalYear;
+						}
+
+						// 셀렉트 박스 종료 시점이랑 현재 년도랑 같을 경우
+						if(calYear == selPrevCalYear) {
+							$monthCalendar.find(".btnPrev").addClass("none");
+						}
+
+						if (selNextCalYear <= selPrevCalYear) {
+							selNextCalYear = parseInt(selPrevCalYear) + 10;
+						}
+					} else {
+
+						// 셀렉트박스 종료 년도 설정
+						selNextCalYear = minMaxValue.substring(0, 4);
+						startMonth = minMaxValue.substring(4, 6);
+
+						if (calYear > selNextCalYear) {
+							calYear = selNextCalYear;
+						}
+
+						// 셀렉트 박스 시작 시점이랑 현재 년도랑 같을 경우
+						if(calYear == selNextCalYear) {
+
+							$monthCalendar.find(".btnNext").addClass("none");
+						}
+
+						if (selPrevCalYear >= selNextCalYear) {
+							selPrevCalYear = parseInt(selNextCalYear) - 10;
+						}
+					}
+
+					if(calYear == minMaxValue.substring(0, 4)) {
+
+						// 월 선택 disabled 처리
+						for(var i = startMonth; i < endMonth; i++) {
+
+							$monthCalendar.find("tbody td").eq(i).addClass("dis");
+							$monthCalendar.find("tbody td").eq(i).find("a").removeAttr("href");
+						}
+					}
+				}
+			}
+
+			// 셀렉트박스 년도 설정
+			var yearOption = "";
+			for(var i = selPrevCalYear; i <= selNextCalYear; i++ ) {
+
+				yearOption += '<option value="' + i + '">' + i + '</option>';
+			}
+
+			// 달력 년도 Select 값 설정
+			$monthCalendar.find("select").append(yearOption);
+
+			// 달력 년도 초기값 설정.
+			$monthCalendar.find("select").val(calYear);
+
+			// 달력 월 선택
+			if(!!calMonth) {
+
+				// 달력 월 초기값 설정.
+				$monthCalendar.find(".calendarCont table td").removeClass("active");
+				$monthCalendar.find(".calendarCont table td").eq(calMonth - 1).addClass("active");
+			}
+
+			// 이번달 표시
+			if(calYear == tlc.Utils.getCurrentYear()) {
+
+				$monthCalendar.find(".calendarCont table td").eq(tlc.Utils.getCurrentMonth() - 1).addClass("thisMonth");
+			}
+
+			/**
+			 * 이벤트 정의
+			 */
+			// 년도 변경 이벤트
+			$monthCalendar.find("select").off("change.calendar").on("change.calendar", function() {
+				var selYear = Number($monthCalendar.find("select option:selected").val());
+				var minMaxValue = $monthCalendar.data("minMaxValue");
+
+				if(!!minMaxValue) {
+					if(minMaxValue.substring(0, 4) == (selYear)) {
+						if (minMaxDate === 'minDate') {
+							$monthCalendar.find(".btnNext").addClass("none");
+							$monthCalendar.find(".btnPrev").removeClass("none");
+						} else {
+							$monthCalendar.find(".btnNext").removeClass("none");
+							$monthCalendar.find(".btnPrev").addClass("none");
+						}
+					} else {
+						$monthCalendar.find(".btnPrev").removeClass("none");
+						$monthCalendar.find(".btnNext").removeClass("none");
+					}
+				}
+
+				_private.setMonthYearMove($monthCalendar, calYear, calMonth, Number($(this).val()) - calYear);
+			});
+
+			// 년도 이전 버튼 클릭 이벤트
+			$monthCalendar.find(".btnPrev").off("click.calendar").on("click.calendar", function() {
+
+				var selYear = Number($monthCalendar.find("select option:selected").val());
+
+				if(!!$monthCalendar.data("minMaxValue")) {
+					if($monthCalendar.data("minMaxValue").substring(0, 4) == (selYear - 1)) {
+						$monthCalendar.find(".btnPrev").addClass("none");
+					} else {
+						$monthCalendar.find(".btnNext").removeClass("none");
+					}
+				}
+
+				_private.setMonthYearMove($monthCalendar, calYear, calMonth, selYear - calYear - 1);
+			});
+
+			// 년도 다음 버튼 클릭 이벤트
+			$monthCalendar.find(".btnNext").off("click.calendar").on("click.calendar", function() {
+
+				var selYear = Number($monthCalendar.find("select option:selected").val());
+
+				if(!!$monthCalendar.data("minMaxValue")) {
+					if($monthCalendar.data("minMaxValue").substring(0, 4) == (selYear + 1)) {
+						$monthCalendar.find(".btnNext").addClass("none");
+					} else {
+						$monthCalendar.find(".btnPrev").removeClass("none");
+					}
+				}
+
+				_private.setMonthYearMove($monthCalendar, calYear, calMonth, selYear - calYear + 1);
+			});
+
+			// 월 클릭 이벤트
+			$monthCalendar.find(".calendarCont table td").off("click.calendar").on("click.calendar", function() {
+
+				// disabled 여부
+				if(!$(this).hasClass("dis")) {
+
+					var select = $monthCalendar.find("select").val();
+
+					var mm = $(this).find("a").html().replace("월", "");
+
+					// 선택한 달 설정.
+					select += "-" + tlc.Utils.lPad(String(mm), 2, "0");
+
+					if(isOnlyButton) {
+
+						$elet.data("selectDate", select);
+
+						// Event 설정
+						var calEvent = jQuery.Event("select");
+						// 현재 선택한 년월
+						calEvent.selectDate = select;
+
+						$elet.triggerHandler(calEvent);
+					} else {
+
+						// input 값 설정.
+						$elet.val(select);
+
+						$elet.trigger("change");
+					}
+
+					// 달력 닫기
+					_private.close($monthCalendar);
+				}
+			});
+
+			// document 클릭 이벤트
+			$(document).off("mousedown.calendar").on("mousedown.calendar", function(e) {
+
+				// 달력이 아닐 경우.
+				if($monthCalendar.find(e.target).length === 0) {
+
+					// 달력 닫기
+					_private.close($monthCalendar);
+				}
+			});
+		});
+	};
+
+	/**
+	 * 월 달력 diable 처리한다.
+	 * @param {object} Calendar jQuery객체
+	 * @param {number} selVal + 1 또는 -1로 년도 이동
+	 */
+	_private.setMonthDisabled = function($monthCalendar, selVal) {
+
+		var param = tlc.UI.getPageParam();
+
+		var selYear = Number($monthCalendar.find("select option:selected").val());
+
+		if(!!$monthCalendar.data("minMaxValue")) {
+
+			if($monthCalendar.data("minMaxValue").substring(0, 4) == (selYear + selVal)) {
+
+				$monthCalendar.find(".btnPrev").addClass("none");
+			} else {
+
+				$monthCalendar.find(".btnNext").removeClass("none");
+			}
+		}
+	};
+
+	/**
+	 * 월 달력 년도 이동을 처리한다.
+	 * @param {object} Calendar jQuery객체
+	 * @param {number} 달력 오픈 시 초기 년도
+	 * @param {number} 달력 오픈 시 초기 월
+	 * @param {number} val + 1 또는 -1로 년도 이동
+	 */
+	_private.setMonthYearMove = function($monthCalendar, calYear, calMonth, val) {
+
+		var targetYear = Number(calYear) + val;
+
+		$monthCalendar.find("select").empty();
+
+		var yearOption = "";
+		var selected = "";
+
+		var startYear = targetYear - 10;
+		var endYear = targetYear + 10;
+		var minMaxDate = $monthCalendar.data("minMaxDate");
+		var minMaxValue = !!$monthCalendar.data("minMaxValue") ? $monthCalendar.data("minMaxValue") : '';
+		var minMaxYear = !!minMaxValue ? minMaxValue.substring(0, 4) : (minMaxDate === 'maxDate' ? startYear : endYear);
+
+		if (minMaxDate === 'minDate' && endYear > minMaxYear) {
+			endYear = minMaxYear;
+		} else if (minMaxDate === 'maxDate' && startYear < minMaxYear) {
+			startYear = minMaxYear;
+		}
+
+		// 년도 SELECT 재정의
+		for(var i = startYear; i <= endYear; i++ ) {
+
+			selected = "";
+
+			if(targetYear === i) {
+
+				selected = "selected";
+			}
+			yearOption += '<option value="' + i + '" ' + selected + '>' + i + '</option>';
+		}
+
+		// 달력 년도 Select 값 설정
+		$monthCalendar.find("select").append(yearOption);
+
+		// 달력 년도 초기값 설정.
+		$monthCalendar.find(".calendarCont table td").removeClass("active dis thisMonth");
+
+		// 기존 선택된 값일 경우
+		if(targetYear == calYear) {
+
+			// 선택한달 표시
+			$monthCalendar.find(".calendarCont table td").eq(calMonth - 1).addClass("active");
+		}
+
+		// 현재년도
+		var presentYear = Number(tlc.Utils.getDate("").substring(0, 4));
+
+		if (targetYear == presentYear) {
+			// 이번달 표시
+			$monthCalendar.find(".calendarCont table td").eq(tlc.Utils.getCurrentMonth() - 1).addClass("thisMonth");
+		}
+
+		// min max 달력 월 표시
+		if(!!$monthCalendar.data("minMaxValue") && $monthCalendar.data("minMaxValue").substring(0, 4) == targetYear) {
+
+			var minMaxValue = $monthCalendar.data("minMaxValue");
+			var startMonth = 0;
+			var endMonth = 13;
+			if($monthCalendar.data("minMaxDate") === "maxDate") {
+
+				// 셀렉트박스 종료 년도 설정
+				selPrevCalYear = minMaxValue.substring(0, 4);
+				endMonth = Number(minMaxValue.substring(4, 6)) - 1;
+			} else {
+
+				// 셀렉트박스 종료 년도 설정
+				selNextCalYear = minMaxValue.substring(0, 4);
+				startMonth = minMaxValue.substring(4, 6);
+			}
+
+			// 월 선택 disabled 처리
+			for(var i = startMonth; i < endMonth; i++) {
+
+				$monthCalendar.find("tbody td").eq(i).addClass("dis");
+				$monthCalendar.find("tbody td").eq(i).find("a").removeAttr("href");
+			}
+		}
+	};
+
+	/**
+	 * 월 달력 닫기.
+	 * @param {object} Calendar jQuery객체
+	 */
+	_private.close = function($elet) {
+
+		// 이벤트 제거
+		$(document).off("mousedown.calendar");
+
+		// 달력 삭제.
+		$elet.fadeOut(200, function() {
+
+			$elet.remove();
+		});
+	};
+
+	/**
+	 * Calendar 객체를 생성 및 초기화 작업 후 Calendar 객체를 반환 한다.
+	 * @memberOf tlc.ui.Calendar
+	 * @param {object} Calendar 생성할 jQuery 객체
+	 * @param {object} Calendar 생성 시 설정 옵션값들
+	 */
+	_public.init = function($elet, options) {
+		// 달력 자동완성 끄기
+		$elet.attr("autocomplete", "off");
+
+		// Calendar 옵션 초기화
+		var _options = {
+			dateFormat : "yymmdd"	// Date Format
+			, dayNames : ["일요일", "월요일", "화요일", "수요일", "목요일", "금요일", "토요일"]
+			, dayNamesMin : ["S", "M", "T", "W", "T", "F", "S"]
+			, monthNamesShort : ["1월", "2월", "3월", "4월", "5월", "6월", "7월", "8월", "9월", "10월", "11월", "12월"]
+			, monthNames : ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12"]
+			, showOn : "button"
+			, showOtherMonths : true
+			, showButtonPanel : true
+			, selectOtherMonths : true
+			, showMonthAfterYear : true
+			, yearSuffix : "년"
+			, changeMonth : true
+			, changeYear : true
+			, currentText : "오늘"
+			, closeText : ""
+		}
+		// Calendar 객체 옵션 설정
+		var calOpt = tlc.Utils.convertObject($elet.attr("data-ui-calendar"));
+
+		// 내부 팝업내에 달력이 있을 경우
+		if(calOpt.isPopup === "true") {
+
+			// 팝업으로 띄워진 상태인지 체크
+			if(!$elet.parents(".ui-dialog").isExt()) {
+
+				return;
+			}
+		}
+
+		// 년도 시작-종료 설정
+		if(!!calOpt.yearRange) {
+
+			_options.yearRange = calOpt.yearRange.replace("~", ":");
+		} else {
+			_options.yearRange = "c-50:c+20";
+		}
+
+		// 닫기 버튼
+		if(!!calOpt.showButtonPanel) {
+
+			_options.showButtonPanel = (calOpt.showButtonPanel === "true");
+		}
+
+		// 앱일 경우 입력 차단
+		if(tlc.App.isApp()) {
+
+			$elet.readOnly(true);
+			$elet.addClass("appReadonly");
+		}
+
+		// 달력 INPUT 수정 여부
+		if($elet.prop("readonly")) {
+
+			_options.showOn = "both";
+		}
+
+		if(!!calOpt.buttonOnly) {
+
+			_options.buttonImage = "/images/common/ico_calendar_r.png";
+			_options.buttonImageOnly = calOpt.buttonOnly;
+		}
+
+		// 오늘 날짜 설정 확인
+		if(calOpt.isToday) {
+
+			if($elet[0].tagName === "A") {
+
+				$elet.data("selectDate", tlc.Utils.getDate("-"));
+			} else {
+
+				if(calOpt.type === "monthInp") {
+
+					$elet.val(tlc.Utils.getDate("-").substring(0, 7));
+				} else {
+
+					$elet.val(tlc.Utils.getDate("-"));
+				}
+			}
+		}
+
+		// 이전 일자 선택 불가
+		if(!!calOpt.rangePrev) {
+
+			 _options.minDate = tlc.Utils.calDate($elet.val(), "D", -Number(calOpt.rangePrev), "");
+		}
+
+		// 이후 일자 선택 불가
+		if(!!calOpt.rangeNext) {
+
+			_options.maxDate = tlc.Utils.calDate($elet.val(), "D", Number(calOpt.rangeNext), "");
+		}
+
+		// 오늘 날짜 이후 설정
+		if(!!calOpt.addYear || !!calOpt.addMonth || !!calOpt.addDate) {
+
+			var periodKind = !!calOpt.addYear ? "Y" :
+				(!!calOpt.addMonth ? "M" :
+				(!!calOpt.addDate ? "D" : ""));
+
+			var period = !!calOpt.addYear ? calOpt.addYear :
+				(!!calOpt.addMonth ? calOpt.addMonth :
+					(!!calOpt.addDate ? calOpt.addDate : ""));
+
+			$elet.val(tlc.Utils.calDate(tlc.Utils.getDate("-"), periodKind, Number(period), ""));
+		}
+
+		// 월달력일 경우
+		if(calOpt.type === "monthInp") {
+
+			// 월달력 생성
+			_private.setMonthCalendar($elet);
+
+			$elet.attr("maxlength", "7");
+			$elet.data("type", "monthInp");
+			// 월달력일 경우 월까지만 표시
+			$elet.val($elet.val());
+
+			$elet.on("focusout", function() {
+
+				if(tlc.Utils.isDate($(this).val() + "01")) {
+
+					$(this).val(tlc.Utils.getDateFormat($(this).val(), "-").substring(0, 7));
+				} else {
+
+					$(this).val("");
+				}
+			});
+			
+			$elet.on("input", function() {
+				if(tlc.Utils.getDigits($(this).val()).length > 6) {
+					$(this).val(tlc.Utils.getDigits($(this).val()).substring(0, 6));
+				}
+			});
+		} else {
+			
+			// PC/태블릿일때 상단 헤더부분에 가려지는 현상조치
+			if(!tlc.Utils.isSmartPhone()) {
+				// 달력 호출전 이벤트 정의
+				_options.beforeShow = function(input, inst) {
+					var offset = $(input).offset();
+					
+					setTimeout(function(){
+						// 화면 높이 - 입력 높이 < 달력 높이
+						if($(window).innerHeight() - offset.top < $(inst.dpDiv).height() + 50) {
+							$(inst.dpDiv).css({
+								top : '20%'
+									, left : offset.left + 'px'
+							});	
+						}
+					}, 1);
+				}
+			}
+			
+
+			$elet.css("maxWidth", "168px"); //132px → 168px 변경 from Publisher
+			// Calendar 생성
+			$elet.datepicker(_options);
+
+			$elet.attr("maxlength", "10");
+			$elet.on("focusout", function() {
+
+				if(tlc.Utils.isDate($(this).val())) {
+
+					$(this).val(tlc.Utils.getDateFormat($(this).val(), "-"));
+				} else {
+
+					$(this).val("");
+				}
+			});
+			
+			$elet.on("input", function() {
+				if(tlc.Utils.getDigits($(this).val()).length > 8) {
+					$(this).val(tlc.Utils.getDigits($(this).val()).substring(0, 8));
+				}
+			});
+
+			/**
+			 * Event 정의
+			 */
+			var minMaxDate = !!calOpt.maxDate ? "maxDate" : (!!calOpt.minDate ? "minDate" : "");
+
+			if(!!minMaxDate) {
+
+				$elet.datepicker().on("change", function() {
+
+					if(tlc.Utils.isDate($(this).val())) {
+
+						$(calOpt[minMaxDate]).datepicker("option", minMaxDate, $.datepicker.parseDate(_options.dateFormat, $(this).val()));
+					}
+				});
+			}
+		}
+	};
+
+	/**
+	 * 달력 일자를 기준으로 일수 값만큼의 이전 일자만 선택 가능하게 설정한다.
+	 * @memberOf tlc.ui.Calendar
+	 * @param {object} Calendar jQuery객체
+	 * @param {number} 일수
+	 * @param {string} 일자
+	 */
+	_public.rangePrev = function($elet, period, date) {
+
+		date = !!date ? date : $elet.val();
+
+		$elet.datepicker("option", "minDate", tlc.Utils.calDate(date, "D", -Number(period), ""));
+	};
+
+	/**
+	 * 달력 일자를 기준으로 일수 값만큼의 이후 일자만 선택 가능하게 설정한다.
+	 * @memberOf tlc.ui.Calendar
+	 * @param {object} Calendar jQuery객체
+	 * @param {number} 일수
+	 * @param {string} 일자
+	 */
+	_public.rangeNext = function($elet, period, date) {
+
+		date = !!date ? date : $elet.val();
+
+		$elet.datepicker("option", "maxDate", tlc.Utils.calDate(date, "D", Number(period), ""));
+	};
+
+	return _public;
+})());

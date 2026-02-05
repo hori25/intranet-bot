@@ -1,0 +1,1631 @@
+/**************************************************************************
+ * Project				: TLC
+ * File Name			: tlc.ai.js
+ * Description			: AI 대응 Component
+ * Author				: 09803032
+ * Date Created			: 2022. 4. 18.
+ * -------------------------------------------------------------------------
+ *		변경No			변경일자			변경자			Description
+ * -------------------------------------------------------------------------
+ *		Ver 1.0			2022. 04. 18.		09803032		Initialized
+ **************************************************************************/
+
+/**
+ * 모바일 녹취
+ */
+tlc.extend("Aimr",(function(){
+	"use strict"
+
+	// ----- variable declaration ----
+	/*
+	 	[유저 데이터] - 글로벌 데이터 "cmnObj" 에 담아두며 사용
+
+	 *  isDimed : 전화 상태창 호출시 백단 dimed 처리 여부 true, false
+	 * 	cstHanNm : 고객한글명
+	 *  tphnNo : 전화번호
+	 *  ctctCursCd : 접촉경로코드 ::  11 소프트폰, 13 모바일폰
+	 *  dod : FC개인전화번호 or 지점전화번호 // 미입력시 세션 휴대전화번호
+	 *
+	 * 	ext : 내선번호 // 전화 연결후 생성
+	 *  callId : 콜ID // 전화 연결 시 생성
+	 *
+	 *
+	 *
+	 *
+	 *	아래는 사용하지 않는것 같음 최종확인 해보고 지워야 함.
+	 *
+	 * 	tlcaCnplScCd : "03", 	//접촉처정보 ::  자택전화인지 01 직장전화인지 02 휴대전화인지 03
+	 * 	fcPrafNo : FC인사번호
+	 * 	mlgoAcnpScCd : csBasInDTO.mlgoAcnpScCd
+	 *  addre : csBasInDTO.addre,
+	 * 	addr : csBasInDTO.basAddr,
+	 *  sfaCsNo  : csBasInDTO.mktnCsNo,
+	 * 	ag : csBasInDTO.ag,
+	 * 	gndrScCdNm : csBasInDTO.gndrScCd == "1" ? "남" : "여",
+	 * 	cupsNo : csBasInDTO.cupsNo,
+	 *  cepsNo : csBasInDTO.cepsNo,
+	 *  cpiiNo : csBasInDTO.cpiiNo,
+	 * 	result : "",
+	 * 	ivrTlcaYmd : "",
+	 * 	ivrCnslTime : "",
+	 * 	ivrUnfcCtctId : "",
+	 * 	ivrCallId : "",
+	 * 	ivrCnslHtTc : "",
+	 * 	ivrTlcaEndDt : "",
+	 * 	unfcCtctId : "",
+	 */
+
+	var _public = {};
+	var _private = {};
+
+	// 웹소켓 객체
+	var webSocketF  = null;
+
+	// 전역 변수 데이터 키
+	var GLOBAL_KEY = {
+		// 플래그 (boolean)
+		IS_CALLING: "g_isCalling",		// 고객에게 전화를 걸고 있거나, 연결되어 통화를 하고 있음 -> true 로 세팅. 통화를 끊었거나, 전화걸기에 실패 -> false 로 세팅
+		USER_ENDED: "g_userEnded",		// 사용자의 액션(통화종료 버튼 등을 눌러)에 의해 통화종료를 요청했는지 여부
+		IS_POPUP_AFTER_SAVE_SHOW: "g_isPopupAfterSaveShow",		// 통화종료 후 뜨는 녹취이력 저장 팝업이 떴는지 여부
+		// 데이터
+		WS_AGENT_ID: "g_ws_agentId",		// 웹소켓 API 요청값에 필수인 아이디 (사번)
+		CMN_OBJ: "g_cmnObj",				// 유저데이터. 업무에 관련된 값을 세팅해놓고 꺼내씀.
+		WS_URL: "g_webSocketURL",	// 웹소켓 연결 URL
+		LAST_ONMESSAGE_EVT: "g_lastEvt",	// 최근 마지막으로 수신한 evt 이름
+		LAST_CALL_HIS_YN: "g_lastCallHisYn",	// 최근 마지막으로 전화한 이력
+	};
+
+
+	// 후처리가 별도로 필요할때 API통신 완료 후 호출해주는 콜백 함수
+	// 콜백 함수를 넘겨주게 되면 원래의 내부 후처리를 진행하지 않고 이 콜백 함수만 호출한다.
+	var CUSTOM_CALLBACK = {
+		"login_ap_ack": null,
+		"call_data_update_ack": null,
+		"logout_ap_ack": null,
+		"dial_ap_ack": null,
+		"dial_ap_ack2": null,
+		"drop_ap_ack": null,
+
+	};
+	
+	var TIME_OBJ = null;
+	var sessionTimer = null;
+
+	// ######################################## 외부에서 호출하는 함수 ########################################
+
+	/**
+	 * 통화 시작 (웹소켓 연동 -> S.Ring 로그인 -> 고객에게 전화 걸기)
+	 * 사용자가 직접 통화시작을 실행
+	 */
+	_public.callStrt = function (cmnObj, pCallStrtCallback) {
+
+		if (cmnObj.ctctCursCd == "11") {	// 소프트폰
+			CUSTOM_CALLBACK["dial_ap_ack2"] = pCallStrtCallback;
+		} else if (cmnObj.ctctCursCd == "13") {	// 모바일폰
+			CUSTOM_CALLBACK["dial_ap_ack"] = pCallStrtCallback;
+		}
+
+		// 시간관련 값 초기화
+		var curTime = _private.util_getCurTime();
+		cmnObj.callStrtDt 	= curTime;		// 콜시작시간
+		cmnObj.tlcaStrtDt	= curTime;		// 통화시작시간
+		cmnObj.tlcaEndDt 	= curTime;		// 통화종료시간
+
+		// 전역데이터 세팅 (최상단 주석 참고)
+		tlc.Utils.setSessionStorage(GLOBAL_KEY.CMN_OBJ, cmnObj);
+		tlc.Utils.setSessionStorage(GLOBAL_KEY.IS_CALLING, true);
+
+		// ----- 최초 웹소켓 연결 시도 -----
+		_private.openWSConnection(function (isWsConSuccess) {
+			if (isWsConSuccess) {
+				// ----- 최초 로그인 요청 -----
+				_private.reqLogin();
+			} else {
+				tlc.Utils.removeSessionStorage(GLOBAL_KEY.CMN_OBJ);
+				tlc.Utils.removeSessionStorage(GLOBAL_KEY.IS_CALLING);
+			}
+		});
+	}
+
+	/**
+	 * 통화 종료 (전화 끊기 -> S.Ring 로그아웃)
+	 */
+	_public.callEnd = function(pCallEndCallback) {
+		tlc.Utils.setSessionStorage(GLOBAL_KEY.USER_ENDED, true);
+		CUSTOM_CALLBACK["drop_ap_ack"] = pCallEndCallback;
+		_private.reqCallEnd();
+	}
+
+	/**
+	 * 화면에서 호출 - S.Ring 로그인만 수행
+	 */
+	_public.reqLogin = function (pReqLoginCallback) {
+		CUSTOM_CALLBACK["login_ap_ack"] = pReqLoginCallback;
+		// 사번
+		tlc.Utils.setSessionStorage(GLOBAL_KEY.WS_AGENT_ID, tlc.Biz.getLoginInfo().fcPrafNo);
+		if (_private.isWebSocketOpened()) {
+			_private.reqLogin();
+		} else {
+			_private.openWSConnection(function (isWsConSuccess) {
+				if (isWsConSuccess) {
+					_private.reqLogin();
+				}
+			});
+		}
+	}
+
+	/**
+	 *  화면에서 호출 - 이력저장 send
+	 */
+	_public.callSavePublic = function(msg_json, pCallDataUpdateCallback) {
+		console.log("[TEST] callDataUpdate 이력저장 시작\n" + JSON.stringify(msg_json));
+		CUSTOM_CALLBACK["call_data_update_ack"] = pCallDataUpdateCallback;
+		_private.sendToServer(msg_json);
+	}
+
+	/**
+	 * 화면에서 호출 - S.Ring 로그아웃
+	 */
+	_public.reqLogout = function() {
+		_private.reqLogout();
+	}
+	
+	/**
+	 * 3자통화 연결
+	 */
+	_public.ivrStrt = function () {
+		_private.RecSeeM_CallThreeWay();
+	}
+
+// ############################### 개발, 테스트 서버에서만 호출하는 함수 ##########################################
+
+	/**
+	 * 개발/테스트계에서 콜종료 후 녹취이력 녹취서버로 전송
+	 * 개발,테스트 서버에서만 사용한다.
+	 */
+	_public.test_callNewRecseeAndSendHistory = function(firstCmnObj, tlcaDutjTypeCd) {
+
+		var userId = ("0" + tlc.Biz.getLoginInfo().fcPrafNo).substr(-8);		// 사번
+		var extNo = firstCmnObj.extNo||"";			// 내선번호 : 전화걸기 성공시 전달받는다.
+		var callId = firstCmnObj.callId;			// 콜ID
+		var code = tlc.Biz.getLoginInfo().brofNo;	// 지점번호
+		var resultCode = tlcaDutjTypeCd;  			// 상담유형코드 C10, C11, C12 등
+		var signNumber = "O";						// 착발신구분
+		var RRN = "0000000000000"; 					// 주민등록번호 --> 고객번호 ? 일단 처리안함
+
+		if (userId.length < 8) {
+			userId = "0" + userId;
+		}
+
+		var recseeApiRst = new Recsee().RS_HistorySend(userId, extNo, callId, code, resultCode, signNumber, RRN, false);
+		tlc.UI.alert("CST00525", ['test_callNewRecseeAndSendHistory 결과 :: ' + recseeApiRst + ' : ' + "0 성공, -1 실패, 91 잘못된 인자값, 92 서버연결실패, 99 알수없는 에러"]);
+
+		document.addEventListener("RecseeEvent", function(event){
+			// 문서상 : 0 성공, -1 실패, 91 잘못된 인자값, 92 서버연결실패, 99 알수없는 에러
+			// 현재 : 성공시 80001
+		})
+	}
+
+// ############################################################ 내부호출 API #####################################################################
+
+	/**
+	 * 로그인_요청 (login_ap_req) --------------------------------------------------------------------------------------------------------------------
+	 * S.Ring 서버에 로그인
+	 *
+	 * @param pReqLoginCallback [옵션]
+	 */
+	_private.reqLogin = function () {
+		var sendParam = {
+			cmd: "login_ap_req",
+			agentId: tlc.Utils.getSessionStorage(GLOBAL_KEY.WS_AGENT_ID)
+		};
+		_private.sendToServer(sendParam);
+	}
+
+	/**
+	 * 로그인_응답 (login_ap_ack) --------------------------------------------------------------------------------------------------------------------
+	 */
+	_private.resLogin = function (res) {
+
+		if (res.result == "success" || res.result == "standby") {
+			// ----- 로그인 성공 -----
+
+			// 콜ID 존재여부 :: 전화는 걸려있는지 여부
+			var isExistCallId = !!tlc.Utils.getSessionStorage(GLOBAL_KEY.CMN_OBJ).callId;
+
+			if (!isExistCallId) {
+				// ----- 콜키 없음 -----
+
+				// 콜키를 만들어 전역변수에 담아서, makeCall 할 때 서버에 같이 보냄.
+				var callId = _private.makeCallId();	 // 콜키
+				var cmnObj = tlc.Utils.getSessionStorage(GLOBAL_KEY.CMN_OBJ);
+				cmnObj.callId = callId;
+				tlc.Utils.setSessionStorage(GLOBAL_KEY.CMN_OBJ, cmnObj);
+
+				// 전화 걸기 함수 실행
+				if (cmnObj.ctctCursCd == "13") {		// 모바일폰
+					_private.reqMakeCallMobile();
+				} else if(cmnObj.ctctCursCd == "11") {	// 소프트폰
+					_private.reqMakeCallSoft();
+				}
+
+				// ios 일때 전화걸릴때까지 S.Ring 활성화
+				if (tlc.Utils.isIOS()) {
+					// S.ring 설치
+					tlc.App.callRecording(false).done(function(rst) {
+						// rst == true 설치되어있음. / false 설치안되어있음
+						if(rst){
+							// 전화상태바 UI
+								var wakeUpTime = Date.now() + 3000;
+								var wakeUpTime2 = Date.now();
+								while( wakeUpTime > wakeUpTime2 ){
+									wakeUpTime2 = Date.now();
+								}
+							_private.moblVrecUiIntlz();	//COCO timerCheck
+						}
+					});
+				}else{
+					// 전화상태바 UI
+					_private.moblVrecUiIntlz();	//COCO timerCheck
+				}
+			}
+		} else {
+			// ----- 로그인 실패 -----
+			tlc.UI.alert("CST00525", ["S.Ring 로그인에 실패했습니다. (" + res.result + ")"]);
+			_private.endReset();
+		}
+
+	}
+
+	/**
+	 *  사용자 로그아웃 요청 (logout_ap_req) -------------------------------------------------------------------------------------------------------------------------------
+	 *  SRING에서 사용자 로그아웃
+	 *  비유를 하자면 채팅방에서 있던 사용자가 방을 나가는 것. 채팅방은 그대로 유지.
+	 */
+	_private.reqLogout = function() {
+
+		var sendParam = {
+			cmd: "logout_ap_req", 											// 요청함수
+			agentId: tlc.Utils.getSessionStorage(GLOBAL_KEY.WS_AGENT_ID)	// 사번(ID)
+		};
+
+		_private.sendToServer(sendParam);
+	}
+
+	/**
+	 * 사용자 로그아웃 응답 (logout_ap_ack) -------------------------------------------------------------------------------------------------------------------------------
+	 */
+	_private.resLogout = function(res) {
+		if (res.result == "success") {
+			// 정상적으로 로그아웃 됨
+			tlc.Utils.removeSessionStorage(GLOBAL_KEY.LAST_ONMESSAGE_EVT);
+		}
+		_private.endReset();
+	}
+
+	/**
+	 *  사용자 로그아웃 + S.Ring 로그아웃 -------------------------------------------------------------------------------------------------------------
+	 *  S.Ring 에서 사용자 로그아웃 하고 S.Ring 앱종료(S.Ring 자체도 로그아웃)
+	 *  비유를 하자면 채팅방에서 있던 사용자가 방을 나가고 채팅방을 없앰.
+	 */
+
+	/* TODO: 필요시 주석해제
+	_public.appQuitAndSringLogout = function(pAppQuitAndSringLogoutCallback) {
+		if (tlc.Utils.getSessionStorage(GLOBAL_KEY.WS_AGENT_ID)) { // 한번이라도 afterMobileRecord 켰다면, Sring Logout 요청
+
+			var sring_logout = {
+				cmd: "logout_mobile_from_ap",
+				agentId: tlc.Utils.getSessionStorage(GLOBAL_KEY.WS_AGENT_ID),
+			};
+
+			if (_private.isWebSocketOpened()) {
+				_private.sendToServer(sring_logout, function(res) {
+					if (pAppQuitAndSringLogoutCallback) {
+						pAppQuitAndSringLogoutCallback(res.result == "success");
+					}
+				});
+			} else {
+				_private.openWSConnection(function(isOpenSuccess) {
+					if (isOpenSuccess) {
+						_private.sendToServer(sring_logout, function(res) {
+							if (pAppQuitAndSringLogoutCallback) {
+								pAppQuitAndSringLogoutCallback(res.result == "success");
+							}
+						});
+					}
+				}, true);
+			}
+		}
+	}
+	*/
+
+	/**
+	 * 모바일전화 걸기 요청 (dial_ap_req) ---------------------------------------------------------------------------------------------------------------------------------------------
+	 */
+	_private.reqMakeCallMobile = function() {
+
+		var cmnObj = tlc.Utils.getSessionStorage(GLOBAL_KEY.CMN_OBJ);
+
+	    var sendParam = {
+			cmd: "dial_ap_req", 								// 요청함수명
+			agentId: tlc.Utils.getSessionStorage(GLOBAL_KEY.WS_AGENT_ID),	// 사번(아이디)
+			dial_number: "9" + cmnObj.tphnNo,					// '9' + 고객전화번호 (ex : 901012345678)
+			cust_lv: "CL01",									// 고객코드
+			info_1: cmnObj.callId 								// 콜아이디
+		};
+		console.log('[TEST] reqMakeCallMobile 모바일전화 걸기 요청\n' + JSON.stringify(sendParam));
+
+		_private.sendToServer(sendParam);
+	}
+
+	/**
+	 * 모바일전화 걸기 응답 (dial_ap_ack) ---------------------------------------------------------------------------------------------------------------------------------------------
+	 */
+	_private.resMakeCallMobile = function (res) {
+		console.log('[TEST] resMakeCallMobile 모바일전화 걸기 응답 : ' + JSON.stringify(res));
+
+		var callback = CUSTOM_CALLBACK["dial_ap_ack"];
+
+		if (res.result == "success") {
+			// ----- 전화걸기 성공 -----
+			var cmnObj = tlc.Utils.getSessionStorage(GLOBAL_KEY.CMN_OBJ);
+			cmnObj.extNo = res.extNo||"";	// 결과에 담긴 내선번호 글로벌에 세팅
+			tlc.Utils.setSessionStorage(GLOBAL_KEY.CMN_OBJ, cmnObj);
+
+			if (callback) {
+				callback(true);
+				CUSTOM_CALLBACK["dial_ap_ack"] = null;
+			}
+		} else {
+			// ----- 전화걸기 실패 -----
+			if (res.result == "Not found Mobile") {
+				tlc.UI.alert("CST00525", ["신한라이프모바일 보안에서 S.ring App이 없거나 로그인이 되지 않았습니다."]);
+			} else if(res.result == "Mobile Error") {
+				tlc.UI.alert("CST00525", ["S.ring App 연동에 실패하였습니다.\n앱을 실행중단 후 다시 시도해주세요."]);
+			} else {
+				tlc.UI.alert("CST00525", ["모바일전화 걸기에 실패했습니다. (" + res.result + ")"]);
+			}
+			if (callback) {
+				callback(false);
+				CUSTOM_CALLBACK["dial_ap_ack"] = null;
+			}
+
+			_private.reqLogout();
+		}
+	}
+
+	/**
+	 * 소프트전화 걸기 (dial_ap_req2) ---------------------------------------------------------------------------------------------------------------------------------------------
+	 * @param pCallback - 콜백
+	 */
+	_private.reqMakeCallSoft = function() {
+		var cmnObj = tlc.Utils.getSessionStorage(GLOBAL_KEY.CMN_OBJ);
+
+	    var sendParam = {
+			cmd: "dial_ap_req2",								// 요청함수명
+			agentId: tlc.Utils.getSessionStorage(GLOBAL_KEY.WS_AGENT_ID), 	// 사번(아이디)
+			dial_number: "9" + cmnObj.tphnNo,					// 9 + 고객전화번호 (ex : 901012345678)
+			calltype: "PBX", 									// 콜타입
+			pbxProtocol: "UDP", 								// 통신방식
+			info_1: cmnObj.callId, 								// 콜아이디
+			dod: cmnObj.dod ? cmnObj.dod : tlc.Biz.getLoginInfo().cephNo  // FC개인번호 or 지점번호
+		};
+
+		_private.sendToServer(sendParam);
+	}
+
+	/**
+	 * 소프트전화 걸기 응답 (dial_ap_ack2) ---------------------------------------------------------------------------------------------------------------------------------------------
+	 */
+	_private.resMakeCallSoft = function (res) {
+
+		var callback = CUSTOM_CALLBACK["dial_ap_ack2"];
+
+		if (res.result == "success") {
+			// ----- 전화걸기 성공 -----
+			var cmnObj = tlc.Utils.getSessionStorage(GLOBAL_KEY.CMN_OBJ);
+			cmnObj.extNo = res.extNo||"";	// 내선번호
+			tlc.Utils.setSessionStorage(GLOBAL_KEY.CMN_OBJ, cmnObj);
+
+			if (callback) {
+				callback(true);
+				CUSTOM_CALLBACK["dial_ap_ack2"] = null;
+			}
+		} else {
+			// ----- 전화걸기 실패 -----
+			if (res.result == "Not found Mobile") {
+				tlc.UI.alert("CST00525", ["신한라이프모바일 보안에서 S.ring App이 없거나 로그인이 되지 않았습니다."]);
+			} else if (res.result == "Mobile Error") {
+				tlc.UI.alert("CST00525", ["S.ring App 연동에 실패하였습니다. 앱을 실행중단 후 다시 시도해주세요."]);
+			} else if (res.result == "NoSIP") {
+				tlc.UI.alert("CST00525", ["현재 사용자가 많아 이용가능한 회선이 없습니다.\n잠시후 다시 시도해주세요."]);
+			} else {
+				tlc.UI.alert("CST00525", ["소프트폰 전화걸기 실패!...(" + res.result + ")"]);
+			}
+
+			if (callback) {
+				callback(false);
+				CUSTOM_CALLBACK["dial_ap_ack2"] = null;
+			}
+
+			_private.reqLogout();
+			_private.endReset();
+		}
+	}
+
+	/**
+	 * 전화 끊기 ---------------------------------------------------------------------------------------------------------------------------------------------
+	 */
+	_private.reqCallEnd = function () {
+		var sendParam = {
+			cmd: "drop_ap_req",											// 요청함수명
+			agentId: tlc.Utils.getSessionStorage(GLOBAL_KEY.WS_AGENT_ID),	// 사번(아이디)
+			reason: "endCall"											// 통화종료
+		};
+		_private.sendToServer(sendParam);
+	};
+
+
+	/**
+	 * 스피커폰 켜기/끄기 -------------------------------------------------------------------------------------------------------------------------------------
+	 * Android 에서만 사용
+	 * @param isOn - true 켜기, false 끄기
+	 */
+	_public.reqToggleSpeakerphone = function(isOn) {
+		var sendParam = {
+			"cmd": isOn ? "speaker_on_ap_req" : "speaker_off_ap_req",
+			"agentId": tlc.Utils.getSessionStorage(GLOBAL_KEY.WS_AGENT_ID)
+		};
+		_private.sendToServer(sendParam);
+	}
+
+	/**
+	 * 음소거 적용/해제 ----------------------------------------------------------------------------------------------------------------------------------------
+	 * Android 에서만 사용
+	 * @param isApply - true 적용, false 해제
+	 */
+	_public.reqToggleCallingMute = function(isApply) {
+		var sendParam = {
+			"cmd": isApply ? "mute_on_ap_req" : "mute_off_ap_req",
+			"agentId": tlc.Utils.getSessionStorage(GLOBAL_KEY.WS_AGENT_ID)
+		};
+		_private.sendToServer(sendParam);
+	}
+	
+	/**
+	 * 3자 통화 연결 ----------------------------------------------------------------------------------------------------------------------------------------
+	 */
+	_private.reqCallThreeWay = function(ivrTlgrm) {
+		
+		console.log(ivrTlgrm);
+		
+		var cmnObj = tlc.Utils.getSessionStorage(GLOBAL_KEY.CMN_OBJ);
+		
+		var excaller = "75600";	//excaller : 3자 전화번호   개발: 75600 / 운영: 83904 // todo 운영
+		
+		console.log("운영여부 : " + tlc.Biz.isOpSys());
+		
+		if(tlc.Biz.isOpSys()){
+			excaller = "83904";
+		}
+		
+		console.log("excaller : " + excaller);
+
+	    var sendParam = {
+			cmd: "third_call_ap_req",							// 요청함수명
+			agentId  : tlc.Utils.getSessionStorage(GLOBAL_KEY.WS_AGENT_ID), 	// 사번(아이디)
+			caller   : cmnObj.tphnNo,
+			excaller : excaller,								
+			data     : ivrTlgrm,
+			callid1  : cmnObj.callId ? cmnObj.callId : "",
+			callid2  : cmnObj.ivrCallId
+		};
+	    
+		_private.sendToServer(sendParam);
+	}
+	
+	/**
+	 * 3자 통화 종료 ----------------------------------------------------------------------------------------------------------------------------------------
+	 */
+	_private.reqCallThreeWayEnd = function() {
+		
+		var sendParam = {
+				cmd: "third_call_stop_ap_req",							// 요청함수명
+				agentId  : tlc.Utils.getSessionStorage(GLOBAL_KEY.WS_AGENT_ID) 	// 사번(아이디)
+		};
+		
+		_private.sendToServer(sendParam);
+	}
+	
+	/* 1분에 한번 세션체크_20241025 김주회 */
+	_private.sessionCheck = function(){
+		var ws_ack = {
+				cmd: "ack_ap", 
+				agentId: tlc.Utils.getSessionStorage(GLOBAL_KEY.WS_AGENT_ID),
+				password: "",
+				phone: "", 
+		};
+		_private.sendToServer(ws_ack);
+	}
+
+	/**
+	 * 이력 저장
+	 */
+	_private.callSave1 = function(pObj) {
+		
+		console.log("이력저장");
+		console.log(pObj);
+
+		if (!pObj) {
+			pObj = tlc.Utils.getSessionStorage(GLOBAL_KEY.CMN_OBJ);
+		}
+		
+		var curTime 	= _private.util_getCurTime(); //_private.util_getCurTime().substring(0, 14);
+		var tlcaStrtDt 	= curTime;	//통화시작시간
+		var tlcaEndDt 	= curTime;	//통화종료시간
+
+		// 실시간 뽑아낸 콜시작시간(통화시작시간/종료시간은 일단 임의저장)을 전역변수에 저장
+		pObj.tlcaStrtDt = tlcaStrtDt;
+		pObj.tlcaEndDt = tlcaEndDt;
+		
+		// 전화통화업무유형코드 추가
+		if(pObj.tlcaDutjTypeCd != null && pObj.tlcaDutjTypeCd != ""){
+			pObj.tlcaDutjTypeGrouCd = pObj.tlcaDutjTypeCd.substring(0,1);
+		}else{
+			pObj.tlcaDutjTypeGrouCd = 'Z';
+		}
+		
+		if(!pObj.result || pObj.result != "fail"){
+			// success 선언은 종료시점에 해주므로 시작시점에 들어왔을때는 result 가 없을 것. success 처리 해주기.
+			pObj.result = "success";
+
+			// -------------------------- API로 이력 저장 ---------------------------
+			setTimeout(function(){
+
+				var prafNo = tlc.Biz.getLoginInfo().fcPrafNo;
+				var nowDate = _private.util_getCurTime(); //.substring(0, 14);	// 밀리세컨드 제외(함수에서 제외처리함)
+				var keySend = ["", "RECSEE", nowDate, "TM_SC", prafNo, pObj.extNo, pObj.callId, tlc.Biz.getLoginInfo().brofNo, ""].join("/");
+				console.log("keySend:"+keySend);
+
+				var sendParam = {
+					cmd: "call_data_update_req", // call_data_update_ack // result fail / 0 / 80001 / 기타
+					agentId: prafNo,
+					value: keySend
+				};
+				_private.sendToServer(sendParam);
+
+			}, 1000);
+
+		}else{
+			pObj.tlcaDutjTypeGrouCd = "E";	//통화실패
+			pObj.tlcaDutjTypeCd = "E01";	//통화실패
+		}
+		
+
+		// 전화통화에 성공하면 종료팝업 변수 falas 설정
+		pObj.endOpenPopu = false;
+		
+
+		tlc.Utils.setSessionStorage(GLOBAL_KEY.CMN_OBJ, pObj);
+
+		// 전화통화에 성공하면 빨간색 표시
+		$(".floatingRecord").find("#floating_tlcaStrtDt").addClass("on");
+
+		// ----------------------------- DB로 업데이트 ---------------------------------
+
+		// 전화녹취 저장 및 업데이트
+		var option = {
+			trId : "COCOMSM000M58C",
+			jsonData : tlc.Utils.getSessionStorage(GLOBAL_KEY.CMN_OBJ),
+			successFunc : function() {
+				
+				var tempObj = tlc.Utils.getSessionStorage(GLOBAL_KEY.CMN_OBJ);
+
+				if(pObj.result == "fail"){
+					_private.callEndOpenPopu();
+				}
+				
+				if(tempObj.ivrStrtCall && pObj.result && pObj.result == "success"){
+					console.log("ivrStrtCall success");
+					_public.ivrStrt();
+				}
+
+			}
+		};
+		
+		tlc.Ajax.send(option);
+
+	}
+
+	/**
+	 * 콜 종료시 녹취정보 전달 및 녹취이력저장 팝업 표출 (추가정보 업데이트)
+	 *
+	 * @param {String}
+	 *            콜아이디, 접촉경로코드, 접촉처구분코드
+	 */
+	_private.callEndOpenPopu = function () {
+		_private.endReset();
+
+		var cmnObj = tlc.Utils.getSessionStorage(GLOBAL_KEY.CMN_OBJ);
+		
+		// 20240523 IVR 연결후 정상 종료(ondisconnected) 가 안오고 drop_ap_ack로 와서 호출 변수 추가
+		if(!tlc.Utils.getSessionStorage(GLOBAL_KEY.CMN_OBJ).endOpenPopu && tlc.Utils.isNotEmpty(tlc.Utils.getSessionStorage(GLOBAL_KEY.CMN_OBJ).callId)){
+			cmnObj.endOpenPopu = true;
+			cmnObj.result = "success";
+		}
+
+		// 20220518 IOS는 통화실패시 obj.result가 fail이 안넘어오고 undefined로 넘어와서 fail로 변경함.
+		if(cmnObj.result == undefined){
+			cmnObj.result = "fail";
+		}
+
+		if(cmnObj.result == "success"){
+			// 전화 종료 시간 저장
+			cmnObj.tlcaEndDt = _private.util_getCurTime();
+
+			// -------------------------- API로 이력 저장 ---------------------------
+//			setTimeout(function(){
+				var prafNo = tlc.Biz.getLoginInfo().fcPrafNo;
+				var nowDate = _private.util_getCurTime(); //.substring(0, 14);	// 밀리세컨드 제외(함수에서 제외처리함)
+				var keySend = ["", "RECSEE", nowDate, "TM_IN", prafNo, cmnObj.extNo, cmnObj.callId, tlc.Biz.getLoginInfo().brofNo, cmnObj.tlcaDutjTypeCd, "O", "0000000000000", ""].join("/");
+				console.log("keySend:"+keySend);
+
+				var sendParam = {
+					cmd: "call_data_update_req", // call_data_update_ack // result fail / 0 / 80001 / 기타
+					agentId: prafNo,
+					value: keySend
+				};
+				_private.sendToServer(sendParam);
+
+//			}, 1000);
+		}
+
+		// 실시간 뽑아낸  전화 종료 시간(통화시작시간/종료시간은 일단 임의저장)을 전역변수에 저장
+		tlc.Utils.setSessionStorage(GLOBAL_KEY.CMN_OBJ, cmnObj);
+
+		var option = {
+			trId : "COCOMSM000M58C",
+			jsonData : tlc.Utils.getSessionStorage(GLOBAL_KEY.CMN_OBJ),
+			successFunc : function() {
+				if(cmnObj.result == "success"){
+					tlc.Utils.setSessionStorage(GLOBAL_KEY.LAST_CALL_HIS_YN, true);	// 최근 마지막으로 전화한 이력
+				}
+			}
+		};
+		
+		tlc.Ajax.send(option);
+		
+		// 녹취 결과저장 팝업 오픈
+		_private.vrecRsltSaveOpenPopu();
+	}
+
+
+// ###################################### 이하 웹소켓 연동 관련 함수 ######################################
+	
+	/**
+	 * 녹취서버 웹소켓 연결 -----------------------------------------------------------------------------------
+	 * @param pLoginCallback [필수] - 콜백
+	 */
+	_private.openWSConnection = function (pOpenWSConnectionCallback) {
+
+		// 아이디(FC사번)
+		var agentId = tlc.Biz.getLoginInfo().fcPrafNo;
+		// 웹소켓URL
+		var wsUrl = tlc.Constants.get("MOBLVREC.moblVrecWssUrl");
+
+		// 글로벌에 아이디와 URL 세팅
+		tlc.Utils.setSessionStorage(GLOBAL_KEY.WS_AGENT_ID, agentId);
+		tlc.Utils.setSessionStorage(GLOBAL_KEY.WS_URL, wsUrl);
+
+		// 웹소켓 연결 시도
+		webSocketF = new WebSocket(wsUrl);
+
+		// * onopen 웹소켓 연결 성공
+		webSocketF.onopen = function(openEvent) {
+			pOpenWSConnectionCallback(true);	// 웹소켓 연결 성공 여부
+		};
+
+		// * onmessage 서버에서 보낸 메세지 값 수신
+		webSocketF.onmessage = function (messageEvent) {
+			var resDataObj = JSON.parse(new String(messageEvent.data));
+
+			console.log("resDataObj: ",resDataObj);
+			if (resDataObj.hasOwnProperty("cmd")){
+				_private.wsOnmessage_cmd(resDataObj);
+			} else if (resDataObj.hasOwnProperty("evt")){
+				_private.wsOnmessage_evt(resDataObj);
+			}
+		};
+
+		// * onclose 웹소켓 연결이 끊겼거나 닫힘
+		webSocketF.onclose = function (closeEvent) {
+			// 로그아웃 되면 onclose가 호출된다.
+		};
+
+		// * onerror 네트워크 에러
+		webSocketF.onerror = function (errorEvent) {
+			// TODO: NL_PROJECT 운영에서는 url이 500밀리초 내로 안열릴 시 백업url에서 다시 웹소켓 오픈 시도
+			pOpenWSConnectionCallback(false);	// 웹소켓 연결 성공 여부
+		};
+	}
+
+	/**
+	 * 웹소켓 방식으로 전문 전달 send --------------------------------------------------------------------------------------------
+	 */
+	_private.sendToServer = function(msg_json){
+		if (_private.isWebSocketOpened()) {
+			webSocketF.send(JSON.stringify(msg_json));
+		} else {
+			// TODO :웹소켓 다시 연결 - 로그인 - send
+			console.warn("웹소켓 연결이 되어 있지 않습니다.");
+			_private.endReset();
+		}
+	}
+
+	/**
+	 * 웹소켓 연동된 서버에서 보낸 cmd 메세지를 받는 함수 -----------------------------------------------------------------------------------
+	 */
+	_private.wsOnmessage_cmd = function (res) {
+
+		var cmd = res.cmd||"";
+		var customCallback = CUSTOM_CALLBACK[cmd];
+
+		console.log("res.cmd : " + cmd);
+		
+		// ------ 후처리 ------
+		switch (cmd) {
+			case "login_ap_ack":	// 로그인
+				if (customCallback) {
+					customCallback(res);
+					CUSTOM_CALLBACK[cmd] = null;
+				} else {
+					_private.resLogin(res);
+				}
+				break;
+
+			case "logout_ap_ack":	// 로그아웃
+				_private.resLogout(res);
+
+				break;
+
+			case "dial_ap_ack":		// 모바일폰 걸기
+				_private.resMakeCallMobile(res);
+				break;
+
+			case "dial_ap_ack2":	// 소프트폰 걸기
+				_private.resMakeCallSoft(res);
+				break;
+
+			case "drop_ap_ack":		// 전화 끊기
+
+				if (customCallback) {
+					customCallback(res);
+					CUSTOM_CALLBACK[cmd] = null;
+				}
+
+				if(res.result=="success"){
+					if(tlc.Utils.getSessionStorage(GLOBAL_KEY.CMN_OBJ).result == "fail" || !tlc.Utils.getSessionStorage(GLOBAL_KEY.CMN_OBJ).result){
+						_private.reqLogout();
+						_private.endReset();
+					}
+				}else{
+					_private.reqLogout();
+					_private.endReset();
+				}
+				
+				// ivr 연결 취소시 패드에서 전화를 끊으면 ondisconnected, onunregister_pbxrk 안와서 팝업 호출이력 없으면 호출하는 방식으로 처리
+				if(!tlc.Utils.getSessionStorage(GLOBAL_KEY.CMN_OBJ).endOpenPopu && tlc.Utils.isNotEmpty(tlc.Utils.getSessionStorage(GLOBAL_KEY.CMN_OBJ).callId)){
+					_private.callEndOpenPopu();
+				}
+				break;
+
+			case "speaker_on_ap_ack":	// 스피커폰 켜기
+				$(".floatingRecord").find("#floating_btn_speakerPhone").addClass("disabled");
+				break;
+
+			case "speaker_off_ap_ack":	// 스피커폰 끄기
+				$(".floatingRecord").find("#floating_btn_speakerPhone").removeClass("disabled");
+				break;
+
+			case "mute_on_ap_ack":	// 음소거 켜기
+				$(".floatingRecord").find("#floating_btn_mute").addClass("disabled");
+				break;
+
+			case "mute_off_ap_ack":	// 음소거 끄기
+				$(".floatingRecord").find("#floating_btn_mute").removeClass("disabled");
+				break;
+
+			case "call_data_update_ack":	// 이력저장
+
+				if (res.result == "0" || res.result == "80001") {
+					console.log("====== 서버로 recsee-api 엔진 전달 및 성공값 반환 완료");
+				} else if (res.result == "fail") {
+					console.log("====== 서버가 recsee-api 엔진으로 전달 실패");
+				} else {
+					console.log("====== recsee-api 엔진에서 성공값 반환 실패");
+				}
+
+				if (customCallback) {
+					customCallback(res);
+					CUSTOM_CALLBACK[cmd] = null;
+
+					return;
+				}
+
+				if (!tlc.Utils.getSessionStorage(GLOBAL_KEY.IS_CALLING)) {
+					_private.reqLogout();
+				}
+				break;
+				
+			case "get_status_ap_ack":
+				//console.log(json.result)
+				if(res.login){
+					/* 얘는 콜 시작전에 에스링 상태 호출하기 위해 잠깐 로그인 하는것이므로
+					 * 여기서 로그아웃 시켜줘야 콜 위한 로그인에 방해가 되지 않는다. */
+					_private.reqLogout();
+					/* 1  녹취버튼을 누르면 값이  login:"Y" 들어간 get_status_ap_req가 발송
+					 * 2 get_status_ap_ack 와 상태값이 login:"Y" 그대로 전달됨 
+					 * 3  그러니까 여기서  result 값 null/logout 확인되면  Sring 호출하기 
+					 * */
+					if("null,LOGOUT".indexOf(res.result) != -1){
+						if(tlc.Utils.isIOS()){
+							// 웹소켓 상태 담은 전역변수 
+							//console.log(json.result + " ios (login scheme not calling)") // undefined 
+//							native.callRecording("furencesring://check?id=" + S.global.getUserInfo("prafNo") + "&returl=" + "mobilecoco://") // + returnU
+						}else{
+							// 웹소켓 상태 담은 전역변수 
+							//console.log(json.result) // undefined 
+							tlc.App.callRecording(false) // + returnU + "&server="
+						}
+					}
+				}else{
+					//RecSeeM_State_Chcek(json.result);
+				}
+				/* 레디스에 최종 저장되어있는 (가장 최근의 ) 상태값 리턴
+				 * LOGIN, LOGOUT, CALLING, OFFERING, CONNECTED, DISCONNECTED
+				 * REGISTERED_PBX, UNREGISTERD_PBX, CALLING_PBX, ONOFFER_PBX = ?,
+				 * CONNECTED_PBX, DISCONNECTED_PBX 
+				 * 값들은 다 대문자
+				 * */ 
+				break;
+		}
+	}
+
+
+	/**
+	 * 웹소켓 연동된 서버에서 보낸 evt 메세지를 받는 함수 -----------------------------------------------------------------------------------
+	 */
+	_private.wsOnmessage_evt = function (res) {
+
+		var evt = res.evt||"";
+
+		if (tlc.Utils.isEmpty(evt) || tlc.Utils.getSessionStorage(GLOBAL_KEY.LAST_ONMESSAGE_EVT) == evt) {
+			// evt가 없거나, 직전 마지막 evt가 현재 evt가 같다면 후처리 하지 않고 무시
+			return;
+		}
+
+		// ------ 후처리 ------
+		switch(evt){
+			case "ondialing":	// ########### 전화1(모바일폰=유심전화) 연결중
+				break;
+
+			case "onconnected":	// ########### 전화1(모바일폰=유심전화) 연결됨
+				_private.callSave1();
+				break;
+
+			case "ondisconnected":	// ########### 전화1(모바일폰=유심전화)종료되어 끊어짐
+
+				var tempObj = tlc.Utils.getSessionStorage(GLOBAL_KEY.CMN_OBJ);
+
+				tempObj.result = "success";
+
+				if (["ondialing"].indexOf(tlc.Utils.getSessionStorage(GLOBAL_KEY.LAST_ONMESSAGE_EVT)) != -1) {
+					// 이전상태가 연결중이었는데 그 다음 상태가 끊어진거면, 결과를 fail로 세팅
+					tempObj.result = "fail";
+				}
+				tlc.Utils.setSessionStorage(GLOBAL_KEY.CMN_OBJ,tempObj)
+
+				if (tempObj.result == "fail") {
+					// 통화 연결 중 끊어져 실패했기 때문에, 실패 이력 쌓기
+					_private.callSave1();
+				} else {
+					// 정상적으로 끊어졌기 때문에 마지막 이력 저장 팝업 호출
+					_private.callEndOpenPopu();
+				}
+
+				if (tlc.Utils.getSessionStorage(GLOBAL_KEY.USER_ENDED)){
+					_private.reqLogout();	// 사용자가 이미 통화 끊었으므로 로그아웃만.
+				}else{
+					_private.reqCallEnd();	// 통화를 끊고 로그아웃.
+				}
+				break;
+
+			case "onregister_pbx":		// ########### 전화2(소프트폰=데이터전화) 연결중. :: 연결중에 onregister_pbx -> ondialing_pbx 순으로 메세지가 옴.
+			case "ondialing_pbx":
+				break;
+
+			case "onconnected_pbx":		// ########### 전화2(소프트폰=데이터전화) 연결됨
+				_private.callSave1();
+				break;
+
+			case "ondisconnected_pbx":	// ########### 전화2(소프트폰=데이터전화) 끊어짐
+			case "onunregister_pbx":	// ########### 전화2(소프트폰=데이터전화) 해제됨
+
+				if(tlc.Utils.getSessionStorage(GLOBAL_KEY.LAST_ONMESSAGE_EVT) == "ondisconnected_pbx") {
+					// 직전이 ondisconnected_pbx 였더만 후처리를 이미 했으므로 후처리를 또 할 필요 없어 그냥 return
+					return;
+				}
+
+				// cmnObj 호출
+				var tempObj = tlc.Utils.getSessionStorage(GLOBAL_KEY.CMN_OBJ);
+
+				tempObj.result = "success";	// 기본 success. 성공값 저장
+
+				if (["onregister_pbx", "ondialing_pbx"].indexOf(tlc.Utils.getSessionStorage(GLOBAL_KEY.LAST_ONMESSAGE_EVT)) != -1) {
+					// 이전상태가 연결중이었는데 그 다음 상태가 끊어진거면, 결과를 fail로 세팅
+					tempObj.result = "fail";
+				}
+
+				tlc.Utils.setSessionStorage(GLOBAL_KEY.CMN_OBJ, tempObj);
+
+				if (tempObj.result == "fail") {
+					// 통화 연결 중 끊어져 실패했기 때문에, 실패 이력 쌓기
+					_private.callSave1();
+				} else {
+					// 정상적으로 끊어졌기 때문에 마지막 이력 저장 팝업 호출
+					_private.callEndOpenPopu();
+				}
+
+				if (tlc.Utils.getSessionStorage(GLOBAL_KEY.USER_ENDED)){
+					_private.reqLogout();	// 사용자가 이미 통화 끊었으므로 로그아웃만.
+				}else{
+					_private.reqCallEnd();	// 통화를 끊고 로그아웃.
+				}
+				break;
+				
+			case "ondialing_ivr":		// ########### IVR 연결중
+				break;
+				
+			case "onconnected_ivr":		// ########### IVR 연결됨
+				
+				console.log("3자통화(ivr) 연결됨: ");
+				
+				var cmnObj = tlc.Utils.getSessionStorage(GLOBAL_KEY.CMN_OBJ);
+				
+				cmnObj.isIvrCalling = true;
+				
+				tlc.Utils.setSessionStorage(GLOBAL_KEY.CMN_OBJ,cmnObj);
+				
+				// 전화동의 취소 버튼 UI 활성화
+				$(".floatingRecord").find("#floating_genCtlc").addClass("none");
+				$(".floatingRecord").find("#floating_arsCtlc").removeClass("none");
+				
+//				/* ivrCallId 와 ivrCallStrtDt는 ivr 걸기 함수에서 (RecSeeM_CallThreeWay) 제작한다.
+//				 * 걸기함수를 눌렀을때부터 콜은 시작이므로. 
+//				 * 
+//				 * 통화는 연결되고부터 시작이므로 연결됨 에서 시작한다.
+//				 * */
+//				var tempObj = S.global.getGlobalData("cmnObj");
+//				var ivrTlcaStrtDt = new Date().getFullYear() + "" + ("0" + (new Date().getMonth() + 1)).substr(-2) + ("0" + new Date().getDate()).substr(-2) + ("0" + new Date().getHours()).substr(-2) + ("0" + new Date().getMinutes()).substr(-2) + ("0" + new Date().getSeconds()).substr(-2) + ("000" + new Date().getMilliseconds()).substr(-3) + "000"
+//				var ivrTlcaEndDt = new Date().getFullYear() + "" + ("0" + (new Date().getMonth() + 1)).substr(-2) + ("0" + new Date().getDate()).substr(-2) + ("0" + new Date().getHours()).substr(-2) + ("0" + new Date().getMinutes()).substr(-2) + ("0" + new Date().getSeconds()).substr(-2) + ("000" + new Date().getMilliseconds()).substr(-3) + "000"
+//				tempObj.ivrTlcaStrtDt = ivrTlcaStrtDt;
+//				tempObj.ivrTlcaEndDt = ivrTlcaEndDt;
+//				tempObj.ivrTlcaYmd =  ivrTlcaStrtDt.substr(0,8);
+//				S.global.setGlobalData("cmnObj",tempObj);
+				
+				break;
+				
+			case "ondisconnected_ivr":		// ########### IVR 끊어짐
+				//console.log("3자통화(ivr) 종료되어 끊어짐: ");
+				// 상대가 끊었을 시 drop 못날려줬으니까 한번더 날려주기 
+				_private.reqCallThreeWayEnd();
+				
+				_public.ivrEnd();
+				
+				break;
+				
+			case "ivr_result" :	 
+				
+				var tempObj = tlc.Utils.getSessionStorage(GLOBAL_KEY.CMN_OBJ);
+				
+				console.log("3자통화(ivr) 동의값이 전달됨: " + tempObj.result + " || IVR 결과 : " + res.result);
+				
+				_private.ivrAgrSave(res.result); 
+				
+				break;
+
+		}
+
+		// 마지막으로 수신한 evt 명 저장하여 이어서 중복 evt가 들어오면 후처리를 또 하지 않고 무시하게 한다.
+		tlc.Utils.setSessionStorage(GLOBAL_KEY.LAST_ONMESSAGE_EVT, evt);
+	}
+
+
+	/**
+	 * 웹소켓이 연결되어 있는지 체크 -----------------------------------------------------------------------------------
+	 * @return 오픈여부 bool
+	 */
+	_private.isWebSocketOpened = function () {
+		return webSocketF !=  null && webSocketF.readyState == WebSocket.OPEN;
+	}
+
+// ###################################### 이하 기타 함수 ######################################
+
+	/**
+	 * 콜ID 생성
+	 */
+	_private.makeCallId = function(){
+		// 콜아이디 생성 (콜 연결 클릭하는 순간 생성. 보관 및 서버전송. 추후 저장함수에도 전송) yyyy mm dd hh mm
+		// ss ms 00000000 (prafNo)
+		var d = new Date();
+		var millisec = new String(d.getMilliseconds());
+		if(millisec.length == 3){
+			millisec = millisec.substr(0,2);
+		}else if(millisec.length == 0){
+			millisec = "00";
+		}else if(millisec.length == 1){
+			millisec = millisec+"0";
+		}
+		var callId = _private.util_getCurTime(),	//.substring(0, 14),	// 밀리세컨드는 제외(함수에서 제외처리함)
+		callId = callId.concat(millisec);
+		var prafNo = tlc.Biz.getLoginInfo().fcPrafNo;
+		prafNo = prafNo.padStart(8,'0');
+		callId = callId.concat(prafNo);
+
+		return callId;
+	}
+
+	/**
+	 * 통화시작 시 세팅했던 통화와 관련된 플래그 변수 초기화
+	 */
+	_private.endReset = function() {
+		tlc.Utils.setSessionStorage(GLOBAL_KEY.IS_CALLING, false);
+		tlc.Utils.setSessionStorage(GLOBAL_KEY.USER_ENDED, false);
+
+		clearInterval(TIME_OBJ);
+		clearInterval(sessionTimer);
+
+		$(".headerCont").find(".logo").off("click");
+		$(".floatingRecord").removeClass("dimed");
+		$(".floatingRecord").addClass("none");
+		
+	}
+	
+	
+	/**
+	 * ivr call 했을 시 ivr 값들도 초기화해주기.
+	 */
+	_private.ivrEndReset = function(){
+		console.log("ivrEndReset");
+		
+		var cmnObj = tlc.Utils.getSessionStorage(GLOBAL_KEY.CMN_OBJ);
+		
+		cmnObj.isIvrCalling = false;
+		cmnObj.ivrStrtCall 	= false;
+		cmnObj.ivrKind 		= "";
+		
+		tlc.Utils.setSessionStorage(GLOBAL_KEY.CMN_OBJ,cmnObj);
+	}
+
+	/**
+	 * 현재시간 가져오기 (연월일시분초밀리초000 ex : 20220330125643904000)
+	 * @param pIsMillNew - 밀리세킨드를 새로운 Date 객체에서 가져올지 여부
+	 * 20220504 코코는 DB저장시 밀리세컨드사용 TLC는 미사용으로 주석처리
+	 */
+	_private.util_getCurTime = function (pIsMillNew) {
+
+		var date = new Date();
+
+		return [
+			date.getFullYear(),
+			("0" + (date.getMonth() + 1)).substr(-2),
+			("0" + date.getDate()).substr(-2),
+			("0" + date.getHours()).substr(-2),
+			("0" + date.getMinutes()).substr(-2),
+			("0" + date.getSeconds()).substr(-2),
+//			("000" + (pIsMillNew ? new Date() : date).getMilliseconds()).substr(-3),
+//			"000"
+			].join("");
+	}
+
+	// etime - stime 시간 계산 함수  --------------------------------------------------------------------------------------
+	_private.timeCal = function(stime){ // 00:00:00 , 00:00:00
+
+		var ntime = ("0" + new Date().getHours()).substr(-2) + ":" + ("0" + new Date().getMinutes()).substr(-2) + ":" + ("0" + new Date().getSeconds()).substr(-2);
+		var etime2 = new Date(tlc.Utils.getDate("/") + " " +ntime);
+		var stime2 = new Date(stime);
+		var minCal = etime2 - stime2;
+		var time = Math.floor((minCal % (1000 * 60 *60 * 24)) / (1000 * 60 * 60));
+		var min = Math.floor((minCal % (1000 * 60 * 60) / (1000 * 60)))
+		var sec = Math.floor((minCal % (1000 * 60) / 1000));
+		minCal = ("0" + time).substr(-2) + ":" + ("0" + min).substr(-2) + ":" + ("0" + sec).substr(-2);
+
+		return minCal;
+	}
+
+	/**
+	 * 타이머에 시간 던져주는 함수 (타이머에 심는 함수)
+	 */
+	_private.putFloatingTimer = function(elpsTime){
+		var stime = tlc.Utils.getDate("/") + " " + ("0" + new Date().getHours()).substr(-2) + ":" + ("0" + new Date().getMinutes()).substr(-2) + ":" + ("0" + new Date().getSeconds()).substr(-2);
+
+		if(tlc.Utils.isIOS() && !tlc.Utils.getSessionStorage(GLOBAL_KEY.CMN_OBJ).tlcaStrtDt){
+		}else{
+			stime = tlc.Utils.getFormatting(tlc.Utils.getSessionStorage(GLOBAL_KEY.CMN_OBJ).tlcaStrtDt.substr(0,14), "DATETIME", "/");
+		}
+
+		// 시간 초 설정
+		$(".floatingRecord").find("#floating_tlcaStrtDt").text(_private.timeCal(stime));
+
+		if(["onconnected","onconnected_pbx","onrecstarted"].indexOf(tlc.Utils.getSessionStorage(GLOBAL_KEY.LAST_ONMESSAGE_EVT)) != -1 && !$(".floatingRecord").find("#floating_tlcaStrtDt").hasClass("on")){
+			/* 전화시작하면 타이머 옆 색 green --> red */
+			$(".floatingRecord").find("#floating_tlcaStrtDt").addClass("on");
+		}
+	};
+
+
+	// ###################################### UI 셋팅 ######################################
+	/**
+	 * UI 초기화
+	 */
+	_private.moblVrecUiIntlz = function() {	//COCO timerCheck
+
+		var cmnObj = tlc.Utils.getSessionStorage(GLOBAL_KEY.CMN_OBJ);
+
+		// 초기화
+		$(".floatingRecord").find("#floating_ctctCursCd").text("");
+		$(".floatingRecord").find("#floating_cstHanNm").find("span").text("");
+		$(".floatingRecord").find("#floating_tlcaStrtDt").removeClass("on");
+		$(".floatingRecord").find("#floating_genCtlc").removeClass("none");
+		$(".floatingRecord").find("#floating_arsCtlc").addClass("none");
+
+		// 아이폰일 경우 스피커폰, 뮤트 숨김
+		if(tlc.Utils.isIOS()){
+			$(".floatingRecord").find("#floating_btn_speakerPhone").addClass("none");
+			$(".floatingRecord").find("#floating_btn_mute").addClass("none");
+		}
+
+		// 11 소프트폰, 13 모바일폰 셋팅
+		if(cmnObj.ctctCursCd == "11"){
+			$(".floatingRecord").find("#floating_ctctCursCd").text("소프트폰");
+		}else if(cmnObj.ctctCursCd == "13"){
+			$(".floatingRecord").find("#floating_ctctCursCd").text("모바일폰");
+		}
+
+		// 고객한글명셋팅
+		$(".floatingRecord").find("#floating_cstHanNm").find("span").text(cmnObj.cstHanNm);
+		
+		// 시간 셋팅
+		_private.putFloatingTimer();
+		TIME_OBJ = setInterval(_private.putFloatingTimer,1000);
+		sessionTimer = setInterval(_private.sessionCheck,60000);
+
+		// 스피커폰 이벤트 설정
+		$(".floatingRecord").find("#floating_btn_speakerPhone").off("click").on("click", function(){
+			if($(".floatingRecord").find("#floating_btn_speakerPhone").hasClass("disabled")){
+				_public.reqToggleSpeakerphone(false);
+			}else{
+				_public.reqToggleSpeakerphone(true);
+			}
+		});
+
+		// 뮤트 이벤트 설정
+		$(".floatingRecord").find("#floating_btn_mute").off("click").on("click", function(){
+			if($(".floatingRecord").find("#floating_btn_mute").hasClass("disabled")){
+				_public.reqToggleCallingMute(false);
+			}else{
+				_public.reqToggleCallingMute(true);
+			}
+		});
+
+		// 종료 이벤트 설정
+		$(".floatingRecord").find("#floating_btn_quit").off("click").on("click", function(){
+			_public.callEnd();
+		});
+		
+		// 마케팅동의 IVR 시작 이벤트 설정
+		$(".floatingRecord").find("#floating_mktnAgrIvr").off("click").on("click", function(){
+			
+			// 통화연결중 마케팅동의 IVR 진행 불가
+			if(!$(".floatingRecord").find("#floating_tlcaStrtDt").hasClass("on")){
+				tlc.UI.alert ("CST00525", ["통화중 진행 가능 합니다."]);
+				return;
+			}
+			
+			// IVR 연결 중 진행 불가
+			if(cmnObj.ivrStrtCall){
+				console.log("IVR 연결 중 진행 불가");
+				return;
+			}
+			
+			// IVR 진행 중 진행 불가
+			if(cmnObj.isIvrCalling){
+				console.log("IVR 진행 중 진행 불가");
+				return;
+			}
+			
+			// IVR 연결
+			cmnObj.ivrKind = "mktn";
+			
+			tlc.Utils.setSessionStorage(GLOBAL_KEY.CMN_OBJ,cmnObj);
+			
+			_public.ivrStrt();
+		});
+		
+		// 가입설계동의 IVR 시작 이벤트 설정
+		$(".floatingRecord").find("#floating_etplAgrIvr").off("click").on("click", function(){
+			
+			// 통화연결중 가입설계동의 IVR 진행 불가
+			if(!$(".floatingRecord").find("#floating_tlcaStrtDt").hasClass("on")){
+				tlc.UI.alert ("CST00525", ["통화중 진행 가능 합니다."]);
+				return;
+			}
+			
+			// IVR 연결 중 진행 불가
+			if(cmnObj.ivrStrtCall){
+				console.log("IVR 연결 중 진행 불가");
+				return;
+			}
+			
+			// IVR 진행 중 진행 불가
+			if(cmnObj.isIvrCalling){
+				console.log("IVR 진행 중 진행 불가");
+				return;
+			}
+			
+			// 가입설계의는 계약고객은 불가
+			if(cmnObj.sfaUnfcAstrNoTypeCd != "01"){
+				tlc.UI.alert ("CST00525", ["계약고객은 가입설계동의를 진행 할 수 없습니다."]);
+				return;
+			}
+			
+			// IVR 연결
+			cmnObj.ivrKind = "join";
+			
+			tlc.Utils.setSessionStorage(GLOBAL_KEY.CMN_OBJ,cmnObj);
+			
+			_public.ivrStrt();
+		});
+		
+		// IVR 종료 이벤트 설정
+		$(".floatingRecord").find("#floating_arsTlphAgrCan").off("click").on("click", function(){
+			_public.ivrEnd();
+		});
+		
+		// UI활성화
+		$(".floatingRecord").removeClass("none");
+		
+		// dimed여부
+		if(cmnObj.isDimed){
+			$(".floatingRecord").addClass("dimed");
+		}
+		
+		// 메인화면 새로고침 막기
+		$(".headerCont").find(".logo").on("click", function(){
+			tlc.UI.alert("CST00525", ["통화중 새로고침은 불가 합니다."]);
+			
+			return false;
+		});
+	}
+	
+	_public.tlphVrecOpenPopu = function(param) {
+		var options = {
+			screenId : "cocomsm042p"
+			, width: 1000
+			, height: 650
+			, param : param
+			, title: "S.Ring 전화녹취"
+		};
+
+		// Popup 호출
+		tlc.ui.Popup.open(options);
+	}
+	
+	/**
+	 * 녹취결과저장 팝업 오픈
+	 */
+	_private.vrecRsltSaveOpenPopu = function() {
+		var cmnData = tlc.Utils.getSessionStorage(GLOBAL_KEY.CMN_OBJ) || {};
+		
+		var param = {
+			 sRingYn : true // S.ring에서 호출하는지 구분한기 위한 변수 값 추가
+			 
+			, cstNm : cmnData.cstHanNm							// 고객한글명
+			, cstTphnNo : cmnData.tphnNo 						// 전화번호
+			, callId : cmnData.callId							// call Id
+			, tlcaStrtDt : cmnData.tlcaStrtDt					// 통화시작시간
+			, tlcaEndDt : cmnData.tlcaEndDt						// 통화종료시간
+			, tlcaDutjTypeGrouCd : cmnData.tlcaDutjTypeGrouCd	// 전화통화업무유형그룹코드
+			, tlcaDutjTypeCd : cmnData.tlcaDutjTypeCd			// 전화통화업무유형코드
+			, ctctCursCd : cmnData.ctctCursCd  					// 접촉경로코드
+			, cmnData : cmnData
+		};
+		
+		var options = {
+			screenId : "cocomsm043p"
+			, width: 1000
+			, height: 720
+			, param : param
+			, title: "S.Ring 녹취결과저장"
+		};
+		
+		// Popup 호출
+		tlc.ui.Popup.open(options);
+	}
+	
+	// IVR PART  -----------------------------------------------------------------------------------------------------------------------------------------------------------
+	
+	/**
+	 * 녹취결과저장 팝업 오픈
+	 */
+	_private.RecSeeM_CallThreeWay = function()  {
+		
+		var cmnObj = tlc.Utils.getSessionStorage(GLOBAL_KEY.CMN_OBJ);
+		var curTime = _private.util_getCurTime();
+		
+		// ivr 시간관련 값 초기화  
+		cmnObj.ivrCallId = _private.makeCallId();
+		cmnObj.ivrCallStrtDt = curTime;
+		cmnObj.ivrTlcaEndDt  = curTime;
+		
+		// ivr 걸기 ajax
+		// ARS 전문 보내야 함 구분코드(가설동의 62 / 마케팅동의 70 / 가설&주민 65 / 출금 61) + 원콜아이디 +
+		// 전화번호(tphnNo) + 고객이름 + 설계사번호
+		/* 
+		 * 마케팅동의 (구분코드2 콜아이디24 고객전화번호13 고객명20 사원번호8)
+		 * "70" + (tempObj.callId + "                        ").substr(0,24) + (tempObj.cupsNo + tempObj.cepsNo + tempObj.cpiiNo + "             ").substr(0,13) + (tempObj.cstHanNm + "                    ").substr(0,20) + ("0" + tempObj.paneNo).substr(-8);
+		 * 가설동의   (구분코드2 콜아이디24 고객전화번호13 고객명20 사원번호8)
+		 * "62" + (tempObj.callId + "                        ").substr(0,24) + (tempObj.cupsNo + tempObj.cepsNo + tempObj.cpiiNo + "             ").substr(0,13) + (tempObj.cstHanNm + "                    ").substr(0,20) + ("0" + tempObj.paneNo).substr(-8);
+		 * */
+		var ivrTlgrm = "";
+//		var tobj = tlc.Utils.getSessionStorage(GLOBAL_KEY.CMN_OBJ);
+		// 문자열과 자리수 입력하면 문자열 + 공백으로 자리수 맞춰주는 함수 
+		var tobjCstHanNm = _public.calCharByteAndMakeNumberString(cmnObj.cstHanNm,20);
+		
+		// 가입설계동의
+		if(cmnObj.ivrKind == "join"){
+			
+			ivrTlgrm = "62" + (cmnObj.ivrCallId + "                        ").substr(0,24) + (cmnObj.tphnNo + "             ").substr(0,13) + tobjCstHanNm + ("0" + cmnObj.fcPrafNo).substr(-8);
+			
+		// 마케팅동의
+		}else if(cmnObj.ivrKind == "mktn"){
+			
+			ivrTlgrm = "70" + (cmnObj.ivrCallId + "                        ").substr(0,24) + (cmnObj.tphnNo + "             ").substr(0,13) + tobjCstHanNm + ("0" + cmnObj.fcPrafNo).substr(-8);
+		}
+		
+		tlc.Utils.setSessionStorage(GLOBAL_KEY.CMN_OBJ,cmnObj);
+		
+		 
+		_private.reqCallThreeWay(ivrTlgrm);
+	}; 
+	
+	/* 문자열과 자리수 입력하면 문자열 + 공백으로 자리수 맞춰주는 함수
+	 * 전문 넘길떄 이름 들어가는데 이게 한글일 수도 있고 영문일 수도 있고 
+	 * 사이에 공백 들어갈수도 있고 여러가지 경우의 수가 있어 
+	 * 문자열 계산 공식 가져와 계산 후 공백까지 붙여서 리턴
+	 * (한글을 3byte로 처리할 수도 있고 2byte로 처리할 수도 있는데
+	 * 협의상 2byte로 처리하기로 하였다) */
+	_public.calCharByteAndMakeNumberString = function(str,number){
+		var byteLength = 0;
+		for(var i=0;i<str.length;i++){
+			if(escape(str.charAt(i)).length >= 4){
+				byteLength += 2;
+			}else if(escape(str.charAt(i)).length == "%A7"){
+				byteLength += 2;
+			}else{
+				if(escape(str.charAt(i)).length != "%0D"){
+					byteLength++;
+				}
+			}
+		}
+		var strC = str;
+		while(number - byteLength > 0){
+			strC = strC + " "
+			byteLength++;
+		}
+		
+		return strC;
+	}
+	
+	/**
+	 * IVR 종료 로직 함수
+	 * 
+	 * @memberOf amr
+	 * @param {String}
+	 *            접촉경로코드, 접촉처구분코드
+	 */
+	_public.ivrEnd = function(){
+		
+		var cmnObj = tlc.Utils.getSessionStorage(GLOBAL_KEY.CMN_OBJ);
+		
+		// 3자 통화 종료 요청 - 웹소켓 함수 실행 
+		_private.reqCallThreeWayEnd();
+		
+		// 전화동의 취소 버튼 UI 활성화
+		$(".floatingRecord").find("#floating_genCtlc").removeClass("none");
+		$(".floatingRecord").find("#floating_arsCtlc").addClass("none");
+		
+		// 시작과 동시에 IVR 연결일 경우 통화 종료도 함께 처리 
+		if(cmnObj.ivrStrtCall){
+			_public.callEnd();
+		}
+	};
+	
+	
+	/**
+	 * IVR 동의 저장
+	 * 
+	 * @memberOf amr
+	 * @param {String}
+	 *            접촉경로코드, 접촉처구분코드
+	 */
+	_private.ivrAgrSave = function(result){ 
+		
+		if(result == null || result == ""){
+			return;
+		}
+		
+		var cmnObj = tlc.Utils.getSessionStorage(GLOBAL_KEY.CMN_OBJ);
+		
+		// 가입설계동의
+		if(cmnObj.ivrKind == "join"){
+			
+			var vldtPeriExprYn1 = result.substr(2,2); // 수집이용동의여부(1번 질문)
+			
+			// ARS 동의 (1, 1) 입력시 Y
+			if(vldtPeriExprYn1 == "01"){
+				
+				// 가입설계동의 정보 수정
+				var option = {
+					trId : "COCOMSM000M63U",
+					jsonData : {
+			            sfaCsNoEncr : cmnObj.sfaUnfcAstrNoEncr
+			            ,fcPrafNo : cmnObj.fcPrafNo
+			            ,callId : cmnObj.callId
+			        },
+					successFunc : function() {
+						console.log("가입설계동의 정보 수정");
+						tlc.UI.alert("CST00525", ["가입설계 동의 정보가 저장되었습니다."]);
+					}
+				};
+				
+				tlc.Ajax.send(option);
+				
+				// IVR 통화 이력 저장
+				_private.ivrSave1(cmnObj);
+				
+			// ARS 동의 (1, 2), (2) 입력시 N
+			}else if(result == "N"){
+				tlc.UI.alert("CST00525", ["가입설계 동의 진행을 원하지 않으셨습니다. \n확인 후 다시 시도해주세요."]);
+				
+			}else{
+				console.log("가입설계동의 결과값이 Y 또는 N이 아닙니다.");
+				return;
+			}
+			
+			
+		// 마케팅동의
+		}else if(cmnObj.ivrKind == "mktn"){
+			
+			var mktnAgrData = {};
+			
+			// 가입설계동의고객
+			if(cmnObj.sfaUnfcAstrNoTypeCd == "01"){
+				mktnAgrData.sfaCsNoEncr = cmnObj.sfaUnfcAstrNoEncr;
+				
+			// 계약고객
+			}else{
+				mktnAgrData.csNoEncr = cmnObj.sfaUnfcAstrNoEncr;
+			}
+			
+			/***
+			 *  SR_20240627-0033 금감원개선조치 SOL_FC 모바일(태블릿)_ S.ring 마케팅 동의 녹취 음성 시나리오 수정요청
+			 */
+			//TO-BE : 업무코드(2) + 동의여부(8) + callID(24)
+			
+			var vldtPeriExprYn1 = result.substr(2,2); // 수집이용동의여부(1번 질문)
+			var vldtPeriExprYn2 = result.substr(4,2); // 마케팅동의기간코드(2번 질문 01:1년 ~ 05:5년)
+			var vldtPeriExprYn3 = result.substr(6,2); // 광고수신동의여부 (3번 질문)
+			var vldtPeriExprYn4 = result.substr(8,2); //제3자동의여부(4번 질문)
+			
+			//년도가 거꾸로 인입되어 화면에서 변경처리
+			if("01" == vldtPeriExprYn2){
+				vldtPeriExprYn2 = "05";
+			} else if("02" == vldtPeriExprYn2){
+				vldtPeriExprYn2 = "04";
+			} else if("03" == vldtPeriExprYn2){
+				vldtPeriExprYn2 = "03";
+			} else if("04" == vldtPeriExprYn2){
+				vldtPeriExprYn2 = "02";
+			} else if("05" == vldtPeriExprYn2){
+				vldtPeriExprYn2 = "01";
+			} else {
+				vldtPeriExprYn2 = "";
+			}
+			
+			// 마케팅동의여부가 "01"인 경우 : 동의
+			if(vldtPeriExprYn1 == "01"){
+				
+				//마케팅 동의 시나리오 변경
+				mktnAgrData.mkcnsPeriCd = vldtPeriExprYn2; // 마케팅동의기간코드(2번질문 01:1년 ~ 05:5년)
+				
+				// 광고수신동의여부 (3번 질문) - "01" : 동의 "02" : 미동의
+				if(vldtPeriExprYn3 == "01"){
+					mktnAgrData.advRcvAgrYn = "Y"; 
+				}else{
+					mktnAgrData.advRcvAgrYn = "N"; 
+				}
+				
+				 //제3자동의여부(4번 질문) - "01" : 동의 "02" : 미동의
+				if(vldtPeriExprYn4 == "01"){
+					mktnAgrData.thpsnInfoOfeAgrYn = "Y"; 
+				}else{
+					mktnAgrData.thpsnInfoOfeAgrYn = "N"; 
+				}
+				
+				// 가입설계동의 정보 수정
+				var option = {
+					trId : "COCOMSM000M64C",
+					jsonData : mktnAgrData,
+					successFunc : function() {
+						tlc.UI.alert("CST00525", ["마케팅 동의 정보가 저장되었습니다."]);
+					}
+				};
+				
+				tlc.Ajax.send(option);
+				
+				// IVR 통화 이력 저장
+				_private.ivrSave1(cmnObj);
+				
+			}else{
+				tlc.UI.alert("CST00525", ["마케팅동의를 거부하셨습니다."]);
+				return;
+			}
+			
+		}else{	// 마케팅동의여부가 "02"인 경우 : 미동의
+			console.log("IVR 구분값이 없습니다. : " + cmnObj.ivrKind);
+			return;
+		}
+	};
+	
+	/**
+	 * IVR 통화 이력 저장
+	 */
+	_private.ivrSave1 = function(cmnObj) {
+		
+		if (!cmnObj) {
+			cmnObj = tlc.Utils.getSessionStorage(GLOBAL_KEY.CMN_OBJ);
+		}
+		
+		var ivrObj = cmnObj;
+		
+		// IVR 변수 셋팅
+		ivrObj.callId 				= cmnObj.ivrCallId;
+		ivrObj.tlcaStrtDt 			= cmnObj.ivrCallStrtDt;
+		ivrObj.tlcaEndDt 			= _private.util_getCurTime();
+		ivrObj.sbsnActMemo 			= cmnObj.ivrKind == "join" ? "[가설동의녹취]"+cmnObj.callId : "[마케팅동의녹취]"+cmnObj.callId;
+		ivrObj.tlcaDutjTypeGrouCd 	= "C";
+		ivrObj.tlcaDutjTypeCd 		= cmnObj.ivrKind == "join" ? "C11" : "C10";
+		
+		console.log(ivrObj);
+		
+
+		// ----------------------------- DB로 업데이트 ---------------------------------
+
+		// 전화녹취 저장 및 업데이트
+		var option = {
+			trId : "COCOMSM000M58C",
+			jsonData : ivrObj,
+			successFunc : function() {
+				console.log("IVR 통화 이력 저장")
+			}
+		};
+		
+		tlc.Ajax.send(option);
+	}
+	
+	
+	return _public;
+
+})());
+
